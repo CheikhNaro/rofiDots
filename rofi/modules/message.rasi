@@ -1,0 +1,20 @@
+/**
+ * message.rasi — Messages d'info et erreurs
+ **/
+
+message {
+    enabled:                    false;
+}
+
+textbox {
+    enabled:                    false;
+}
+
+error-message {
+    padding:                    15px;
+    border-radius:              12px;
+    border:                     2px solid;
+    border-color:               @accent;
+    background-color:           @bg;
+    text-color:                 @urgent;
+}

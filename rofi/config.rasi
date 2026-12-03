@@ -1,0 +1,56 @@
+/*****----- Configuration -----*****/
+configuration {
+    /* Modes disponibles : applications et explorateur de fichiers */
+    modi:                       "drun,filebrowser";
+    show-icons:                 true;
+
+    /* Thème d'icônes : suit Adwaita/Noctalia via rofi-launcher.sh */
+    icon-theme:                 "rofi-transparent";
+
+    /* Libellés des boutons de mode (glyphes Nerd Font) :
+     *  = Fedora pour drun
+     *  = Fichier pour filebrowser */
+    display-drun:               " apps";
+    display-filebrowser:        " files";
+
+    drun-display-format:        "{name}";
+    disable-history:            true;   /* true = ordre alphabétique strict (A-Z) sans apps récentes en tête */
+    hide-scrollbar:             true;
+
+    /* Police générale par défaut */
+    font:                       "JetBrainsMono Nerd Font Bold 12";
+
+    matching:                   "fuzzy";
+    sort:                       true;
+    sorting-method:             "fzf";
+    drun-match-fields:          "name,generic";
+
+    filebrowser {
+        directory:              "~";
+    }
+}
+
+/*****----- Palette Noctalia (générée automatiquement) -----*****/
+/* Ne pas modifier ici — modifier :
+ *   ~/.config/noctalia/templates/rofi-colors.rasi */
+@import "colors.rasi"
+
+/*****----- Propriétés globales -----*****/
+* {
+    background-color:           transparent;
+    text-color:                 @fg;
+    margin:                     0px;
+    padding:                    0px;
+    border:                     0px solid;
+}
+
+/*****----- Modules du thème -----*****/
+@import "modules/window.rasi"
+@import "modules/mainbox.rasi"
+@import "modules/inputbar.rasi"
+@import "modules/preview.rasi"
+@import "modules/mode-switcher.rasi"
+@import "modules/listview.rasi"
+@import "modules/element.rasi"
+@import "modules/message.rasi"
+

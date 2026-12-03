@@ -1,202 +1,98 @@
-# rofimojiPicker
+# rofiDots
 
-A wide-grid emoji picker built on **Rofi** in Wayland mode: nine category tabs,
-fuzzy-ish search with bilingual FR/EN keywords, mouse or keyboard navigation,
-Shift+click to accumulate several emojis, and one keystroke from a keybind to
-open, select, and paste.
+Modular **Rofi (Wayland)** configuration suite featuring a themed app/file launcher, a power menu, and a wide-grid emoji picker — all synchronized with [Noctalia](https://github.com/noctalia-dev/noctalia-shell) colors and designed for [mangoWM](https://github.com/CheikhNaro/mangoWM) (works on any wlroots compositor).
 
+---
 
-https://github.com/user-attachments/assets/429d9d01-7f28-4a0b-ba08-e6644b72d0c1
+## Components
 
+### 1. `rofiLauncher`
+An application and file-browser launcher (`drun` + `filebrowser` modes) with a side-image layout and live theme synchronization.
+- **Entry script:** [`rofi/scripts/rofi-launcher.sh`](rofi/scripts/rofi-launcher.sh)
+- **Theme files:** [`rofi/config.rasi`](rofi/config.rasi) + [`rofi/modules/`](rofi/modules/) (`window.rasi`, `mainbox.rasi`, `inputbar.rasi`, `preview.rasi`, `mode-switcher.rasi`, `listview.rasi`, `element.rasi`, `message.rasi`)
+- **Features:**
+  - Single-keybind toggle (running it while open closes Rofi)
+  - Fuzzy matching with built-in `fzf` sorting (`drun` + `filebrowser`)
+  - Side banner (`rofi/assets/side.jpg`) automatically updated from the active wallpaper via [`rofi/scripts/rofi-side-image.sh`](rofi/scripts/rofi-side-image.sh)
+  - Dynamic `go-up` SVG icon tinted with the active Noctalia accent color and automatic GTK icon theme inheritance (`rofi-transparent`)
+  - **Transparency & Blur Toggle:** [`rofi/scripts/rofi-style-toggle.sh`](rofi/scripts/rofi-style-toggle.sh) switches between semi-transparent blurred background (`on`) and opaque background (`off`) via `$HOME/.cache/rofi-style`
 
-## Features
+### 2. `rofiPowerMenu`
+A compact, keyboard-and-mouse power menu with system status info and wallpaper-matched background.
+- **Entry script:** [`rofi/scripts/rofi-powermenu.sh`](rofi/scripts/rofi-powermenu.sh)
+- **Theme file:** [`rofi/modules/powermenu.rasi`](rofi/modules/powermenu.rasi)
+- **Actions & Single-Key Shortcuts:**
+  - `l` — Lock (`loginctl lock-session`)
+  - `s` — Suspend (`loginctl lock-session && systemctl suspend`)
+  - `d` — Logout (`loginctl terminate-user "$USER"`)
+  - `h` — Hibernate (`systemctl hibernate`)
+  - `r` — Reboot (`systemctl reboot`)
+  - `p` — Shutdown (`systemctl poweroff`)
+- **Features:**
+  - Displays `$USER@$host`, last login timestamp, and system uptime
+  - Uses `rofi/assets/powermenu.jpg` as header/background artwork
+  - Toggle-friendly on repeated keybind press
 
-- 🗂 9 category tabs (people, animals, nature, food, activity, travel, objects, symbols, flags) with Nerd Font icons
-- 🔎 Search matches English names, French CLDR annotations, and their unaccented variants — filter from any tab and the whole database is searched
-- 🖱 Click to select · **Shift+Click** or **right-click** to accumulate · arrow-key grid navigation
-- 🔁 Toggle from a single keybind: press again to close, with anti-flicker guards for impatient double-presses
-- 📋 Selection lands in the clipboard (`wl-copy`); on **Umbriel** the picker also refocuses your previous window and sends Ctrl+V for you
-- 🎨 Theming through one small palette file — matches any Noctalia theme out of the box
+### 3. `rofiMojiPicker`
+A wide-grid emoji picker with 9 category tabs, bilingual EN/FR search, multi-select accumulation, and auto-paste support.
+- **Entry script:** [`rofi/scripts/rofi-emoji.sh`](rofi/scripts/rofi-emoji.sh)
+- **Helper scripts:** [`rofi/scripts/emoji-category.sh`](rofi/scripts/emoji-category.sh), [`rofi/scripts/emoji-rebuild-categories.py`](rofi/scripts/emoji-rebuild-categories.py)
+- **Theme & Data:** [`rofi/modules/emoji.rasi`](rofi/modules/emoji.rasi), [`rofi/assets/emoji-categories/`](rofi/assets/emoji-categories/)
+- **Features:**
+  - 9 category tabs (`people`, `animals`, `nature`, `food`, `activity`, `travel`, `objects`, `symbols`, `flags`) with Nerd Font icons
+  - Bilingual English & French CLDR keyword matching (including unaccented variants)
+  - Click / `Enter` to copy via `wl-copy` (or `xclip` fallback) and automatically refocus & paste (`Ctrl+V` via `wtype`) into the previously active window on MangoWM / Umbriel
+  - `Shift+Click` or right-click to accumulate multiple emojis before pasting
+
+---
 
 ## Dependencies
 
 | Package | Needed for | Fedora | Arch |
 |---|---|---|---|
-| `rofi` ≥ 1.7 (Wayland build) | the picker UI | `sudo dnf install rofi` | `sudo pacman -S rofi` |
-| `wl-clipboard` | copying selections (`wl-copy`) | `sudo dnf install wl-clipboard` | `sudo pacman -S wl-clipboard` |
-| `jq` | window queries for auto-paste | `sudo dnf install jq` | `sudo pacman -S jq` |
-| `wtype` | auto-paste keystroke (Umbriel only) | `sudo dnf install wtype` | `sudo pacman -S wtype` |
-| `noto-color-emoji` font | rendering the grid | `sudo dnf install google-noto-color-emoji-fonts` | `sudo pacman -S noto-fonts-emoji` |
+| `rofi` (≥ 1.7, Wayland) | Launcher, Power Menu, Emoji Picker | `sudo dnf install rofi` | `sudo pacman -S rofi` |
+| `wl-clipboard` | Copying emojis (`wl-copy`) | `sudo dnf install wl-clipboard` | `sudo pacman -S wl-clipboard` |
+| `jq` | Window focus detection for auto-paste | `sudo dnf install jq` | `sudo pacman -S jq` |
+| `wtype` | Auto-paste `Ctrl+V` on Wayland | `sudo dnf install wtype` | `sudo pacman -S wtype` |
+| `imagemagick` (`magick`) | Regenerating `side.jpg` & `powermenu.jpg` | `sudo dnf install ImageMagick` | `sudo pacman -S imagemagick` |
+| `noto-color-emoji` | Color emoji rendering | `sudo dnf install google-noto-color-emoji-fonts` | `sudo pacman -S noto-fonts-emoji` |
+| Nerd Font (`JetBrainsMono Nerd Font`) | UI & category tab icons | `sudo dnf install nerd-fonts-jetbrains-mono` | `sudo pacman -S ttf-jetbrains-mono-nerd` |
 
-Also required: **a Nerd Font for the category tabs** — each tab
-(people, animals, nature, food, activity, travel, objects, symbols, flags) is
-labelled with a private-use glyph from the `-modes` line of `rofi-emoji.sh`;
-without a Nerd Font you will see empty boxes instead of icons.
+---
 
-```sh
-# Fedora
-sudo dnf install nerd-fonts-jetbrains-mono
-# Arch
-sudo pacman -S ttf-jetbrains-mono-nerd
-```
+## Installation
 
-(Prefer no extra font? Replace those glyphs with plain words in the `-modes`
-line — the tabs then read `people`, `animals`, …)
-`flock` (util-linux) and `bash` are assumed present.
+### Automated Install
 
-> `wtype` and `jq` are only used by the Umbriel auto-paste path — skip them if
-> you just want clipboard copying.
->
-> **No `fzf` needed** despite what the theme suggests: `sorting-method: "fzf"`
-> in `emoji.rasi` selects Rofi's *built-in* fzf-style sort algorithm (see
-> `rofi -help`) — the external `fzf` binary is never invoked.
-
-## Install
-
-```sh
-git clone https://github.com/CheikhNaro/rofiMojiPicker.git
-cd rofiMojiPicker
+```bash
+git clone https://github.com/CheikhNaro/rofiDots.git
+cd rofiDots
+chmod +x install.sh
 ./install.sh
 ```
 
-`install.sh` copies `rofi/emoji/` and `rofi/scripts/rofi-emoji.sh` into
-`~/.config/rofi/` and only writes `~/.config/rofi/colors.rasi` if you do not
-already have one (it never overwrites your palette).
+The installer backs up any existing `$HOME/.config/rofi` directory (to `$HOME/.config/rofi.bak.<timestamp>`), preserves any existing `colors.rasi` if present, copies the configuration to `$HOME/.config/rofi`, and marks all scripts executable.
 
-Manual equivalent:
+### Manual Install
 
-```sh
-mkdir -p ~/.config/rofi/scripts
-cp -r rofi/emoji ~/.config/rofi/
-cp rofi/scripts/rofi-emoji.sh ~/.config/rofi/scripts/
-cp -n rofi/colors.rasi ~/.config/rofi/
+```bash
+mkdir -p "$HOME/.config"
+cp -a rofi "$HOME/.config/rofi"
+chmod +x "$HOME/.config/rofi/scripts/"*.sh "$HOME/.config/rofi/scripts/"*.py
 ```
 
-### Bind a key
+---
 
-**Hyprland** (`~/.config/hypr/hyprland.conf`):
+## Keybindings (MangoWM Example)
 
 ```ini
-bind = SUPER, PERIOD, exec, bash ~/.config/rofi/scripts/rofi-emoji.sh
+# rofiLauncher
+bindn=SUPER,space,spawn,bash $HOME/.config/rofi/scripts/rofi-launcher.sh
+bindn=SUPER+ALT,space,spawn,bash $HOME/.config/rofi/scripts/rofi-style-toggle.sh
+
+# rofiPowerMenu
+bindn=SUPER,L,spawn,bash $HOME/.config/rofi/scripts/rofi-powermenu.sh
+
+# rofiMojiPicker
+bindn=SUPER,period,spawn,bash $HOME/.config/rofi/scripts/rofi-emoji.sh
 ```
-
-**Umbriel** (`~/.config/umbriel/modules/keybinds.toml`):
-
-```toml
-"Mod+Period" = { action = "spawn bash ~/.config/rofi/scripts/rofi-emoji.sh", repeat = false, cooldown_ms = 500 }
-```
-
-**niri** (`~/.config/niri/config.kdl`):
-
-```kdl
-binds {
-    Mod+Period { spawn "bash" "$HOME/.config/rofi/scripts/rofi-emoji.sh"; }
-}
-```
-
-Test it first from a terminal: `bash ~/.config/rofi/scripts/rofi-emoji.sh`
-(the same command toggles the panel, so running it again closes it).
-
-## Usage
-
-| Action | How |
-|---|---|
-| Open / close | your keybind (toggle-safe) |
-| Pick one emoji and quit | left-click, or `Return` on the highlighted cell |
-| Add several without closing | **Shift+left-click** or **right-click** — the banner shows the buffer |
-| Switch category | click a tab, or `Tab` / `Shift+Tab` |
-| Search | just type; filtered results merge all categories |
-| Navigate the grid | arrow keys (or `Ctrl+n` / `Ctrl+p` rows) |
-| Cancel | `Esc` — accumulated emojis stay in the clipboard, nothing is auto-pasted |
-
-On final selection the picker copies to the clipboard. Under **Umbriel** it
-additionally refocuses the window that was active *before* the panel (skipping
-the paste if you closed it) and sends `Ctrl+V` — this works in the terminals
-that bind Ctrl+V to paste (foot, kitty, wezterm) and in most GUI apps.
-
-## Moving the panel: anchoring
-
-Positioning is driven by the `window` block of
-[`rofi/emoji/emoji.rasi`](rofi/emoji/emoji.rasi) — Rofi re-reads the theme on
-every launch, so edits apply on the next keypress, no restart needed:
-
-```css
-window {
-    width:    820px;      /* panel width */
-    location: south;      /* corner the window is placed in */
-    anchor:   south;      /* screen point the window is anchored to */
-    y-offset: -10px;      /* +x goes right, +y goes down */
-}
-```
-
-Valid values for both `location` and `anchor`:
-`north-west`, `north`, `north-east`, `west`, `center`, `east`,
-`south-west`, `south`, `south-east`.
-
-Popular presets — replace the four lines accordingly:
-
-```css
-/* centred on screen */
-location: center;  anchor: center;  x-offset: 0px;  y-offset: 0px;
-
-/* top centre, like a macOS spotlight */
-location: north;   anchor: north;   x-offset: 0px;  y-offset: 20px;
-
-/* bottom-right corner */
-location: east;    anchor: south-east;  x-offset: -10px;  y-offset: -10px;
-
-/* left side, vertically centred */
-location: west;    anchor: center left; x-offset: 10px;  y-offset: 0px;
-```
-
-Keep `location` and `anchor` consistent (same side) so the offsets read
-naturally; `x-offset`/`y-offset` are then measured from that edge. On
-multi-monitor setups the panel appears on the focused output — there is no
-per-output setting in Rofi itself.
-
-Grid density lives in the `listview` block: `columns` and `lines` set the
-number of cells, so widen `window.width` with them if the emojis feel cramped.
-
-## Theming
-
-All colors come from `~/.config/rofi/colors.rasi`, imported by `emoji.rasi`:
-
-```css
-* {
-    bg:      #221f19cc;   /* panel background (alpha allowed) */
-    bg-alt:  #2d2a23cc;   /* search bar, tabs, banner */
-    fg:      #e9e1d8;     /* text */
-    accent:  #e3c370;     /* borders + selection highlight */
-    urgent:  #ffb4ab;
-}
-```
-
-Edit the hex values by hand, or keep it in sync with a theme system: with
-Noctalia, add a template entry in `~/.config/noctalia/theme.toml` that
-regenerates `colors.rasi` from the active palette (`{{colors.primary...}}`
-tokens) on every wallpaper/theme change — the picker is relaunched per keypress,
-so it always picks up the newest colors.
-
-## Regenerating the emoji data
-
-`emoji-categories/*.txt` are one line per emoji:
-`<emoji>` + tab + search keywords. The script rewrites the `emoji-categories/`
-folder **next to itself**, so run it on the installed copy to actually update
-your picker — stay inside `~/.config/rofi/emoji/`:
-
-```sh
-cd ~/.config/rofi/emoji
-python3 rebuild-categories.py   # needs network access
-```
-
-It pulls Unicode CLDR (FR annotations + territory names) and Emojilib
-(EN keywords) from GitHub, and the base category list from Noctalia's
-`emoji.json`. Not on Noctalia? Point the env var at an equivalent JSON
-(`{"<emoji>": {"name": "...", "category": "..."}}`):
-
-```sh
-cd ~/.config/rofi/emoji
-EMOJI_SOURCE_JSON=/path/to/emoji.json python3 rebuild-categories.py
-```
-
-The shipped files are ready to use — regeneration is optional maintenance.

@@ -10,12 +10,15 @@ configuration {
     matching:                    "normal";
     sort:                        true;
     sorting-method:              "fzf";
+    /* Clic simple = accepter (donc coller le buffer accumulé via Shift+clic).
+     * Le survol gère la sélection ; me-select-entry reste vide pour ne pas
+     * entrer en conflit avec me-accept-entry sur MousePrimary. */
     me-select-entry:             "";
     me-accept-entry:             "MousePrimary";
     me-accept-custom:            "";
 
-    /* Sélection multiple à la souris : Shift+Clic (ou Clic droit) pour accumuler */
-    kb-custom-1:                 "Shift+MousePrimary,MouseSecondary";
+    /* Sélection multiple à la souris : Shift+clic accumule sans fermer */
+    kb-custom-1:                 "Shift+MousePrimary";
 
     /* Validation simple au clavier si besoin */
     kb-accept-entry:             "Return,KP_Enter";
@@ -42,16 +45,16 @@ configuration {
 }
 
 window {
-    transparency:     "screenshot";
-    width:            820px;
-    location:         south;
-    anchor:           south;
+    transparency:     "real";
+    width:            650px;
+    location:         center;
+    anchor:           north;
     y-offset:         -10px;
 
     background-color: @bg;
     border:           2px solid;
     border-color:     @accent;
-    border-radius:    14px;
+    border-radius:    12px;
     padding:          16px;
 }
 
@@ -95,7 +98,7 @@ entry {
 listview {
     enabled:          true;
     flow:             horizontal;
-    lines:            6;
+    lines:            5;
     columns:          10;
     cycle:            true;
     dynamic:          true;
@@ -138,7 +141,7 @@ button selected {
 
 /* ===== Message affichant les émojis accumulés ===== */
 message {
-    enabled:          true;
+    enabled:          false;
     margin:           2px 0px 4px 0px;
     padding:          0px;
     background-color: transparent;

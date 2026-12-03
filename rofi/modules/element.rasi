@@ -1,0 +1,48 @@
+/**
+ * element.rasi — Entrées de la liste (apps / fichiers)
+ *
+ * Chaque entrée affiche : [icône] [nom de l'app]
+ *
+ * Pour changer la taille des icônes dans la liste : element-icon { size }
+ * Pour changer la police des noms               : element-text { font }
+ **/
+
+element {
+    enabled:                    true;
+    orientation:                horizontal;
+    spacing:                    12px;
+    padding:                    8px 10px;
+    border-radius:              10px;
+    background-color:           transparent;
+    text-color:                 @fg;
+    cursor:                     pointer;
+}
+
+element normal.normal   { background-color: transparent; text-color: @fg; }
+element normal.urgent   { background-color: transparent; text-color: @urgent; }
+element normal.active   { background-color: transparent; text-color: @accent; }
+
+element selected.normal { background-color: @accent;     text-color: @bg; }
+element selected.urgent { background-color: @urgent;     text-color: @bg; }
+element selected.active { background-color: @accent;     text-color: @bg; }
+
+element alternate.normal { background-color: transparent; text-color: @fg; }
+element alternate.urgent { background-color: transparent; text-color: @urgent; }
+element alternate.active { background-color: transparent; text-color: @accent; }
+
+element-icon {
+    background-color:           transparent;
+    text-color:                 inherit;
+    size:                       32px;       /* ← TAILLE DES ICÔNES DANS LA LISTE */
+    cursor:                     inherit;
+    vertical-align:             0.5;
+}
+
+element-text {
+    background-color:           transparent;
+    text-color:                 inherit;
+    cursor:                     inherit;
+    vertical-align:             0.5;
+    horizontal-align:           0.0;
+    font:                       "JetBrainsMono Nerd Font Bold 14";
+}

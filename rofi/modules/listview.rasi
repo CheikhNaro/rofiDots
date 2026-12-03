@@ -1,0 +1,25 @@
+/**
+ * listview.rasi — Liste des apps/fichiers (panneau droit)
+ *
+ * Réglages à ajuster selon tes préférences :
+ *   lines       → nombre de lignes visibles simultanément
+ *   fixed-height → true = taille fixe / false = s'adapte aux résultats
+ **/
+
+listview {
+    enabled:                    true;
+    columns:                    1;
+    lines:                      6;          
+    cycle:                      true;
+    dynamic:                    true;
+    scrollbar:                  false;
+    layout:                     vertical;
+    reverse:                    false;
+    fixed-height:               false;      /* hauteur stable = image du panneau droit nette */
+    fixed-columns:              true;
+
+    spacing:                    8px;
+    background-color:           transparent;
+    text-color:                 @fg;
+    cursor:                     "default";
+}

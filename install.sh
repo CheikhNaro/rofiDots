@@ -1,20 +1,34 @@
 #!/usr/bin/env bash
-# Install rofimojiPicker into the user Rofi config directory.
-set -eu
+set -euo pipefail
 
-SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-DEST="${XDG_CONFIG_HOME:-$HOME/.config}/rofi"
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+dest="${XDG_CONFIG_HOME:-$HOME/.config}/rofi"
 
-mkdir -p "$DEST/scripts"
-cp -r "$SRC/rofi/emoji" "$DEST/"
-cp "$SRC/rofi/scripts/rofi-emoji.sh" "$DEST/scripts/"
-chmod +x "$DEST/scripts/rofi-emoji.sh" "$DEST/emoji/emoji-category.sh"
+mkdir -p "$(dirname "$dest")"
 
-# Never clobber an existing palette (e.g. one driven by Noctalia templates).
-if [[ -e "$DEST/colors.rasi" ]]; then
-    echo "keeping existing $DEST/colors.rasi (bundled default: $SRC/rofi/colors.rasi)"
-else
-    cp "$SRC/rofi/colors.rasi" "$DEST/"
+saved_colors=""
+if [ -e "$dest/colors.rasi" ]; then
+    saved_colors="$(mktemp)"
+    cp "$dest/colors.rasi" "$saved_colors"
 fi
 
-echo "Installed. Bind a key to: bash $DEST/scripts/rofi-emoji.sh"
+if [ -e "$dest" ]; then
+    backup="${dest}.bak.$(date +%Y%m%d-%H%M%S)"
+    echo "Backing up existing config to $backup"
+    mv "$dest" "$backup"
+fi
+
+cp -a "$here/rofi" "$dest"
+chmod +x "$dest/scripts/"*.sh "$dest/scripts/"*.py 2>/dev/null || true
+
+if [ -n "$saved_colors" ]; then
+    cp "$saved_colors" "$dest/colors.rasi"
+    rm -f "$saved_colors"
+    echo "Preserved existing $dest/colors.rasi"
+fi
+
+echo "Installed rofiDots to $dest"
+echo "Scripts:"
+echo "  rofiLauncher:   bash $dest/scripts/rofi-launcher.sh"
+echo "  rofiPowerMenu:  bash $dest/scripts/rofi-powermenu.sh"
+echo "  rofiMojiPicker: bash $dest/scripts/rofi-emoji.sh"

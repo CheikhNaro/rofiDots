@@ -1,0 +1,24 @@
+/** mode-switcher.rasi — Boutons de mode (drun / filebrowser) **/
+
+mode-switcher {
+    enabled:                    true;
+    expand:                     false;
+    spacing:                    10px;
+    background-color:           transparent;
+    text-color:                 @fg;
+}
+
+button {
+    padding:                    4px 0px;
+    border-radius:              10px;
+    background-color:           @bg;
+    text-color:                 @fg;
+    font:                       "JetBrainsMono Nerd Font Bold 14";
+    cursor:                     pointer;
+    horizontal-align:           0.5;
+}
+
+button selected {
+    background-color:           @accent;
+    text-color:                 @bg;
+}

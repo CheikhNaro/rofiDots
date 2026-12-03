@@ -1,0 +1,42 @@
+/**
+ * inputbar.rasi — Barre de recherche (panneau gauche)
+ **/
+
+inputbar {
+    enabled:                    true;
+    spacing:                    10px;
+    padding:                    12px 14px;
+    border-radius:              10px;
+    background-color:           @bg;
+    text-color:                 @fg;
+    children:                   [ "textbox-prompt-colon", "entry" ];
+}
+
+/* Icône loupe */
+textbox-prompt-colon {
+    enabled:                    true;
+    expand:                     false;
+    str:                        " ";
+    padding:                    0px 6px 0px 2px;
+    background-color:           inherit;
+    text-color:                 @accent;
+    vertical-align:             0.5;
+}
+
+entry {
+    enabled:                    true;
+    background-color:           inherit;
+    text-color:                 @fg;
+    cursor:                     text;
+    placeholder:                "Search...";
+    placeholder-color:          @fg;
+    vertical-align:             0.5;
+    blink:                      false;
+    cursor-width:               0px;        /* pas de curseur visible */
+}
+
+/* En mode filebrowser, rofi injecte le chemin courant dans le widget prompt.
+ * Désactivé : on ne veut pas afficher le répertoire courant. */
+prompt {
+    enabled:                    false;
+}

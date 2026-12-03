@@ -1,0 +1,68 @@
+/**
+ * mainbox.rasi — Structure à deux panneaux
+ *
+ *   ┌──────────────────┬──────────────────────────────┐
+ *   │ listbox 346px    │ imagebox 300px               │
+ *   │ wallpaper en fond│ fond @bg-alt                 │
+ *   │                  │                              │
+ *   │ [dummy]          │ [inputbar]                   │
+ *   │ [icon-current]   │ [listview]                   │
+ *   │ [textbox-current]│ [mode-switcher]              │
+ *   │                  │ [dummy]                      │
+ *   └──────────────────┴──────────────────────────────┘
+ *
+ * L'image de fond du panneau gauche est générée par
+ * scripts/rofi-side-image.sh (voir plus bas, bloc listbox).
+ **/
+
+mainbox {
+    enabled:                    true;
+    orientation:                horizontal;
+    spacing:                    0px;
+    background-color:           transparent;
+    children:                   [ "listbox", "imagebox" ];
+}
+
+/* ── Panneau gauche : recherche + liste des apps + modes ── */
+imagebox {
+    enabled:                    true;
+    expand:                     false;
+    width:                      300px;      /* ← LARGEUR DU PANNEAU LISTE */
+    padding:                    20px;
+    spacing:                    12px;
+    border-radius:              0px 14px 14px 0px;
+    background-color:           @bg-alt;
+    orientation:                vertical;
+    /* Ordre : searchbar → boutons de mode → liste des apps */
+    children:                   [ "inputbar", "listview", "mode-switcher" ];
+}
+
+/* Espaceur vertical : centre preview-box dans le panneau droit */
+dummy {
+    expand:                     true;
+    background-color:           transparent;
+}
+
+/* ── Panneau droit : prévisualisation ──
+ *
+ * background-image : le wallpaper actuel, recadré au format du panneau
+ * (346 x 470) par scripts/rofi-side-image.sh, appelé depuis
+ * rofi-dropdown.sh à chaque ouverture. Les enfants (icône + nom) sont
+ * dessinés par-dessus.
+ *
+ * Pour figer une image au lieu de suivre le wallpaper :
+ *   background-image:  url("/chemin/vers/image.webp", width);
+ *   puis retirer l'appel au script dans rofi-dropdown.sh.
+ */
+listbox {
+    enabled:                    true;
+    expand:                     true;
+    spacing:                    0px;
+    /* Le padding et le fondu sombre sont portés par preview-box pour couvrir toute la surface */
+    padding:                    0px;
+    border-radius:              14px 0px 0px 14px;
+    background-color:           @bg;
+    background-image:           url("~/.config/rofi/assets/side.jpg", width);
+    orientation:                vertical;
+    children:                   [ "preview-box" ];
+}

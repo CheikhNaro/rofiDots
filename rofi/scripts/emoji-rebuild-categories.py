@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 """
 rebuild-categories.py
-Regenerates the emoji category data files with:
-1. Official Unicode CLDR French annotations (100% coverage)
-2. The official Emojilib English database
-3. Official French country names for the flags
-4. Accented and unaccented variants for every French word
-5. Each tab lists its own emojis FIRST (category view when unfiltered),
-   followed by all emojis of every other category (unified global search from any tab).
+Génère les fichiers de catégories d'émojis avec :
+1. Les annotations officielles Unicode CLDR en français (100% de couverture)
+2. La bibliothèque officielle Emojilib en anglais
+3. Les noms officiels français de tous les pays pour les drapeaux
+4. Variantes avec et sans accents pour chaque mot français
+5. Chaque onglet place ses propres émojis EN PREMIER (affichage par catégorie quand non filtré),
+   suivis des émojis de toutes les autres catégories (recherche globale unifiée depuis n'importe quel onglet).
 """
 
 import os, json, re, unicodedata, urllib.request
 
-SOURCE_JSON    = os.environ.get("EMOJI_SOURCE_JSON", "/usr/share/noctalia/assets/emoji.json")
-CATEGORIES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "emoji-categories")
+SOURCE_JSON    = "/usr/share/noctalia/assets/emoji.json"
+CATEGORIES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "emoji-categories")
 
 URL_CLDR_BASE    = "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-annotations-full/annotations/fr/annotations.json"
 URL_CLDR_DERIVED = "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-annotations-derived-full/annotationsDerived/fr/annotations.json"
@@ -60,7 +60,7 @@ def main():
     print("Téléchargement d'Emojilib (anglais)...", flush=True)
     emojilib = fetch_json(URL_EMOJILIB)
 
-    # Metadata dictionary for each emoji
+    # Dictionnaire de métadonnées pour chaque émoji
     emoji_records = []
     for e in noctalia:
         ch = e.get("emoji")
@@ -71,26 +71,26 @@ def main():
 
         tokens = set()
 
-        # 1. Noctalia English name
+        # 1. Nom anglais noctalia
         for t in clean_tokens(name):
             tokens.add(t)
 
-        # 2. Category
+        # 2. Catégorie
         tokens.add(cat.lower())
 
-        # 3. Emojilib (English)
+        # 3. Emojilib (anglais)
         for kw in emojilib.get(ch, []):
             for t in clean_tokens(kw.replace('_', ' ')):
                 tokens.add(t)
 
-        # 4. CLDR French
+        # 4. CLDR Français
         cldr_entry = cldr.get(ch) or cldr_norm.get(ch.replace('\uFE0F', ''))
         if cldr_entry:
             for fr_kw in cldr_entry.get('default', []):
                 for t in clean_tokens(fr_kw):
                     tokens.add(t)
 
-        # 5. Flags: French country name + "drapeau"/"flag"
+        # 5. Drapeaux spécifiques : nom du pays en français + "drapeau"
         if cat == "flags":
             tokens.add("drapeau")
             tokens.add("flag")
@@ -100,7 +100,7 @@ def main():
                 for t in clean_tokens(country_fr):
                     tokens.add(t)
 
-        # Extra synonyms / common French words
+        # Synonymes / mots français courants supplémentaires
         extra_fr = {
             "🚗": ["voiture", "auto", "bagnole"],
             "🚙": ["voiture", "suv", "auto"],
@@ -129,14 +129,14 @@ def main():
 
     os.makedirs(CATEGORIES_DIR, exist_ok=True)
 
-    # Ordered list of all categories
+    # Liste de toutes les catégories ordonnées
     categories = ["people", "animals", "nature", "food", "activity", "travel", "objects", "symbols", "flags"]
 
     for cat in categories:
         out_path = os.path.join(CATEGORIES_DIR, f"{cat}.txt")
-        # This category's emojis first
+        # Émojis de cette catégorie en premier
         primary = [e["line"] for e in emoji_records if e["category"] == cat]
-        # All other emojis second, for unified global search
+        # Tous les autres émojis en second pour recherche globale unifiée
         secondary = [e["line"] for e in emoji_records if e["category"] != cat]
 
         with open(out_path, "wb") as f:
