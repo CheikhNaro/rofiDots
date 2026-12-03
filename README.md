@@ -2,6 +2,9 @@
 
 Modular **Rofi (Wayland)** configuration suite featuring a themed app/file launcher, a power menu, and a wide-grid emoji picker — all synchronized with [Noctalia](https://github.com/noctalia-dev/noctalia-shell) colors and designed for [mangoWM](https://github.com/CheikhNaro/mangoWM) (works on any wlroots compositor).
 
+
+https://github.com/user-attachments/assets/24dcaca9-896e-4303-9167-01a6c64fc868
+
 ---
 
 ## Components
