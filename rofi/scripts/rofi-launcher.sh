@@ -1,12 +1,9 @@
 #!/bin/bash
 # ── 1. Toggle : ferme rofi s'il est déjà ouvert ────────────────
 if pgrep -x rofi > /dev/null; then
-    killall rofi
+    pkill -x rofi
     exit 0
 fi
-
-# Réinitialise le dernier dossier de l'explorateur de fichiers
-rm -f "$HOME/.cache"/rofi*.filebrowsercache
 
 # ── 2. Icône "go-up" (dossier parent) aux couleurs Noctalia ────
 GO_UP_DIR="$HOME/.local/share/icons/rofi-transparent/scalable/actions"
@@ -43,6 +40,7 @@ fi
 STATE_FILE="${XDG_CACHE_HOME:-$HOME/.cache}/rofi-style"
 COLORS="$HOME/.config/rofi/colors.rasi"
 THEME_ARGS=()
+PREVIEW_ARGS=()
 
 set_alpha() {
     local c="${1#\#}" a="$2"
@@ -65,10 +63,17 @@ if [ "$(cat "$STATE_FILE" 2>/dev/null || echo on)" = "off" ]; then
 fi
 
 # ── 5. Lancement de rofi ────────────────────────────────────────
+# Preview optionnel : ROFI_PREVIEW=off masque le panneau preview et
+# compacte la fenêtre (utile pour comparer le ressenti du redimensionnement).
+if [ "${ROFI_PREVIEW:-on}" = "off" ]; then
+    PREVIEW_ARGS=(-theme-str 'listbox { enabled: false; } window { width: 320px; }')
+fi
+
 # (side.jpg est régénéré en asynchrone par le hook Noctalia rofi-colors)
-rofi -show drun \
+LC_COLLATE=fr_FR.UTF-8 rofi -show drun \
      -show-icons \
      -drun-use-desktop-cache \
      -drun-reload-desktop-cache \
      -theme "$HOME/.config/rofi/config.rasi" \
-     "${THEME_ARGS[@]}" &
+     "${THEME_ARGS[@]}" \
+     "${PREVIEW_ARGS[@]}" &

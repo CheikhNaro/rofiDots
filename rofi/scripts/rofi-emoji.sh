@@ -5,7 +5,7 @@
 
 # Si rofi est déjà ouvert, appuyer sur le raccourci le ferme (toggle simple et direct)
 if pgrep -x rofi > /dev/null; then
-    killall rofi
+    pkill -x rofi
     exit 0
 fi
 

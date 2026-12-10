@@ -12,7 +12,7 @@ element {
     orientation:                horizontal;
     spacing:                    12px;
     padding:                    8px 10px;
-    border-radius:              10px;
+    border-radius:              8px;
     background-color:           transparent;
     text-color:                 @fg;
     cursor:                     pointer;

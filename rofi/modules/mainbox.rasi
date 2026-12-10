@@ -7,8 +7,9 @@
  *   │                  │                              │
  *   │ [dummy]          │ [inputbar]                   │
  *   │ [icon-current]   │ [listview]                   │
- *   │ [textbox-current]│ [mode-switcher]              │
- *   │                  │ [dummy]                      │
+ *   │ [textbox-current]│                              │
+ *   │ [mode-switcher]  │                              │
+ *   │ [dummy]          │                              │
  *   └──────────────────┴──────────────────────────────┘
  *
  * L'image de fond du panneau gauche est générée par
@@ -23,18 +24,17 @@ mainbox {
     children:                   [ "listbox", "imagebox" ];
 }
 
-/* ── Panneau gauche : recherche + liste des apps + modes ── */
+/* ── Panneau droit : recherche + liste des apps ── */
 imagebox {
     enabled:                    true;
     expand:                     false;
-    width:                      300px;      /* ← LARGEUR DU PANNEAU LISTE */
+    width:                      350px;      /* ← LARGEUR DU PANNEAU LISTE */
     padding:                    20px;
     spacing:                    12px;
     border-radius:              0px 14px 14px 0px;
     background-color:           @bg-alt;
     orientation:                vertical;
-    /* Ordre : searchbar → boutons de mode → liste des apps */
-    children:                   [ "inputbar", "listview", "mode-switcher" ];
+    children:                   [ "inputbar", "listview" ];
 }
 
 /* Espaceur vertical : centre preview-box dans le panneau droit */
@@ -43,7 +43,7 @@ dummy {
     background-color:           transparent;
 }
 
-/* ── Panneau droit : prévisualisation ──
+/* ── Panneau gauche : prévisualisation ──
  *
  * background-image : le wallpaper actuel, recadré au format du panneau
  * (346 x 470) par scripts/rofi-side-image.sh, appelé depuis
@@ -62,7 +62,7 @@ listbox {
     padding:                    0px;
     border-radius:              14px 0px 0px 14px;
     background-color:           @bg;
-    background-image:           url("~/.config/rofi/assets/side.jpg", width);
+    background-image:           url("/home/akhi_yucef/.config/rofi/assets/side.jpg");
     orientation:                vertical;
     children:                   [ "preview-box" ];
 }

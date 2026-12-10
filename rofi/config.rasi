@@ -1,17 +1,14 @@
 /*****----- Configuration -----*****/
 configuration {
-    /* Modes disponibles : applications et explorateur de fichiers */
-    modi:                       "drun,filebrowser";
+    /* Mode unique : applications (filebrowser désactivé) */
+    modi:                       "drun";
     show-icons:                 true;
 
     /* Thème d'icônes : suit Adwaita/Noctalia via rofi-launcher.sh */
     icon-theme:                 "rofi-transparent";
 
-    /* Libellés des boutons de mode (glyphes Nerd Font) :
-     *  = Fedora pour drun
-     *  = Fichier pour filebrowser */
-    display-drun:               " apps";
-    display-filebrowser:        " files";
+    /* Libellé du mode unique (le mode switcher est masqué) */
+    display-drun:               " apps";
 
     drun-display-format:        "{name}";
     disable-history:            true;   /* true = ordre alphabétique strict (A-Z) sans apps récentes en tête */
@@ -21,13 +18,10 @@ configuration {
     font:                       "JetBrainsMono Nerd Font Bold 12";
 
     matching:                   "fuzzy";
+    /* true = tri alphabétique (A-Z) des entrées desktop */
     sort:                       true;
     sorting-method:             "fzf";
     drun-match-fields:          "name,generic";
-
-    filebrowser {
-        directory:              "~";
-    }
 }
 
 /*****----- Palette Noctalia (générée automatiquement) -----*****/

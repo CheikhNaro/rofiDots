@@ -8,7 +8,7 @@ window {
 
     enabled:                    true;
     border-radius:              16px;
-    border:                     2px solid;
+    border:                     3px solid;
     border-color:               @accent;
     /* Fond transparent : les deux panneaux (imagebox @bg-alt / listbox @bg)
      * peignent déjà tout l'intérieur. Si on remet @bg ici, l'alpha se cumule

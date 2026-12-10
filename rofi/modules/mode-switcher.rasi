@@ -1,7 +1,7 @@
-/** mode-switcher.rasi — Boutons de mode (drun / filebrowser) **/
+/** mode-switcher.rasi — Boutons de mode (désactivé : liste d'apps uniquement) **/
 
 mode-switcher {
-    enabled:                    true;
+    enabled:                    false;
     expand:                     false;
     spacing:                    10px;
     background-color:           transparent;

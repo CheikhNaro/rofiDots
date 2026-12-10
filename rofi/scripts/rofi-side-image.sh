@@ -11,6 +11,9 @@
 # ────────────────────────────────────────────────────────────────────────
 set -u
 
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/rofi-side-image.lock"
+flock 9
+
 STAMP="$HOME/.config/rofi/assets/.side.src"
 SETTINGS="$HOME/.local/state/noctalia/settings.toml"
 CAROUSEL="$HOME/.local/state/noctalia/plugins/data/yngwe/wallpaperCarousel/host-state.json"
@@ -121,7 +124,7 @@ for i in "${!TARGETS[@]}"; do
     fi
 done
 
-if "$CONVERT_CMD" -define jpeg:size=800x470 "$SRC" "${ARGS[@]}" 2>/dev/null; then
+if "$CONVERT_CMD" -limit thread 1 -define jpeg:size=800x470 "$SRC" "${ARGS[@]}" 2>/dev/null; then
     for i in "${!TMPS[@]}"; do
         if [ -s "${TMPS[$i]}" ]; then
             mv -f "${TMPS[$i]}" "${OUTS[$i]}"

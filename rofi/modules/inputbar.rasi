@@ -16,7 +16,7 @@ inputbar {
 textbox-prompt-colon {
     enabled:                    true;
     expand:                     false;
-    str:                        " ";
+    str:                        " ";
     padding:                    0px 6px 0px 2px;
     background-color:           inherit;
     text-color:                 @accent;
@@ -28,7 +28,7 @@ entry {
     background-color:           inherit;
     text-color:                 @fg;
     cursor:                     text;
-    placeholder:                "Search...";
+    placeholder:                "Search Apps";
     placeholder-color:          @fg;
     vertical-align:             0.5;
     blink:                      false;

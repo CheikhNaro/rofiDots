@@ -4,7 +4,7 @@
  * et wallpaper actuel en fond du bandeau (généré par scripts/rofi-side-image.sh).
  **/
 
-@import "~/.config/rofi/colors.rasi"
+@import "/home/akhi_yucef/.config/rofi/colors.rasi"
 
 /*****----- Configuration -----*****/
 configuration {
@@ -55,7 +55,7 @@ inputbar {
     padding:                     88px 68px;
     border-radius:               12px;
     background-color:            @bg-alt;
-    background-image:            url("~/.config/rofi/assets/powermenu.jpg", width);
+    background-image:            url("/home/akhi_yucef/.config/rofi/assets/powermenu.jpg", width);
     children:                    [ "textbox-prompt-colon", "dummy", "prompt" ];
 }
 
@@ -66,7 +66,7 @@ dummy {
 textbox-prompt-colon {
     enabled:                     true;
     expand:                      false;
-    str:                         "  System";
+    str:                         "  Pick action";
     padding:                     12px;
     border-radius:               12px;
     background-color:            @urgent;
@@ -84,7 +84,7 @@ prompt {
 /*****----- Listview -----*****/
 listview {
     enabled:                     true;
-    columns:                     6;
+    columns:                     5;
     lines:                       1;
     cycle:                       true;
     dynamic:                     true;
@@ -103,7 +103,7 @@ listview {
 /*****----- Elements -----*****/
 element {
     enabled:                     true;
-    padding:                     22px 10px 38px 10px;   /* haut/bas asymétrique : recentre le glyphe */
+    padding:                     20px 10px 28px 10px;   /* haut/bas asymétrique : recentre le glyphe sans couper l'indice */
     border-radius:               12px;
     background-color:            @bg-alt;
     text-color:                  @fg;
@@ -111,7 +111,7 @@ element {
 }
 
 element-text {
-    font:                        "feather 32";
+    font:                        "feather 44";
     background-color:            transparent;
     text-color:                  inherit;
     cursor:                      inherit;

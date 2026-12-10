@@ -1,5 +1,5 @@
 /**
- * preview.rasi — Prévisualisation de l'app sélectionnée (panneau gauche)
+ * preview.rasi — Prévisualisation de l'app sélectionnée (panneau droit)
  *
  * Affiche la grande icône + nom de la 1ère app du résultat courant,
  * centré verticalement grâce aux spacers "dummy" (défini dans mainbox.rasi).
@@ -12,8 +12,8 @@ preview-box {
     enabled:                    true;
     expand:                     true;
     orientation:                vertical;
-    spacing:                    14px;
-    padding:                    20px;
+    spacing:                    6px;
+    padding:                    8px;
     border-radius:              14px 0px 0px 14px;
     background-color:           transparent;
     /* Voile sombre en dégradé par-dessus le wallpaper pour garder le texte lisible */
@@ -25,7 +25,7 @@ preview-box {
 icon-current-entry {
     enabled:                    true;
     expand:                     false;
-    size:                       96px;       /* ← TAILLE DE L'ICÔNE */
+    size:                       82px;       /* ← TAILLE DE L'ICÔNE */
     horizontal-align:           0.5;
     vertical-align:             0.5;
     background-color:           transparent;
@@ -35,10 +35,11 @@ icon-current-entry {
 textbox-current-entry {
     enabled:                    true;
     expand:                     false;      /* empêche le texte d'écraser la disposition */
+    width:                      240px;      /* largeur fixe : une seule ligne, pas de variation de hauteur */
     horizontal-align:           0.5;
     vertical-align:             0.5;
-    padding:                    5px 12px;
-    margin:                     0px 24px;   /* réduit la largeur de la pastille */
+    padding:                    4px 10px;
+    margin:                     0px 8px;    /* réduit la largeur de la pastille */
     border-radius:              10px;
     background-color:           @bg;        /* pastille sombre = lisible sur l'image */
     text-color:                 @fg;
