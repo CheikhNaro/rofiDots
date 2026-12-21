@@ -86,19 +86,21 @@ Wallpaper browser/applyer with local folder and Wallhaven tabs (SFW, no API key 
 | `python3` (only to rebuild emoji categories) | `emoji-rebuild-categories.py` | `python3` | `python3` | `python3` | `python3` |
 
 **Fonts**
-| Font | Needed for | Void Linux | Debian / Ubuntu | Fedora | Arch |
-|---|---|---|---|---|---|
-| JetBrainsMono Nerd Font | All UI icons/text | `nerd-fonts-ttf` | manual (nerd-fonts release) | `nerd-fonts-jetbrains-mono` | `ttf-jetbrains-mono-nerd` |
-| Noto Color Emoji | Emoji rendering | `noto-fonts-emoji` | `fonts-noto-color-emoji` | `google-noto-color-emoji-fonts` | `noto-fonts-emoji` |
-| Ubuntu | Tooltip/label font in `emoji.rasi` | `ttf-ubuntu-font-family` | `fonts-ubuntu` | `ubuntu-font-family` (or manual) | `ttf-ubuntu-font-family` |
-| Feather icon font | Power menu glyphs (`font_desc="feather"`) | manual (`IcoMoon-Feather.ttf`) | manual | manual | manual |
+All fonts used by the config are bundled in `rofi/fonts/` and installed to `${XDG_DATA_HOME:-$HOME/.local/share}/fonts/rofiDots` by `install.sh`:
+- JetBrainsMono Nerd Font (Regular, Bold) — UI text and icons
+- Noto Color Emoji — emoji rendering
+- Ubuntu (Regular, Bold) — tooltip/label font in `emoji.rasi`
+- Anton — calendar / control-center headings
+- The Last Shuriken — control-center glyphs
+- IcoMoon Feather — Feather icon font (e.g. `font_desc="feather"`)
+
+No extra font package is required when using the installer. For a manual install, copy `rofi/fonts/*` to `~/.local/share/fonts/` and run `fc-cache -f`.
 
 Void one-liner for the core:
 
 ```bash
 sudo xbps-install -S rofi rofi-calc wl-clipboard wtype jq ImageMagick curl \
-  libnotify glib util-linux procps-ng elogind xdg-utils xclip \
-  nerd-fonts-ttf noto-fonts-emoji ttf-ubuntu-font-family
+  libnotify glib util-linux procps-ng elogind xdg-utils xclip
 ```
 
 ### Feature / applet dependencies (optional)
@@ -168,8 +170,10 @@ The installer backs up any existing `$HOME/.config/rofi` directory (to `$HOME/.c
 ### Manual Install
 
 ```bash
-mkdir -p "$HOME/.config"
+mkdir -p "$HOME/.config" "$HOME/.local/share/fonts/rofiDots"
 cp -a rofi "$HOME/.config/rofi"
+cp -a rofi/fonts/. "$HOME/.local/share/fonts/rofiDots/"
+fc-cache -f "$HOME/.local/share/fonts/rofiDots"
 chmod +x "$HOME/.config/rofi/scripts/"*.sh "$HOME/.config/rofi/scripts/"*.py
 chmod +x "$HOME/.config/rofi/scripts/walls/"*.sh
 ```

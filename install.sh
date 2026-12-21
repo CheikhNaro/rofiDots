@@ -22,6 +22,15 @@ cp -a "$here/rofi" "$dest"
 chmod +x "$dest/scripts/"*.sh "$dest/scripts/"*.py 2>/dev/null || true
 chmod +x "$dest/scripts/walls/"*.sh 2>/dev/null || true
 
+# Install bundled fonts (Nerd Font, Noto Color Emoji, Ubuntu, Anton, Feather, Last Shuriken)
+font_dest="${XDG_DATA_HOME:-$HOME/.local/share}/fonts/rofiDots"
+if [ -d "$here/rofi/fonts" ]; then
+    mkdir -p "$font_dest"
+    cp -a "$here/rofi/fonts/." "$font_dest/"
+    command -v fc-cache >/dev/null 2>&1 && fc-cache -f "$font_dest" >/dev/null 2>&1 || true
+    echo "Installed fonts to $font_dest"
+fi
+
 if [ -n "$saved_colors" ]; then
     cp "$saved_colors" "$dest/colors.rasi"
     rm -f "$saved_colors"
@@ -30,6 +39,9 @@ fi
 
 echo "Installed rofiDots to $dest"
 echo "Scripts:"
-echo "  rofiLauncher:   bash $dest/scripts/rofi-launcher.sh"
-echo "  rofiPowerMenu:  bash $dest/scripts/rofi-powermenu.sh"
-echo "  rofiMojiPicker: bash $dest/scripts/rofi-emoji.sh"
+echo "  rofiLauncher:     bash $dest/scripts/launcher.sh"
+echo "  rofiControlCenter: bash $dest/scripts/control-center.sh"
+echo "  rofiPowerMenu:    bash $dest/scripts/powermenu.sh"
+echo "  rofiEmojiPicker:  bash $dest/scripts/emoji.sh"
+echo "  rofiCalculator:   bash $dest/scripts/calculator.sh"
+echo "  rofiWallpaper:    bash $dest/scripts/rofipaper.sh"
