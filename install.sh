@@ -20,6 +20,7 @@ fi
 
 cp -a "$here/rofi" "$dest"
 chmod +x "$dest/scripts/"*.sh "$dest/scripts/"*.py 2>/dev/null || true
+chmod +x "$dest/scripts/walls/"*.sh 2>/dev/null || true
 
 if [ -n "$saved_colors" ]; then
     cp "$saved_colors" "$dest/colors.rasi"

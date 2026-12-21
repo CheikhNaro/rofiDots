@@ -1,0 +1,75 @@
+/**
+ * calculator.rasi — Thème du mode calculatrice rofi-calc
+ *
+ * Reprend le thème du launcher (config.rasi) et :
+ *   - affiche le résultat en temps réel dans le panneau gauche
+ *     (widget `message` de rofi-calc) à la place de l'aperçu d'app,
+ *   - renomme le champ de saisie en « Calculate ».
+ **/
+
+@import "../../config.rasi"
+
+/* Panneau gauche : plus d'icône ni de nom d'app en mode calc */
+icon-current-entry    { enabled: false; }
+textbox-current-entry { enabled: false; }  
+
+preview-box {
+    children: [ "dummy", "message", "dummy" ];
+}
+
+/* Résultat live (rofi-calc écrit dans `message` → `textbox`) */
+message {
+    enabled:            true;
+    expand:             false;
+    padding:            10px;
+    background-color:   transparent;
+    horizontal-align:   0.5;
+    vertical-align:     0.5;
+}
+
+textbox {
+    enabled:            true;
+    expand:             false;
+    font:               "JetBrainsMono Nerd Font Bold 12";
+    text-color:         @fg;
+    background-color:   transparent;
+    padding:            12px 16px;
+    border-radius:      5px;
+    horizontal-align:   0.5;
+    vertical-align:     0.5;
+}
+
+/* Barre de saisie : icône calculatrice + placeholder « Calculate » */
+textbox-prompt-colon { 
+    enabled:                     false;
+    expand:                      false;
+    str:                         "";
+    width:                       44px;
+    padding:                     10px 0px 10px 0px;
+    border-radius:               5px;    
+    vertical-align:              0.5;
+    horizontal-align:            0.5;    
+    font:                        "JetBrainsMono Nerd Font Bold 12";    
+ }
+
+entry                 { 
+    placeholder: " Operation";
+}
+
+
+element-icon {
+    enabled: false;
+}
+
+listbox {
+    enabled:                    true;
+    expand:                     true;
+    spacing:                    0px;
+    /* Le padding et le fondu sombre sont portés par preview-box pour couvrir toute la surface */
+    padding:                    0px;
+    border-radius:              0px 14px 14px 0px;
+    background-color:           @bg;
+    background-image:           url("~/.config/rofi/assets/side.jpg", width);
+    orientation:                vertical;
+    children:                   [ "preview-box" ];
+}

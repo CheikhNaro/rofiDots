@@ -12,7 +12,7 @@ configuration {
 
     drun-display-format:        "{name}";
     disable-history:            true;   /* true = ordre alphabétique strict (A-Z) sans apps récentes en tête */
-    hide-scrollbar:             true;
+    hide-scrollbar:             false;
 
     /* Police générale par défaut */
     font:                       "JetBrainsMono Nerd Font Bold 12";
@@ -22,6 +22,7 @@ configuration {
     sort:                       true;
     sorting-method:             "fzf";
     drun-match-fields:          "name,generic";
+    hover-select:               false;
 }
 
 /*****----- Palette Noctalia (générée automatiquement) -----*****/
@@ -39,12 +40,12 @@ configuration {
 }
 
 /*****----- Modules du thème -----*****/
-@import "modules/window.rasi"
-@import "modules/mainbox.rasi"
-@import "modules/inputbar.rasi"
-@import "modules/preview.rasi"
-@import "modules/mode-switcher.rasi"
-@import "modules/listview.rasi"
-@import "modules/element.rasi"
-@import "modules/message.rasi"
+@import "modules/launcher/window.rasi"
+@import "modules/launcher/mainbox.rasi"
+@import "modules/launcher/inputbar.rasi"
+@import "modules/launcher/preview.rasi"
+@import "modules/launcher/mode-switcher.rasi"
+@import "modules/launcher/listview.rasi"
+@import "modules/launcher/element.rasi"
+@import "modules/launcher/message.rasi"
 

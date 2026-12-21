@@ -12,7 +12,7 @@ Génère les fichiers de catégories d'émojis avec :
 
 import os, json, re, unicodedata, urllib.request
 
-SOURCE_JSON    = "/usr/share/noctalia/assets/emoji.json"
+SOURCE_JSON    = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "emoji.json")
 CATEGORIES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "emoji-categories")
 
 URL_CLDR_BASE    = "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-annotations-full/annotations/fr/annotations.json"
@@ -44,10 +44,10 @@ def fetch_json(url):
         return json.loads(r.read())
 
 def main():
-    print("Chargement de /usr/share/noctalia/assets/emoji.json...", flush=True)
+    print(f"Chargement de {SOURCE_JSON}...", flush=True)
     with open(SOURCE_JSON, encoding="utf-8") as f:
-        noctalia = json.load(f)
-    print(f"  {len(noctalia)} émojis dans Noctalia", flush=True)
+        emoji_source = json.load(f)
+    print(f"  {len(emoji_source)} émojis disponibles", flush=True)
 
     print("Téléchargement des annotations CLDR officielles en français...", flush=True)
     cldr = fetch_json(URL_CLDR_BASE)['annotations']['annotations']
@@ -62,7 +62,7 @@ def main():
 
     # Dictionnaire de métadonnées pour chaque émoji
     emoji_records = []
-    for e in noctalia:
+    for e in emoji_source:
         ch = e.get("emoji")
         if not ch:
             continue
@@ -71,7 +71,7 @@ def main():
 
         tokens = set()
 
-        # 1. Nom anglais noctalia
+        # 1. Nom anglais du jeu de données local
         for t in clean_tokens(name):
             tokens.add(t)
 
