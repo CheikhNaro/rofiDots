@@ -152,7 +152,7 @@ sudo pacman -S networkmanager bluez wireplumber brightnessctl wlsunset \
 | Linksy | https://github.com/LinkSy-mg/linksy-desktop/releases | Linksy desktop app (Flatpak build, control-center button) |
 
 Notes:
-- The scripts hardcode `~/.config/rofi` and `~/.config/mango/scripts/swayosd-focused.sh`. `swayosd-focused.sh` is optional, but if it is missing the applets that call it fall back to plain `notify-send` (or skip OSD messages).
+- The scripts hardcode `~/.config/rofi` and `~/.config/mango/scripts/swayosd-focused.sh`. `swayosd-focused.sh` is not required; if it is missing the applets that call it fall back to plain `notify-send` (or skip OSD messages).
 - `iris` is a local external color-picker binary (not in distro repositories). Without it, the color picker button does nothing.
 - `gpu-screen-recorder`, `awww` and `matugen` are available natively on Void Linux; on Debian/Fedora/Arch fetch them from upstream or your distro/AUR repositories.
 - Wallpaper paths (`~/Images/Wallpaper`) and video recording path (`~/Vidéos/ScreenRecords`) are currently hardcoded in scripts; adjust them if needed.
