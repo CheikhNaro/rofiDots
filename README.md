@@ -249,3 +249,9 @@ bindn=SUPER,period,spawn,bash $HOME/.config/rofi/scripts/emoji.sh
 bindn=SUPER,equal,spawn,bash $HOME/.config/rofi/scripts/calculator.sh
 bindn=SUPER+ALT,W,spawn,bash $HOME/.config/rofi/scripts/rofipaper.sh local
 ```
+
+---
+
+## Credits
+
+Massive inspiration and design foundations from **[adi1090x/rofi](https://github.com/adi1090x/rofi)** — thank you for the original Rofi themes, layouts and scripts that inspired this whole setup.
