@@ -4,7 +4,7 @@ configuration {
     modi:                       "drun";
     show-icons:                 true;
 
-    /* Thème d'icônes : suit Adwaita/Noctalia via rofi-launcher.sh */
+    /* Thème d'icônes : suit Adwaita/Matugen via rofi-launcher.sh */
     icon-theme:                 "rofi-transparent";
 
     /* Libellé du mode unique (le mode switcher est masqué) */
@@ -25,9 +25,9 @@ configuration {
     hover-select:               false;
 }
 
-/*****----- Palette Noctalia (générée automatiquement) -----*****/
+/*****----- Palette Matugen (générée automatiquement) -----*****/
 /* Ne pas modifier ici — modifier :
- *   ~/.config/noctalia/templates/rofi-colors.rasi */
+ *   ~/.config/matugen/templates/rofi-colors.rasi */
 @import "colors.rasi"
 
 /*****----- Propriétés globales -----*****/

@@ -1,5 +1,5 @@
 /**
- * bluetooth — style assorti à wifi.rasi et adapté au thème Matugen/Noctalia.
+ * bluetooth — style assorti à wifi.rasi et adapté au thème Matugen.
  **/
 
 @import "~/.config/rofi/colors.rasi"

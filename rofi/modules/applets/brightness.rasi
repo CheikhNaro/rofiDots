@@ -1,6 +1,6 @@
 /**
  * brightness — inspiré de applets/type-2/style-2 (adi1090x/rofi)
- * Adapté au thème Matugen/Noctalia (~/.config/rofi/colors.rasi)
+ * Adapté au thème Matugen (~/.config/rofi/colors.rasi)
  * avec le style de volume.rasi (border-radius, police, tailles)
  * et icônes SVG feather-icons centrées.
  **/

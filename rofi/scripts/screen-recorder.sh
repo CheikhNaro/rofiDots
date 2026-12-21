@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Enregistrement d'écran autonome (gpu-screen-recorder), sans Noctalia.
+# Enregistrement d'écran autonome (gpu-screen-recorder), sans framework externe.
 # Usage : screen-recorder.sh [toggle|start|stop|status]
 
 runtime="${XDG_RUNTIME_DIR:-/tmp}/rofi-screen-recorder-${UID}"

@@ -1,5 +1,5 @@
 /**
- * pomodoro — même style que brightness.rasi (Matugen/Noctalia)
+ * pomodoro — même style que brightness.rasi (Matugen)
  * 6 boutons de durée = éléments d'une listview (une seule ligne, 6 colonnes),
  * ce qui permet le hover-select : le survol sélectionne, un clic valide.
  * + champ de saisie libre + bouton "Go" (kb-accept-custom -> texte tapé).

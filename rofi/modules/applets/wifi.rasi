@@ -1,6 +1,6 @@
 /**
  * wifi — inspiré de applets/type-1/style-2 (adi1090x/rofi)
- * Adapté au thème Matugen/Noctalia (~/.config/rofi/colors.rasi).
+ * Adapté au thème Matugen (~/.config/rofi/colors.rasi).
  **/
 
 @import "~/.config/rofi/colors.rasi"

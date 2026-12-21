@@ -1,6 +1,6 @@
 /**
  * qrcode-input — saisie de texte, historique et confirmation Wi-Fi de l'applet QR code
- * Même habillage que volume.rasi (Matugen/Noctalia, ~/.config/rofi/colors.rasi).
+ * Même habillage que volume.rasi (Matugen, ~/.config/rofi/colors.rasi).
  **/
 
 @import "~/.config/rofi/colors.rasi"

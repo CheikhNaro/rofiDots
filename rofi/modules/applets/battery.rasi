@@ -1,5 +1,5 @@
 /**
- * battery — matches brightness.rasi and uses the Matugen/Noctalia palette.
+ * battery — matches brightness.rasi and uses the Matugen palette.
  **/
 
 @import "~/.config/rofi/colors.rasi"
