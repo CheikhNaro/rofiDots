@@ -188,11 +188,13 @@ sudo pacman -S networkmanager bluez wireplumber brightnessctl wlsunset \
 | prism-lock | https://github.com/Hellcat5011/prism-lock | Lockscreen palette integration (`rofipaper`) |
 | matugen | https://github.com/InioX/matugen | Theme/color generation |
 | awww | https://codeberg.org/LGFae/awww | Wallpaper daemon |
-| gpu-screen-recorder | https://git.dec05eba.com/gpu-screen-recorder | Screen recording |
+| gpu-screen-recorder | https://flathub.org/fr/apps/com.dec05eba.gpu_screen_recorder | Screen recording |
 | SwayOSD | https://github.com/ErikReider/SwayOSD | On-screen display (`swayosd-client`) |
-| quickWidgets | https://github.com/CheikhNaro/quickWidgets | Quickshell widgets, including `quickScreenShot` |
-| mangoWM | https://github.com/CheikhNaro/mangoWM | Compositor IPC (`mmsg`) |
+| quickWidgets | https://github.com/cheikhNaro/quickwidgets | Quickshell widgets, including `quickScreenShot` |
+| mangoWM | https://github.com/cheikhNaro/mangoWM | Patched compositor (animations) and IPC (`mmsg`) |
+| umbriel | https://github.com/noctalia-dev/umbriel | Alternative compositor IPC (focus/auto-paste) |
 | mangoDots | https://github.com/CheikhNaro/mangoDots | MangoWM config, `mangomon_gui.py` and `swayosd-focused.sh` |
+| Linksy | https://github.com/LinkSy-mg/linksy-desktop/releases | Linksy desktop app (Flatpak build, control-center button) |
 
 Notes:
 - The scripts hardcode `~/.config/rofi` and `~/.config/mango/scripts/swayosd-focused.sh`. `swayosd-focused.sh` is optional, but if it is missing the applets that call it fall back to plain `notify-send` (or just skip OSD messages).
