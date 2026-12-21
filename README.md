@@ -53,7 +53,7 @@ Launcher around the `rofi-calc` plugin with clipboard copy.
 - **Theme:** `rofi/modules/applets/calculator.rasi`
 
 ### 6. `rofiWallpaper` (`rofipaper`)
-Wallpaper browser/applyer with local folder and Wallhaven (SFW, no API key) tabs.
+Wallpaper browser/applyer with local folder and Wallhaven tabs (SFW, no API key needed cuz we don't do porn here) ( ͡⁠°⁠_ ͡⁠°⁠ メ⁠)
 - **Scripts:** `rofi/scripts/rofipaper.sh`, `rofi/scripts/walls/{rofipaper-helpers,rofipaper-local,rofipaper-wallhaven}.sh`
 - **Theme:** `rofi/modules/applets/rofipaper.rasi`
 - Default local folder: `~/Images/Wallpaper` (edit in `rofipaper-local.sh` / `rofipaper.sh`).
