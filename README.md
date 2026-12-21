@@ -180,6 +180,20 @@ sudo pacman -S networkmanager bluez wireplumber brightnessctl wlsunset \
 ```
 > `gpu-screen-recorder`, `awww`, `matugen`, `swayosd` and `iris` are not available in the Debian/Fedora repositories (and some are AUR/upstream on Arch): install them from upstream or your distro/AUR repositories if needed.
 
+### External tools
+
+| Tool | Link | Used for |
+|---|---|---|
+| iris | https://github.com/CheikhNaro/iris | Color picker applet |
+| prism-lock | https://github.com/Hellcat5011/prism-lock | Lockscreen palette integration (`rofipaper`) |
+| matugen | https://github.com/InioX/matugen | Theme/color generation |
+| awww | https://codeberg.org/LGFae/awww | Wallpaper daemon |
+| gpu-screen-recorder | https://git.dec05eba.com/gpu-screen-recorder | Screen recording |
+| SwayOSD | https://github.com/ErikReider/SwayOSD | On-screen display (`swayosd-client`) |
+| quickWidgets | https://github.com/CheikhNaro/quickWidgets | Quickshell widgets, including `quickScreenShot` |
+| mangoWM | https://github.com/CheikhNaro/mangoWM | Compositor IPC (`mmsg`) |
+| mangoDots | https://github.com/CheikhNaro/mangoDots | MangoWM config, `mangomon_gui.py` and `swayosd-focused.sh` |
+
 Notes:
 - The scripts hardcode `~/.config/rofi` and `~/.config/mango/scripts/swayosd-focused.sh`. `swayosd-focused.sh` is optional, but if it is missing the applets that call it fall back to plain `notify-send` (or just skip OSD messages).
 - `iris` is a local external color-picker binary (not in distro repositories). Without it, the color picker button does nothing.
