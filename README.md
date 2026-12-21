@@ -96,12 +96,26 @@ All fonts used by the config are bundled in `rofi/fonts/` and installed to `${XD
 
 No extra font package is required when using the installer. For a manual install, copy `rofi/fonts/*` to `~/.local/share/fonts/` and run `fc-cache -f`.
 
-Void one-liner for the core:
+One-liners for the core:
 
 ```bash
+# Void Linux
 sudo xbps-install -S rofi rofi-calc wl-clipboard wtype jq ImageMagick curl \
   libnotify glib util-linux procps-ng elogind xdg-utils xclip
+
+# Debian / Ubuntu
+sudo apt install rofi rofi-calc wl-clipboard wtype jq imagemagick curl \
+  libnotify-bin libglib2.0-bin util-linux procps systemd xdg-utils xclip
+
+# Fedora
+sudo dnf install rofi rofi-calc wl-clipboard wtype jq ImageMagick curl \
+  libnotify glib2 util-linux procps-ng systemd xdg-utils xclip
+
+# Arch
+sudo pacman -S rofi rofi-calc wl-clipboard wtype jq imagemagick curl \
+  libnotify glib2 util-linux procps-ng systemd xdg-utils xclip
 ```
+> On Arch, `rofi-wayland` can replace `rofi` if you prefer the Wayland-specific build.
 
 ### Feature / applet dependencies (optional)
 
@@ -136,15 +150,35 @@ sudo xbps-install -S rofi rofi-calc wl-clipboard wtype jq ImageMagick curl \
 | Linksy button | `flatpak` + app `mg.diary.linksy.Linksy` | `flatpak` | `flatpak` | `flatpak` | `flatpak` |
 | Monitor GUI button | `python3` + `~/.config/mango/scripts/mangomon_gui.py` | `python3` | `python3` | `python3` | `python3` |
 
-Void one-liner for all common applets:
+One-liners for the common applets:
 
 ```bash
+# Void Linux
 sudo xbps-install -S NetworkManager bluez wireplumber brightnessctl wlsunset \
   upower power-profiles-daemon playerctl khal vdirsyncer grim slurp \
   tesseract-ocr tesseract-ocr-fra tesseract-ocr-eng qrencode zbar \
   gpu-screen-recorder swayidle SwayNotificationCenter SwayOSD \
   btop kitty flatpak translate-shell awww matugen
+
+# Debian / Ubuntu
+sudo apt install network-manager bluez wireplumber brightnessctl wlsunset \
+  upower power-profiles-daemon playerctl khal vdirsyncer grim slurp \
+  tesseract-ocr tesseract-ocr-fra tesseract-ocr-eng qrencode zbar-tools \
+  swayidle sway-notification-center btop kitty flatpak translate-shell
+
+# Fedora
+sudo dnf install NetworkManager bluez wireplumber brightnessctl wlsunset \
+  upower power-profiles-daemon playerctl khal vdirsyncer grim slurp \
+  tesseract tesseract-langpack-fra tesseract-langpack-eng qrencode zbar \
+  swayidle SwayNotificationCenter btop kitty flatpak translate-shell
+
+# Arch
+sudo pacman -S networkmanager bluez wireplumber brightnessctl wlsunset \
+  upower power-profiles-daemon playerctl khal vdirsyncer grim slurp \
+  tesseract tesseract-data-fra tesseract-data-eng qrencode zbar \
+  swayidle swaync btop kitty flatpak translate-shell
 ```
+> `gpu-screen-recorder`, `awww`, `matugen`, `swayosd` and `iris` are not available in the Debian/Fedora repositories (and some are AUR/upstream on Arch): install them from upstream or your distro/AUR repositories if needed.
 
 Notes:
 - The scripts hardcode `~/.config/rofi` and `~/.config/mango/scripts/swayosd-focused.sh`. `swayosd-focused.sh` is optional, but if it is missing the applets that call it fall back to plain `notify-send` (or just skip OSD messages).
@@ -185,7 +219,6 @@ chmod +x "$HOME/.config/rofi/scripts/walls/"*.sh
 ```ini
 # rofiLauncher
 bindn=SUPER,space,spawn,bash $HOME/.config/rofi/scripts/launcher.sh
-bindn=SUPER+ALT,space,spawn,bash $HOME/.config/rofi/scripts/style-toggle.sh
 
 # Control Center
 bindn=SUPER,C,spawn,bash $HOME/.config/rofi/scripts/control-center.sh
