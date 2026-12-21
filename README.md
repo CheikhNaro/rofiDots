@@ -6,57 +6,12 @@ Modular **Rofi (Wayland)** configuration suite: app launcher, control center wit
 
 ## Components
 
-### 1. `rofiLauncher`
-Application launcher (`drun`) with side preview panel, live icon tinting and transparency/blur toggle.
-- **Entry script:** `rofi/scripts/launcher.sh`
-- **Theme:** `rofi/config.rasi` + `rofi/modules/launcher/*.rasi`
-- **Helpers:** `rofi/scripts/style-toggle.sh` (opaque/blur toggle), `rofi/scripts/side-image.sh` (builds `assets/side.jpg` and `assets/powermenu.jpg` from the active wallpaper)
-- **Features:** toggle on repeated keypress, fuzzy matching/fzf sorting, GTK icon theme sync, dynamic `go-up` icon colored with the accent color.
-
-### 2. `rofiControlCenter`
-Grid wrapper that launches the following applets (theme: `rofi/modules/applets/control-center.rasi`):
-- **Wi-Fi** — `scripts/wifi.sh` (`nmcli`)
-- **Bluetooth** — `scripts/bluetooth.sh` (`bluetoothctl`)
-- **Volume** — `scripts/volume.sh` (`wpctl`/`pactl`, `jq`)
-- **Brightness / night light** — `scripts/brightness.sh` (`brightnessctl`, `wlsunset`)
-- **Battery / power profile** — `scripts/battery.sh` (`upower`, `powerprofilesctl`, optional `powertop` + `kitty`)
-- **Music** — `scripts/music.sh` (`playerctl`, `curl`)
-- **Calendar** — `scripts/calendar.sh` (optional `khal` + `vdirsyncer`)
-- **Pomodoro** — `scripts/pomodoro.sh` (`notify-send`, `paplay`/`pw-play`)
-- **Calculator** — `scripts/calculator.sh` (`rofi-calc`, `wl-copy`)
-- **Color picker** — `scripts/colorpicker.sh` (`iris`, external binary)
-- **QR code** — `scripts/qrcode.sh` (`qrencode`, `zbarimg`, `grim`, `slurp`, `wl-clipboard`)
-- **OCR** — `scripts/ocr.sh` (`tesseract`, `grim`, `slurp`, ImageMagick; optional `trans`)
-- **Google Lens** — `scripts/google-lens.sh` (`grim`, `slurp`, `curl`, `jq`, `xdg-open`)
-- **Screen recorder** — `scripts/screen-recorder.sh` (`gpu-screen-recorder`, `mmsg`/`jq`; Quickshell `quickScreenShot` optional)
-- **Wallpapers** — `scripts/rofipaper.sh` + `scripts/walls/*` (`awww`, `matugen`, `curl`, `jq`, ImageMagick)
-- **Caffeine** — `scripts/caffeine.sh` (`swayidle`)
-
-External launchers used by some buttons are optional: `swaync-client` (DND/notifications), `swayosd-client` (OSD), `qs` (Quickshell screenshot), `flatpak` (Linksy), `btop`/`kitty` (system monitor), `mangomon_gui.py`.
-
-### 3. `rofiPowerMenu`
-Power menu using `loginctl` (`lock`, `suspend`, `terminate-user`, `reboot`, `poweroff`).
-- **Entry script:** `rofi/scripts/powermenu.sh`
-- **Theme:** `rofi/modules/applets/powermenu.rasi`
-- **Shortcuts:** `L` lock, `S` suspend, `D` logout, `R` reboot, `P` shutdown.
-
-### 4. `rofiEmojiPicker`
-Wide-grid emoji picker with 9 category tabs, bilingual EN/FR search, multi-select and auto-paste.
-- **Entry scripts:** `rofi/scripts/emoji.sh`, `rofi/scripts/emoji-category.sh`
-- **Data / rebuild:** `rofi/assets/emoji-categories/`; regenerate with `python3 rofi/scripts/emoji-rebuild-categories.py` (requires `python3`; source data: `rofi/assets/emoji.json`)
-- **Theme:** `rofi/modules/applets/emoji.rasi`
-- **Auto-paste:** uses `mmsg` (mangoWM, optional) or `umbriel` + `jq` + `wtype`; falls back to copy only.
-
-### 5. `rofiCalculator`
-Launcher around the `rofi-calc` plugin with clipboard copy.
-- **Script:** `rofi/scripts/calculator.sh`
-- **Theme:** `rofi/modules/applets/calculator.rasi`
-
-### 6. `rofiWallpaper` (`rofipaper`)
-Wallpaper browser/applyer with local folder and Wallhaven tabs (SFW, no API key needed cuz we don't do porn here) ( ͡⁠°⁠_ ͡⁠°⁠ メ⁠)
-- **Scripts:** `rofi/scripts/rofipaper.sh`, `rofi/scripts/walls/{rofipaper-helpers,rofipaper-local,rofipaper-wallhaven}.sh`
-- **Theme:** `rofi/modules/applets/rofipaper.rasi`
-- Default local folder: `~/Images/Wallpaper` (edit in `rofipaper-local.sh` / `rofipaper.sh`).
+- **rofiLauncher** — application launcher (`launcher.sh`) with side preview, style toggle (`style-toggle.sh`) and wallpaper side image (`side-image.sh`).
+- **rofiControlCenter** — grid of applets (`control-center.sh`): Wi-Fi, Bluetooth, Volume, Brightness, Battery, Music, Calendar, Pomodoro, Calculator, Color picker, QR code, OCR, Google Lens, Screen recorder, Wallpapers and Caffeine. See the dependency table for applet requirements.
+- **rofiPowerMenu** — lock, suspend, logout, reboot and shutdown (`powermenu.sh`).
+- **rofiEmojiPicker** — 9-tab emoji grid with EN/FR search and auto-paste (`emoji.sh`); rebuild data with `emoji-rebuild-categories.py`.
+- **rofiCalculator** — `rofi-calc` wrapper with clipboard copy (`calculator.sh`).
+- **rofipaper with Wallhaven integrated** — local folder + Wallhaven wallpaper browser/applyer (`rofipaper.sh`, `scripts/walls/`), SFW only, no API key needed.
 
 ---
 
@@ -82,7 +37,7 @@ Wallpaper browser/applyer with local folder and Wallhaven tabs (SFW, no API key 
 | `procps-ng` (`uptime`) | Power menu info | `procps-ng` | `procps` | `procps-ng` | `procps-ng` |
 | `elogind` / `systemd` (`loginctl`) | Lock/suspend/logout/reboot/shutdown | `elogind` | `systemd` (base) | `systemd` (base) | `systemd` (base) |
 | `xdg-utils` (`xdg-open`) | Open folders/links | `xdg-utils` | `xdg-utils` | `xdg-utils` | `xdg-utils` |
-| `xclip` (optional fallback) | Clipboard on X11 | `xclip` | `xclip` | `xclip` | `xclip` |
+| `xclip` (fallback) | Clipboard on X11 | `xclip` | `xclip` | `xclip` | `xclip` |
 | `python3` (only to rebuild emoji categories) | `emoji-rebuild-categories.py` | `python3` | `python3` | `python3` | `python3` |
 
 **Fonts**
@@ -117,7 +72,7 @@ sudo pacman -S rofi rofi-calc wl-clipboard wtype jq imagemagick curl \
 ```
 > On Arch, `rofi-wayland` can replace `rofi` if you prefer the Wayland-specific build.
 
-### Feature / applet dependencies (optional)
+### Feature / applet dependencies
 
 | Feature | Binary / package | Void Linux | Debian / Ubuntu | Fedora | Arch |
 |---|---|---|---|---|---|
@@ -136,7 +91,7 @@ sudo pacman -S rofi rofi-calc wl-clipboard wtype jq imagemagick curl \
 | QR scan | `zbarimg` (`zbar`) | `zbar` | `zbar-tools` | `zbar` | `zbar` |
 | Screenshots/OCR/Lens | `grim` + `slurp` | `grim` `slurp` | `grim` `slurp` | `grim` `slurp` | `grim` `slurp` |
 | OCR | `tesseract` + languages | `tesseract-ocr` `tesseract-ocr-fra` `tesseract-ocr-eng` | `tesseract-ocr` `tesseract-ocr-fra` `tesseract-ocr-eng` | `tesseract` `tesseract-langpack-fra` `tesseract-langpack-eng` | `tesseract` `tesseract-data-fra` `tesseract-data-eng` |
-| OCR translation (optional) | `trans` (translate-shell) | `translate-shell` | `translate-shell` | `translate-shell` | `translate-shell` |
+| OCR translation | `trans` (translate-shell) | `translate-shell` | `translate-shell` | `translate-shell` | `translate-shell` |
 | Screen recording | `gpu-screen-recorder` | `gpu-screen-recorder` | build from source / Flatpak | build from source / Flatpak | AUR `gpu-screen-recorder` |
 | Wallpaper daemon | `awww` | `awww` | build from source | build from source | AUR/source |
 | Theme colors | `matugen` | `matugen` | build from source | build from source | `matugen` (repo/AUR) |
@@ -197,7 +152,7 @@ sudo pacman -S networkmanager bluez wireplumber brightnessctl wlsunset \
 | Linksy | https://github.com/LinkSy-mg/linksy-desktop/releases | Linksy desktop app (Flatpak build, control-center button) |
 
 Notes:
-- The scripts hardcode `~/.config/rofi` and `~/.config/mango/scripts/swayosd-focused.sh`. `swayosd-focused.sh` is optional, but if it is missing the applets that call it fall back to plain `notify-send` (or just skip OSD messages).
+- The scripts hardcode `~/.config/rofi` and `~/.config/mango/scripts/swayosd-focused.sh`. `swayosd-focused.sh` is optional, but if it is missing the applets that call it fall back to plain `notify-send` (or skip OSD messages).
 - `iris` is a local external color-picker binary (not in distro repositories). Without it, the color picker button does nothing.
 - `gpu-screen-recorder`, `awww` and `matugen` are available natively on Void Linux; on Debian/Fedora/Arch fetch them from upstream or your distro/AUR repositories.
 - Wallpaper paths (`~/Images/Wallpaper`) and video recording path (`~/Vidéos/ScreenRecords`) are currently hardcoded in scripts; adjust them if needed.
