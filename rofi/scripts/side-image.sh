@@ -1,13 +1,13 @@
 #!/bin/bash
 # ── rofi-side-image.sh ──────────────────────────────────────────────────
-# Génère les images de fond rofi à partir du wallpaper actuel fourni par awww :
-#   - assets/side.jpg      → panneau preview du launcher (modules/launcher/mainbox.rasi)
-#   - assets/powermenu.jpg → bandeau du powermenu (powermenu/type-5/style-1.rasi)
+# Generates rofi background images from the current wallpaper provided by awww:
+#   - assets/side.jpg      → launcher preview panel (modules/launcher/mainbox.rasi)
+#   - assets/powermenu.jpg → powermenu banner (powermenu/type-5/style-1.rasi)
 #
-# Appelé par rofi-dropdown.sh et powermenu.sh avant chaque lancement.
-# Le résultat est mis en cache : régénération uniquement si le wallpaper change.
+# Called by rofi-dropdown.sh and powermenu.sh before each launch.
+# The result is cached: regenerated only when the wallpaper changes.
 #
-# Usage manuel :  bash ~/.config/rofi/scripts/rofi-side-image.sh --force
+# Manual usage:  bash ~/.config/rofi/scripts/rofi-side-image.sh --force
 # ────────────────────────────────────────────────────────────────────────
 set -u
 
@@ -16,18 +16,18 @@ flock 9
 
 STAMP="$HOME/.config/rofi/assets/.side.src"
 
-# Cibles : fichier:largeur:hauteur:assombrissement (en %, 0 = aucune, 100 = noir)
+# Targets: file:width:height:darkening (in %, 0 = none, 100 = black)
 TARGETS=(
     "$HOME/.config/rofi/assets/side.jpg:346:470:20"
     "$HOME/.config/rofi/assets/powermenu.jpg:800:238:40"
 )
 
-# Zone de l'image conservée lors du recadrage (center, east, west, north…)
+# Area of the image kept when cropping (center, east, west, north…)
 GRAVITY=center
 
-# ── 1. Retrouver le wallpaper courant ───────────────────────────────────
-# Si un chemin d'image valide est passé en argument (ex: hook de thème),
-# on l'utilise directement ; sinon on interroge awww.
+# ── 1. Find the current wallpaper ───────────────────────────────────────
+# If a valid image path is passed as an argument (e.g. theme hook),
+# use it directly; otherwise query awww.
 FORCE=0
 ARG_SRC=""
 for arg in "$@"; do
@@ -44,11 +44,11 @@ else
 fi
 
 if [ -z "$SRC" ] || [ ! -f "$SRC" ]; then
-    # Rien de détecté : on garde les images existantes.
+    # Nothing detected: keep the existing images.
     exit 0
 fi
 
-# ── 2. Cache : ne rien faire si le wallpaper n'a pas changé ─────────────
+# ── 2. Cache: do nothing if the wallpaper has not changed ───────────────
 SIG="$SRC|$(stat -c '%Y' "$SRC" 2>/dev/null)"
 if [ "$FORCE" != 1 ] && [ "$(cat "$STAMP" 2>/dev/null)" = "$SIG" ]; then
     all_present=1
@@ -59,7 +59,7 @@ if [ "$FORCE" != 1 ] && [ "$(cat "$STAMP" 2>/dev/null)" = "$SIG" ]; then
     [ "$all_present" = 1 ] && exit 0
 fi
 
-# ── 3. Recadrage "cover" en un seul décodage de l'image source ─────────
+# ── 3. "Cover" crop in a single decode of the source image ──────────────
 CONVERT_CMD=convert
 command -v magick >/dev/null 2>&1 && CONVERT_CMD=magick
 

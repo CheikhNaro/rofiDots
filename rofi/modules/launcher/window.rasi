@@ -11,9 +11,9 @@ window {
     border-radius:              16px;
     border:                     3px solid;
     border-color:               @accent;
-    /* Fond transparent : les deux panneaux (imagebox @bg-alt / listbox @bg)
-     * peignent déjà tout l'intérieur. Si on remet @bg ici, l'alpha se cumule
-     * (80 % + 80 % → 96 %) et la fenêtre paraît quasi opaque, blur compris. */
+    /* Transparent background: both panels (imagebox @bg-alt / listbox @bg)
+     * already paint the whole interior. If @bg is set here again, alpha accumulates
+     * (80% + 80% → 96%) and the window appears almost opaque, blur included. */
     background-color:           transparent;
     cursor:                     "default";
 }

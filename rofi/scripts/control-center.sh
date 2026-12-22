@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-## Rofi : Control Center (4x6) — script mode (ROFI_RETV) & simple click
+## Rofi: Control Center (4x6) — script mode (ROFI_RETV) & single click
 
 theme="$HOME/.config/rofi/modules/applets/control-center.rasi"
 src_icons="$HOME/.config/rofi/assets/feather-icons"
@@ -11,7 +11,7 @@ osd_client="$HOME/.config/mango/scripts/swayosd-focused.sh"
 
 # Buttons : name -> SVG files in feather-icons directory
 items=(
-	# Rofi remplit les colonnes de haut en bas : chaque groupe de 4 = une colonne.
+	# Rofi fills columns top to bottom: each group of 4 = one column.
 	"wifi:wifi.svg"
 	"caffeine:coffee.svg"
 	"calculator:calculator.svg"
@@ -66,12 +66,12 @@ pango_escape() {
 	printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'
 }
 
-# Nom lisible du compositeur, déduit de XDG_CURRENT_DESKTOP (dynamique).
+# Readable compositor name, derived from XDG_CURRENT_DESKTOP (dynamic).
 compositor_name() {
 	local raw="${XDG_CURRENT_DESKTOP:-}"
 	raw="${raw%%:*}"
 	case "$raw" in
-		mango)    printf 'MangoWM' ;;
+		mango)    printf 'Mango' ;;
 		hyprland) printf 'Hyprland' ;;
 		sway)     printf 'Sway' ;;
 		niri)     printf 'Niri' ;;
@@ -82,7 +82,7 @@ compositor_name() {
 	esac
 }
 
-# Version du compositeur : interroge son binaire (--version puis -v).
+# Compositor version: queries its binary (--version then -v).
 compositor_version() {
 	local raw name candidate bin out ver
 	raw="${XDG_CURRENT_DESKTOP:-}"
@@ -98,7 +98,7 @@ compositor_version() {
 	done
 	[ -n "$bin" ] || return 0
 
-	# `--version` d'abord ; si la sortie ne contient pas de numéro (ex. mango affiche son usage), on tente `-v`.
+	# `--version` first; if the output has no number (e.g. mango prints its usage), try `-v`.
 	out="$(timeout 0.5s "$bin" --version 2>/dev/null)" || true
 	if ! printf '%s' "$out" | grep -qE '[0-9]+\.[0-9]+'; then
 		out="$(timeout 0.5s "$bin" -v 2>/dev/null)" || true
@@ -118,7 +118,7 @@ compositor_label() {
 	fi
 }
 
-# Nom joli de la distribution, lu dans /etc/os-release (PRETTY_NAME, sinon NAME).
+# Pretty distro name, read from /etc/os-release (PRETTY_NAME, otherwise NAME).
 os_pretty_name() {
 	local pretty=""
 	if [ -r /etc/os-release ]; then
@@ -193,8 +193,55 @@ do_action() {
 	esac
 }
 
+# "Now playing" line from "player\x1fstatus\x1fartist\x1ftitle".
+# Same priority as music.sh: a local player comes before the browser.
+now_playing() {
+	local name instance status artist title score best=0 text="" icon
+	while IFS=$'\x1f' read -r name instance status artist title; do
+		[[ -n $title && $name != playerctld ]] || continue
+		case "${name,,}" in
+			firefox*|chromium*|chrome*|brave*|vivaldi*|opera*|edge*|msedge*|librewolf*|zen*|floorp*|qutebrowser*|epiphany*|plasma-browser*|kdeconnect*)
+				[ "$status" = Playing ] || continue
+				score=1 ;;
+			*)	case "$status" in
+					Playing) score=3 ;;
+					Paused)  score=2 ;;
+					*)       continue ;;
+				esac ;;
+		esac
+		(( score > best )) || continue
+		best=$score
+		target=$instance
+		icon="󰎈"; [ "$status" = Paused ] && icon="󰏤"
+		text="${artist:+$artist - }$title"
+	done <<<"$1"
+	# "target": returns only the displayed player (for the stop button)
+	if [ "${2:-}" = target ]; then printf '%s' "${target:-}"; return 0; fi
+	[ -n "$text" ] || return 0
+	(( ${#text} > 30 )) && text="${text:0:29}…"
+	printf '%s  %s' "$icon" "$(pango_escape "$text")"
+}
+
+track_info() {
+	timeout 0.5s playerctl -a metadata --format $'{{playerName}}\x1f{{playerInstance}}\x1f{{status}}\x1f{{artist}}\x1f{{title}}' 2>/dev/null
+}
+
+# Actually stops the displayed player (mpv closes completely).
+stop_music() {
+	local player pid
+	player="$(now_playing "$(track_info)" target)"
+	if [ -n "$player" ]; then
+		timeout 1s playerctl -p "$player" stop >/dev/null 2>&1
+	else
+		# mpv launched by music.sh but invisible to playerctl
+		pid="$(cat "${XDG_RUNTIME_DIR:-/tmp}/rofi-music.mpv" 2>/dev/null)"
+		[ -n "$pid" ] && [ "$(cat "/proc/$pid/comm" 2>/dev/null)" = mpv ] && kill "$pid"
+	fi
+	sleep 0.3
+}
+
 print_menu() {
-	local label prompt_text message_text account_name user_name host_name desktop_name os_name dnd_state power_profile profile_icon recording=0 airplane_on=0 active_idx=() active="" entry name svg bluetooth_powered status_dir pid wifi_state caffeine_state recorder_state player_state brightness_state pomodoro_state
+	local label prompt_text message_text account_name user_name host_name desktop_name os_name dnd_state power_profile profile_icon recording=0 airplane_on=0 active_idx=() active="" entry name svg bluetooth_powered status_dir pid wifi_state caffeine_state recorder_state player_state brightness_state pomodoro_state track_data track_line
 	account_name="${USER:-$(id -un)}"
 	user_name="$(getent passwd "$account_name" | cut -d: -f5 | cut -d, -f1)"
 	user_name=" ${user_name:-$account_name}"
@@ -202,15 +249,16 @@ print_menu() {
 	host_name="$(pango_escape "$(hostname)")"
 	desktop_name="$(pango_escape "$(compositor_label)")"
 	os_name="$(pango_escape "$(os_pretty_name)")"
-	# line_height (Pango >= 1.50) : interligne entre les lignes du prompt (facteur, 1.0 = normal).
+	# line_height (Pango >= 1.50): line spacing of prompt lines (factor, 1.0 = normal).
 	prompt_text="<span line_height='1.3'>${user_name}&#10;<span font_desc='JetBrainsMono Nerd Font Bold 13'>${account_name}@${host_name}</span>&#10;<span font_desc='JetBrainsMono Nerd Font Bold 13'>${desktop_name}</span>&#10;<span font_desc='JetBrainsMono Nerd Font Bold 13'>${os_name}</span></span>"
-	message_text="It is   $(LC_TIME=C date '+%I:%M %p ~ %a %d %B')"
+	message_text="It is $(LC_TIME=C date '+%I:%M %p ~ %a %d %B')"
 
 	if ! status_dir="$(mktemp -d)"; then
 		printf 'control-center: could not create temporary status directory\n' >&2
 		return 1
 	fi
 	local status_pids=()
+	track_info >"$status_dir/track" & status_pids+=("$!")
 	timeout 0.5s nmcli radio wifi >"$status_dir/wifi" 2>/dev/null & status_pids+=("$!")
 	timeout 0.5s "$scripts_dir/caffeine.sh" status >"$status_dir/caffeine" 2>/dev/null & status_pids+=("$!")
 	(timeout 0.5s powerprofilesctl get >"$status_dir/power-profile" 2>/dev/null || : >"$status_dir/power-profile") & status_pids+=("$!")
@@ -242,6 +290,7 @@ print_menu() {
 	pomodoro_state=$(<"$status_dir/pomodoro")
 	dnd_state=$(<"$status_dir/dnd")
 	rfkill_state=$(<"$status_dir/rfkill")
+	track_data=$(<"$status_dir/track")
 	rm -rf -- "$status_dir"
 
 	if [ "$wifi_state" = "enabled" ]; then
@@ -270,7 +319,9 @@ print_menu() {
 		active_idx+=(21)
 	fi
 
-	if grep -q '^Playing$' <<<"$player_state"; then
+	# Media tile lit while a media is running (playing or paused)
+	track_line="$(now_playing "$track_data")"
+	if [ -n "$track_line" ]; then
 		active_idx+=(5)
 	fi
 
@@ -297,6 +348,16 @@ print_menu() {
 		active="$(IFS=,; echo "${active_idx[*]}")"
 	fi
 
+	[ -n "$track_line" ] && message_text+="&#10;<span font_desc='JetBrainsMono Nerd Font Bold 14'>${track_line}</span>"
+
+	# Stop button: visible only when media is running.
+	# (the "theme" header only changes colors; both states are specified
+	# because what the script sends stays applied until the next change)
+	if [ -n "$track_line" ]; then
+		printf '\0theme\x1f%s\n' 'button-stop { background-color: @bg; text-color: white; }'
+	else
+		printf '\0theme\x1f%s\n' 'button-stop { background-color: transparent; text-color: transparent; }'
+	fi
 	printf '\0prompt\x1f%s\n' "$prompt_text"
 	printf '\0message\x1f%s\n' "$message_text"
 	printf '\0active\x1f%s\n' "$active"
@@ -309,7 +370,7 @@ print_menu() {
 		svg="${entry#*:}"
 		[[ $name == powerprofile ]] && svg=$profile_icon
 		[[ $name == recorder && $recording == 1 ]] && svg=video.svg
-		# Intitulé affiché dans la pastille ; $1 reste le nom interne.
+		# Label shown in the tile; $1 remains the internal name.
 		case "$name" in
 			dnd)          label="Do Not Disturb" ;;
 			ocr)          label="OCR" ;;
@@ -332,6 +393,7 @@ if [ -n "$ROFI_RETV" ]; then
 	case "$ROFI_RETV" in
 		1)  do_action "$1" ;;
 		10) do_action avatar ;; 
+		11) stop_music ;;
 	esac
 	print_menu
 	exit 0
@@ -347,4 +409,5 @@ build_icons
 exec rofi -show control-center -modes "control-center:$(readlink -f "$0")" \
 	-show-icons -theme "$theme" \
 	-kb-custom-1 "Alt+a" \
+	-kb-custom-2 "Alt+s" \
 	-me-select-entry '' -me-accept-entry MousePrimary

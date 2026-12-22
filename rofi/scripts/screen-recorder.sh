@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Enregistrement d'écran autonome (gpu-screen-recorder), sans framework externe.
-# Usage : screen-recorder.sh [toggle|start|stop|status]
+# Standalone screen recording (gpu-screen-recorder), no external framework.
+# Usage: screen-recorder.sh [toggle|start|stop|status]
 
 runtime="${XDG_RUNTIME_DIR:-/tmp}/rofi-screen-recorder-${UID}"
 pidfile="$runtime/pid"
@@ -16,13 +16,13 @@ notify() {
 	"$osd_client" --custom-message "$osd_message" --custom-icon media-record
 	pgrep -x swaync >/dev/null 2>&1 || return 0
 	command -v notify-send >/dev/null 2>&1 || return 0
-	notify-send -a "Enregistrement d'écran" "$@" >/dev/null 2>&1 || true
+	notify-send -a "Screen Recording" "$@" >/dev/null 2>&1 || true
 }
 
-# Notification de fin avec bouton : notify-send attend le clic.
+# End notification with button: notify-send waits for the click.
 notify_saved() {
 	local out="$1" action
-	"$osd_client" --custom-message "Enregistrement sauvegardé" --custom-icon media-record
+	"$osd_client" --custom-message "Recording saved" --custom-icon media-record
 	pgrep -x swaync >/dev/null 2>&1 || return 0
 	command -v notify-send >/dev/null 2>&1 || return 0
 	action="$(notify-send -a "Screen Recorder" -A "open=Open folder" \
@@ -53,13 +53,13 @@ start_recording() {
 	active_pid >/dev/null && return 0
 	local target="${1:-screen}" geom="${2:-}"
 	if ! command -v gpu-screen-recorder >/dev/null 2>&1; then
-		notify -u critical "Échec de l'enregistrement" "gpu-screen-recorder introuvable"
+		notify -u critical "Recording failed" "gpu-screen-recorder not found"
 		return 1
 	fi
 	local window
 	if [ "$target" = "region" ]; then
 		if [[ ! "$geom" =~ ^[0-9]+x[0-9]+\+[0-9]+\+[0-9]+$ ]]; then
-			notify -u critical "Échec de l'enregistrement" "Zone de capture invalide : $geom"
+			notify -u critical "Recording failed" "Invalid capture area: $geom"
 			return 1
 		fi
 		window="region"
@@ -114,7 +114,7 @@ run_recorder() {
 	if [ -s "$out" ]; then
 		notify_saved "$out"
 	else
-		notify -u critical "Échec de l'enregistrement" "gpu-screen-recorder closed without saving (code $rc)."
+		notify -u critical "Recording failed" "gpu-screen-recorder closed without saving (code $rc)."
 	fi
 }
 
@@ -125,5 +125,5 @@ case "${1:-toggle}" in
 	stop)    stop_recording ;;
 	toggle)  if active_pid >/dev/null; then stop_recording; else start_recording; fi ;;
 	status)  if active_pid >/dev/null; then echo recording; else echo idle; fi ;;
-	*)       echo "Usage : ${0##*/} [toggle|start|stop|status]" >&2; exit 2 ;;
+	*)       echo "Usage: ${0##*/} [toggle|start|stop|status]" >&2; exit 2 ;;
 esac

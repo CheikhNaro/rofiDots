@@ -1,7 +1,7 @@
 /**
- * wallpaper menu — inspiré de applets/type-2/style-3 (adi1090x/rofi)
- * Adapté au thème Matugen (~/.config/rofi/colors.rasi)
- * avec icônes SVG feather-icons centrées et boutons border-radius 15px.
+ * wallpaper menu — inspired by applets/type-2/style-3 (adi1090x/rofi)
+ * Adapted to the Matugen theme (~/.config/rofi/colors.rasi)
+ * with centered feather-icons SVGs and 15px border-radius buttons.
  **/
 
 @import "~/.config/rofi/colors.rasi"
@@ -39,7 +39,7 @@ mainbox {
     children:                    [ "inputbar", "listview", "statusbar" ];
 }
 
-/* ---- Barre de recherche ---- */
+/* ---- Search bar ---- */
 inputbar {
     enabled:                     true;
     spacing:                     10px;
@@ -76,11 +76,11 @@ entry {
     vertical-align:              0.5;
 }
 
-/* ---- Boutons de l'inputbar (même style, inactifs) ----
- * Chaque bouton déclenche kb-custom-N ; le script reçoit ROFI_RETV = 9 + N.
- * Seuls Local / Wallhaven sont colorés (fond @accent) par rofipaper.sh via -theme-str ;
- * l'état des filtres est affiché par les pastilles du "message" (statusbar).
- * (une propriété par ligne : le parseur de rofi avale tout jusqu'au dernier " de la ligne)
+/* ---- Inputbar buttons (same style, inactive) ----
+ * Each button triggers kb-custom-N; the script receives ROFI_RETV = 9 + N.
+ * Only Local / Wallhaven are colored (@accent background) by rofipaper.sh via -theme-str;
+ * filter state is shown by the "message" badges (statusbar).
+ * (one property per line: the rofi parser swallows everything up to the last " on the line)
  */
 button-local, button-wallhaven,
 button-general, button-animes,
@@ -121,7 +121,7 @@ button-animes {
     action:                      "kb-custom-2";
 }
 
-/* Libellés devant les groupes de boutons */
+/* Labels before button groups */
 textbox-category {
     expand:                      false;
     str:                         "Categories";
@@ -169,7 +169,7 @@ button-toplist {
     action:                      "kb-custom-8";
 }
 
-/* "search" : valide le texte tapé comme nouvelle recherche */
+/* "search": validates typed text as a new search */
 button-search {
     enabled:                     true;
     expand:                      false;
@@ -185,7 +185,7 @@ button-search {
     action:                      "kb-accept-custom";
 }
 
-/* ---- Liste des fonds d'écran ---- */
+/* ---- Wallpaper list ---- */
 listview {
     columns:                     7;
     lines:                       1;
@@ -213,7 +213,7 @@ element {
     text-color:                  @fg;
 }
 
-/* wallpaper actuel : fond + bordure permanents */
+/* current wallpaper: permanent background + border */
 element normal.active,
 element alternate.active {
     background-color:            @accent;
@@ -221,14 +221,14 @@ element alternate.active {
     text-color:                  black;
 }
 
-/* curseur de sélection : bordure seule */
+/* selection cursor: border only */
 element selected.normal {
     background-color:            transparent;
     border-color:                @accent;
     text-color:                  @fg;
 }
 
-/* curseur posé sur le wallpaper actuel : le fond reste */
+/* cursor on the current wallpaper: background remains */
 element selected.active {
     background-color:            @accent;
     border-color:                @urgent;
@@ -254,7 +254,7 @@ element-text {
     font:                        "JetBrainsMono Nerd Font Bold 10";
 }
 
-/*****----- Barre du bas (Wallhaven) : ◀ Recherche / Page ▶ Download Apply -----*****/
+/*****----- Bottom bar (Wallhaven): ◀ Search / Page ▶ Download Apply -----*****/
 statusbar {
     enabled:                     true;
     expand:                      false;
@@ -296,7 +296,7 @@ button-evnext {
     action:                      "kb-custom-11";
 }
 
-/* recherche + page (écrit par le script) */
+/* search + page (written by the script) */
 message {
     enabled:                     true;
     expand:                      true;

@@ -1,15 +1,15 @@
 /**
- * calculator.rasi — Thème du mode calculatrice rofi-calc
+ * calculator.rasi — rofi-calc calculator mode theme
  *
- * Reprend le thème du launcher (config.rasi) et :
- *   - affiche le résultat en temps réel dans le panneau gauche
- *     (widget `message` de rofi-calc) à la place de l'aperçu d'app,
- *   - renomme le champ de saisie en « Calculate ».
+ * Reuses the launcher theme (config.rasi) and:
+ *   - displays the live result in the left panel
+ *     (rofi-calc `message` widget) instead of the app preview,
+ *   - renames the input field to "Calculate".
  **/
 
 @import "../../config.rasi"
 
-/* Panneau gauche : plus d'icône ni de nom d'app en mode calc */
+/* Left panel: no icon or app name in calc mode */
 icon-current-entry    { enabled: false; }
 textbox-current-entry { enabled: false; }  
 
@@ -17,7 +17,7 @@ preview-box {
     children: [ "dummy", "message", "dummy" ];
 }
 
-/* Résultat live (rofi-calc écrit dans `message` → `textbox`) */
+/* Live result (rofi-calc writes to `message` → `textbox`) */
 message {
     enabled:            true;
     expand:             false;
@@ -39,7 +39,7 @@ textbox {
     vertical-align:     0.5;
 }
 
-/* Barre de saisie : icône calculatrice + placeholder « Calculate » */
+/* Input bar: calculator icon + "Calculate" placeholder */
 textbox-prompt-colon { 
     enabled:                     false;
     expand:                      false;
@@ -65,7 +65,7 @@ listbox {
     enabled:                    true;
     expand:                     true;
     spacing:                    0px;
-    /* Le padding et le fondu sombre sont portés par preview-box pour couvrir toute la surface */
+    /* Padding and dark gradient are handled by preview-box to cover the whole surface */
     padding:                    0px;
     border-radius:              0px 14px 14px 0px;
     background-color:           @bg;

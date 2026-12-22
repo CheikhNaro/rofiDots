@@ -4,20 +4,20 @@
 ## Github : @adi1090x
 #
 ## Rofi : Power Menu — type-5 / style-1
-## Adapté : fond d'écran courant en fond, actions alignées sur wlogout/mango.
+## Adapted: current wallpaper as background, actions aligned with wlogout/mango.
 
 # Theme
 theme="$HOME/.config/rofi/modules/applets/powermenu.rasi"
 src_icons="$HOME/.config/rofi/assets/feather-icons"
 cache_icons="${XDG_CACHE_HOME:-$HOME/.cache}/rofi/powermenu-icons"
 
-# Toggle : ferme rofi s'il est déjà ouvert (2e appui sur Super+L)
+# Toggle: close rofi if already open (2nd press on Super+L)
 if pgrep -x rofi > /dev/null; then
 	pkill -x rofi
 	exit 0
 fi
 
-# (powermenu.jpg est actualisé par side-image.sh après un changement de fond)
+# (powermenu.jpg is updated by side-image.sh after a wallpaper change)
 
 build_icons() {
 	local name
@@ -61,7 +61,7 @@ run_rofi() {
 		shutdown "$cache_icons/power.svg" | rofi_cmd
 }
 
-# Actions (exécutées directement, sans confirmation — Void Linux / elogind)
+# Actions (executed directly, without confirmation — Void Linux / elogind)
 # do_lock()     { sleep 0.4; loginctl lock-session; }
 do_lock()     { sleep 0.4; ~/.local/bin/prism-lock; }
 do_suspend()   { sleep 0.4; loginctl lock-session; loginctl suspend; }
@@ -74,7 +74,7 @@ build_icons || exit 1
 chosen="$(run_rofi)"
 rc=$?
 
-# Raccourcis : L / R / S / P / D  (kb-custom-1..5 → code 10..14)
+# Shortcuts: L / R / S / P / D  (kb-custom-1..5 → code 10..14)
 if [ "$rc" -ne 0 ]; then
 	case "$rc" in
 		10) do_lock ;;
@@ -87,7 +87,7 @@ if [ "$rc" -ne 0 ]; then
 	exit 0
 fi
 
-# Sélection à la souris / Entrée
+# Mouse / Enter selection
 [ -n "$chosen" ] || exit 0
 case "${chosen}" in
 	lock)     do_lock ;;

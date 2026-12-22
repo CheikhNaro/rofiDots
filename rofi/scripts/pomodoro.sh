@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-## pomodoro : minuteur avec menu rofi (style brightness.rasi)
-## Usage : pomodoro.sh            ouvre le menu
-##         pomodoro.sh <minutes>  lance directement un pomodoro
-##         pomodoro.sh stop       arrête le pomodoro en cours
-##         pomodoro.sh status     affiche le temps restant
-##         pomodoro.sh state      affiche on / off (utilisé par le control-center)
-## Dépendances : rofi, notify-send (optionnel : paplay ou pw-play pour le son)
+## pomodoro: timer with rofi menu (brightness.rasi style)
+## Usage: pomodoro.sh            opens the menu
+##        pomodoro.sh <minutes>  starts a pomodoro directly
+##        pomodoro.sh stop       stops the running pomodoro
+##        pomodoro.sh status     shows remaining time
+##        pomodoro.sh state      prints on / off (used by the control-center)
+## Dependencies: rofi, notify-send (optional: paplay or pw-play for sound)
 
 set -uo pipefail
 
@@ -27,7 +27,7 @@ play_sound() {
     return 0
 }
 
-# --- Worker en arrière-plan : attend la fin puis notifie -----------------------
+# --- Background worker: waits for the end then notifies ------------------------
 if [[ ${1:-} == __wait ]]; then
     secs=$2 label=$3
     mkdir -p "$state_dir"
@@ -39,7 +39,7 @@ if [[ ${1:-} == __wait ]]; then
     exit 0
 fi
 
-# --- Gestion du minuteur ------------------------------------------------------
+# --- Timer management ---------------------------------------------------------
 is_running() {
     local pid end
     [[ -s $pidfile && -s $endfile ]] || return 1
@@ -51,14 +51,14 @@ stop_timer() {
     local pid
     if [[ -s $pidfile ]]; then
         pid=$(<"$pidfile")
-        # le worker est chef de sa session (setsid) : on tue tout le groupe (dont sleep)
+        # the worker leads its session (setsid): kill the whole group (including sleep)
         kill -- "-$pid" 2>/dev/null || kill "$pid" 2>/dev/null || true
     fi
     rm -f "$pidfile" "$endfile" "$durfile"
 }
 
 start_timer() {
-    # $1 : minutes ("5") ou secondes ("10s")
+    # $1: minutes ("5") or seconds ("10s")
     local secs label
     if [[ $1 == *s ]]; then
         secs=$((10#${1%s})); label="$secs s"
@@ -106,9 +106,9 @@ esac
 
 # --- Menu ---------------------------------------------------------------------
 durations=(3 5 15 25 30 45)
-meta=$(printf '%dmin ' $(seq 1 999); printf '%dsec ' $(seq 1 999))   # texte de recherche invisible (anti-filtrage)
+meta=$(printf '%dmin ' $(seq 1 999); printf '%dsec ' $(seq 1 999))   # invisible search text (anti-filtering)
 
-# Extrait un nombre de minutes valide (1..999) d'un texte tapé ("50", "50m", "50 min")
+# Extracts a valid number of minutes (1..999) from typed text ("50", "50m", "50 min")
 parse_typed() {
     local v=${1//[[:space:]]/}
     v=${v,,}
@@ -121,7 +121,7 @@ parse_typed() {
     [[ $v =~ ^[0-9]{1,3}$ ]] && (( 10#$v >= 1 )) && printf '%d%s' $((10#$v)) "$unit"
 }
 
-# Toggle : ferme rofi s'il est déjà ouvert (sauf si lancé depuis le control-center)
+# Toggle: close rofi if already open (unless launched from the control-center)
 if [[ ${ROFI_FROM_CONTROL_CENTER:-} != 1 ]] && pgrep -x rofi >/dev/null 2>&1; then
     pkill -x rofi
     exit 0
@@ -132,26 +132,26 @@ while true; do
     title="Pomodoro"
     bar='"textbox-prompt-colon", "prompt"'
     if is_running; then
-        bar+=', "button-stop"'   # Stop visible seulement si un minuteur tourne
+        bar+=', "button-stop"'   # Stop visible only if a timer is running
         rem=$(( $(<"$endfile") - $(date +%s) ))
         printf -v title '%s · %d:%02d left' "$(<"$durfile")" $((rem / 60)) $((rem % 60))
     fi
     mesg="$msg"
 
-    # Les boutons sont des lignes de la listview (une ligne, 6 colonnes) -> hover-select.
-    # -format 'i|f' : index de la ligne choisie | texte tapé dans le champ.
-    # Entrée = kb-custom-7 (code 16) pour pouvoir préférer le texte tapé au filtre.
+    # Buttons are listview rows (single line, 6 columns) -> hover-select.
+    # -format 'i|f': index of the chosen row | text typed in the field.
+    # Enter = kb-custom-7 (code 16) so typed text can take precedence over the filter.
     args=(-dmenu -no-config -theme "$THEME" -p "$title" -format 'i|f'
           -hover-select -me-select-entry '' -me-accept-entry MousePrimary
           -kb-accept-entry 'Control+j,Control+m' -kb-custom-7 'Return,KP_Enter')
     args+=(-theme-str "inputbar { children: [ $bar ]; }")
     [[ -n $mesg ]] && args+=(-mesg "$mesg")
 
-    # Codes de sortie : 10..15 = Alt+1..6 (durées), 16 = Entrée,
-    # 17 = bouton Stop (Alt+8),
-    # 0 = clic sur une durée / bouton Go / Ctrl+Entrée, 1 = Échap
-    # Chaque ligne porte une "meta" invisible contenant tous les nombres 1..999 :
-    # quel que soit ce que tu tapes (50, 50m, 50 min), tous les boutons restent affichés.
+    # Exit codes: 10..15 = Alt+1..6 (durations), 16 = Enter,
+    # 17 = Stop button (Alt+8),
+    # 0 = click on a duration / Go button / Ctrl+Enter, 1 = Esc
+    # Each row carries an invisible "meta" containing every number 1..999:
+    # whatever you type (50, 50m, 50 min), all buttons stay visible.
     out=$(for d in "${durations[@]}"; do printf '%s min\0meta\x1f%s\n' "$d" "$meta"; done | rofi "${args[@]}")
     rc=$?
     idx=${out%%|*}
@@ -162,18 +162,18 @@ while true; do
         17)
             if is_running; then stop_timer; notify -u low -t 2500 "Pomodoro" "Stopped"; fi
             msg=""
-            continue          # le menu reste ouvert
+            continue          # the menu stays open
             ;;
         0|16)
             have_idx=0
             [[ $idx =~ ^[0-9]+$ ]] && (( idx < ${#durations[@]} )) && have_idx=1
             typed_min=$(parse_typed "$typed")
             if (( rc == 0 && have_idx )); then
-                min=${durations[idx]}              # clic sur un bouton
+                min=${durations[idx]}              # click on a button
             elif [[ -n $typed_min ]]; then
-                min=$typed_min                     # valeur tapée (Entrée ou Go)
+                min=$typed_min                     # typed value (Enter or Go)
             elif (( have_idx )) && [[ -z ${typed//[[:space:]]/} ]]; then
-                min=${durations[idx]}              # Entrée sur le bouton survolé
+                min=${durations[idx]}              # Enter on the hovered button
             else
                 msg="Invalid value: enter minutes (50) or seconds (10s), 1-999"
                 continue

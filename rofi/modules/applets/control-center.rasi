@@ -1,7 +1,7 @@
 /**
- * control-center — inspiré de applets/type-4/style-2 + avatar style-5 (adi1090x/rofi)
- * Adapté au thème Matugen (~/.config/rofi/colors.rasi)
- * et wallpaper actuel en fond du bandeau (~/.config/rofi/assets/powermenu.jpg).
+ * control-center — inspired by applets/type-4/style-2 + avatar style-5 (adi1090x/rofi)
+ * Adapted to the Matugen theme (~/.config/rofi/colors.rasi)
+ * and current wallpaper as banner background (~/.config/rofi/assets/powermenu.jpg).
  **/
 
 @import "~/.config/rofi/colors.rasi"
@@ -62,15 +62,15 @@ inputbar {
 
 icon-userimage {
     expand:                      false;
-    size:                        135px;      /* 102px + 2×3px de bordure = 108px (proportionnel à l'ancienne largeur de 650px) */
+    size:                        135px;      /* 102px + 2×3px border = 108px (proportional to the old 650px width) */
     padding:                     0px;
     border:                      3px solid;
-    border-radius:               100%;       /* 100% = cercle | 16px = carré arrondi */
+    border-radius:               100%;       /* 100% = circle | 16px = rounded square */
     border-color:                @accent;
     background-color:            transparent;
     background-image:            url("~/.faces/avatar.jpg", both);
     cursor:                      pointer;
-    action:                      "kb-custom-1";   /* clic -> ROFI_RETV=10 dans control-center.sh */
+    action:                      "kb-custom-1";   /* click -> ROFI_RETV=10 in control-center.sh */
 }
 
 dummy {
@@ -90,7 +90,7 @@ prompt {
     vertical-align:              0.5;
 }
 
-/*****----- Barre heure + pastille de survol -----*****/
+/*****----- Clock bar + hover pill -----*****/
 messagebar {
     orientation:                 horizontal;
     expand:                      false;
@@ -98,13 +98,46 @@ messagebar {
     padding:                     6px;
     border-radius:               10px;
     background-color:            @accent;
-    children:                    [ "message", "textbox-current-entry" ];
+    children:                    [ "message", "actionbox" ];
+}
+
+/* Vertically centers buttons without stretching them across the bar */
+actionbox {
+    orientation:                 vertical;
+    expand:                      false;
+    width:                       177px;
+    background-color:            transparent;
+    children:                    [ "dummy", "actions", "dummy" ];
+}
+
+actions {
+    orientation:                 horizontal;
+    expand:                      false;
+    spacing:                     8px;
+    background-color:            transparent;
+    children:                    [ "button-stop", "textbox-current-entry" ];
+}
+
+/* Stop button: click (or Alt+s) -> ROFI_RETV=11 in control-center.sh */
+button-stop {
+    expand:                      false;
+    width:                       44px;
+    padding:                     10px 0px;
+    border-radius:               10px;
+    str:                         "󰓛";
+    font:                        "JetBrainsMono Nerd Font 16";
+    background-color:            @bg;
+    text-color:                  white;
+    horizontal-align:            0.5;
+    vertical-align:              0.5;
+    cursor:                      pointer;
+    action:                      "kb-custom-2";
 }
 
 textbox-current-entry {
     expand:                      false;
     width:                       125px;
-    padding:                     6px 8px;
+    padding:                     14px 8px;
     border-radius:               10px;
     font:                        "JetBrainsMono Nerd Font Bold 9";
     background-color:            @bg;

@@ -9,7 +9,7 @@ notify() {
 	notify-send -u low "Bluetooth" "$1"
 }
 
-# OSD swayosd (pas de notification) : $1 = message, $2 = icône
+# SwayOSD OSD (no notification): $1 = message, $2 = icon
 osd() {
 	command -v swayosd-client >/dev/null 2>&1 || return 0
 	swayosd-client --custom-message "$1" --custom-icon "$2" >/dev/null 2>&1 &
@@ -186,7 +186,7 @@ do_action() {
 			;;
 		*"Stop scanning"*)
 			stop_bg_scan
-			# arrêt de secours si un autre client avait lancé le scan ; l'erreur est sans importance
+			# fallback stop if another client had started the scan; the error does not matter
 			timeout 5s bluetoothctl scan off >/dev/null 2>&1 || true
 			;;
 		*"Refresh"*)

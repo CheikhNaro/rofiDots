@@ -1,36 +1,36 @@
 /*****----- Configuration -----*****/
 configuration {
-    /* Mode unique : applications (filebrowser désactivé) */
+    /* Single mode: applications (filebrowser disabled) */
     modi:                       "drun";
     show-icons:                 true;
 
-    /* Thème d'icônes : suit Adwaita/Matugen via rofi-launcher.sh */
+    /* Icon theme: follows Adwaita/Matugen via rofi-launcher.sh */
     icon-theme:                 "rofi-transparent";
 
-    /* Libellé du mode unique (le mode switcher est masqué) */
+    /* Label of the single mode (the mode switcher is hidden) */
     display-drun:               " apps";
 
     drun-display-format:        "{name}";
-    disable-history:            true;   /* true = ordre alphabétique strict (A-Z) sans apps récentes en tête */
+    disable-history:            true;   /* true = strict alphabetical order (A-Z), no recent apps first */
     hide-scrollbar:             false;
 
-    /* Police générale par défaut */
+    /* Default general font */
     font:                       "JetBrainsMono Nerd Font Bold 12";
 
     matching:                   "fuzzy";
-    /* true = tri alphabétique (A-Z) des entrées desktop */
+    /* true = alphabetical sorting (A-Z) of desktop entries */
     sort:                       true;
     sorting-method:             "fzf";
     drun-match-fields:          "name,generic";
-    hover-select:               false;
+    hover-select:               true;
 }
 
-/*****----- Palette Matugen (générée automatiquement) -----*****/
-/* Ne pas modifier ici — modifier :
+/*****----- Matugen palette (auto-generated) -----*****/
+/* Do not edit here — edit:
  *   ~/.config/matugen/templates/rofi-colors.rasi */
 @import "colors.rasi"
 
-/*****----- Propriétés globales -----*****/
+/*****----- Global properties -----*****/
 * {
     background-color:           transparent;
     text-color:                 @fg;
@@ -39,7 +39,7 @@ configuration {
     border:                     0px solid;
 }
 
-/*****----- Modules du thème -----*****/
+/*****----- Theme modules -----*****/
 @import "modules/launcher/window.rasi"
 @import "modules/launcher/mainbox.rasi"
 @import "modules/launcher/inputbar.rasi"

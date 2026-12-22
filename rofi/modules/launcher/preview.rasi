@@ -1,11 +1,11 @@
 /**
- * preview.rasi — Prévisualisation de l'app sélectionnée (panneau droit)
+ * preview.rasi — Selected app preview (right panel)
  *
- * Affiche la grande icône + nom de la 1ère app du résultat courant,
- * centré verticalement grâce aux spacers "dummy" (défini dans mainbox.rasi).
+ * Shows the large icon + name of the first app in the current result,
+ * vertically centered via the "dummy" spacers (defined in mainbox.rasi).
  *
- * Pour changer la taille de l'icône : modifier icon-current-entry { size }
- * Pour changer la police du nom     : modifier textbox-current-entry { font }
+ * To change the icon size: edit icon-current-entry { size }
+ * To change the name font       : edit textbox-current-entry { font }
  **/
 
 preview-box {
@@ -16,32 +16,32 @@ preview-box {
     padding:                    8px;
     border-radius:              0px 14px 14px 0px;
     background-color:           transparent;
-    /* Voile sombre en dégradé par-dessus le wallpaper pour garder le texte lisible */
+    /* Dark gradient overlay over the wallpaper to keep text readable */
     background-image:           linear-gradient(to bottom, #00000085, #00000085);
     children:                   [ "dummy", "icon-current-entry", "textbox-current-entry", "dummy" ];
 }
 
-/* Grande icône de l'app sélectionnée (panneau droit) */
+/* Large icon of the selected app (right panel) */
 icon-current-entry {
     enabled:                    true;
     expand:                     false;
-    size:                       82px;       /* ← TAILLE DE L'ICÔNE */
+    size:                       82px;       /* ← ICON SIZE */
     horizontal-align:           0.5;
     vertical-align:             0.5;
     background-color:           transparent;
 }
 
-/* Nom de l'app sélectionnée (dessiné par-dessus le wallpaper) */
+/* Name of the selected app (drawn over the wallpaper) */
 textbox-current-entry {
     enabled:                    true;
-    expand:                     false;      /* empêche le texte d'écraser la disposition */
-    width:                      240px;      /* largeur fixe : une seule ligne, pas de variation de hauteur */
+    expand:                     false;      /* prevents text from breaking the layout */
+    width:                      240px;      /* fixed width: single line, no height variation */
     horizontal-align:           0.5;
     vertical-align:             0.5;
     padding:                    4px 10px;
-    margin:                     0px 8px;    /* réduit la largeur de la pastille */
+    margin:                     0px 8px;    /* reduces the pill width */
     border-radius:              10px;
-    background-color:           transparent;        /* pastille sombre = lisible sur l'image */
+    background-color:           transparent;        /* dark pill = readable over the image */
     text-color:                 @fg;
     font:                       "JetBrainsMono Nerd Font Bold 11";
 }

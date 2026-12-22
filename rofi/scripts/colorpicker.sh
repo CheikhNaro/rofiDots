@@ -60,8 +60,8 @@ picked="$(iris -z 8 -r 125 --pick --copy  2>/dev/null)" || exit 0
 hex_upper="#${picked#\#}"
 hex_upper="${hex_upper^^}"
 
-# Couleur prélevée : on ferme le control center (ou tout autre rofi encore ouvert),
-# sinon le menu des formats ne peut pas s'afficher. Le script, lui, continue.
+# Picked color: close the control center (or any other open rofi),
+# otherwise the format menu cannot show up. The script itself continues.
 rofi_gone() {
 	local _
 	for _ in {1..25}; do
@@ -77,7 +77,7 @@ fi
 
 choice="$(hex_to_formats "$hex_upper" | rofi -dmenu -i -theme "$theme" \
 	-p "$hex_upper" \
-	-mesg "Picked color : $hex_upper · Click a format to copy" \
+	-mesg "Picked color: $hex_upper · Click a format to copy" \
 	-me-select-entry '' -me-accept-entry MousePrimary)" || exit 0
 
 [[ -n $choice ]] || exit 0
@@ -85,4 +85,4 @@ value="${choice#*· }"
 
 printf '%s' "$value" | wl-copy
 command -v notify-send >/dev/null 2>&1 && \
-	notify-send -u low "Code Color copied to the clipboard" "$value"
+	notify-send -u low "Color code copied to the clipboard" "$value"

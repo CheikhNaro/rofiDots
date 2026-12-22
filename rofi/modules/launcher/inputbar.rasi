@@ -1,5 +1,5 @@
 /**
- * inputbar.rasi — Barre de recherche (panneau gauche)
+ * inputbar.rasi — Search bar (left panel)
  **/
 
 inputbar {
@@ -11,7 +11,7 @@ inputbar {
     children:                   [ "textbox-prompt-colon", "entry" ];
 }
 
-/* Icône loupe */
+/* Magnifier icon */
 textbox-prompt-colon {
     enabled:                    false;
     expand:                     false;
@@ -37,11 +37,11 @@ entry {
     vertical-align:             0.5;
     horizontal-align:           0.0;
     blink:                      false;
-    cursor-width:               0px;        /* pas de curseur visible */
+    cursor-width:               0px;        /* no visible cursor */
 }
 
-/* En mode filebrowser, rofi injecte le chemin courant dans le widget prompt.
- * Désactivé : on ne veut pas afficher le répertoire courant. */
+/* In filebrowser mode, rofi injects the current path into the prompt widget.
+ * Disabled: we do not want to display the current directory. */
 prompt {
     enabled:                    false;
 }

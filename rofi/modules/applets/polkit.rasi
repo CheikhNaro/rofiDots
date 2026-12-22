@@ -1,6 +1,6 @@
 /**
- * polkit — même style que wifi.rasi, pour l'agent polkit-agent-rofi.py
- * (mot de passe demandé par rofi lors des actions nécessitant des droits admin).
+ * polkit — same style as wifi.rasi, for the polkit-agent-rofi.py agent
+ * (password requested by rofi for actions requiring admin rights).
  **/
 
 @import "~/.config/rofi/colors.rasi"

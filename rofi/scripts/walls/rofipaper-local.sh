@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-## Mode "Local" pour rofipaper (Rofi script mode)
+## "Local" mode for rofipaper (Rofi script mode)
 
 set -uo pipefail
 
@@ -12,9 +12,9 @@ thumb_dir="$cache_dir/thumbs"
 thumb_size=400
 thumb_radius=36
 
-# --- Actions déclenchées par rofi ---
+# --- Actions triggered by rofi ---
 case "${ROFI_RETV:-0}" in
-    1)  # clic / Entrée sur une vignette : appliquer puis fermer rofi
+    1)  # click / Enter on a thumbnail: apply then close rofi
         orig="${ROFI_INFO:-}"
         if [[ -n "$orig" && -r "$orig" ]]; then
             apply_wallpaper "$orig"
@@ -22,14 +22,14 @@ case "${ROFI_RETV:-0}" in
         pkill -x rofi 2>/dev/null || true
         exit 0
         ;;
-    22) # bouton "Wallhaven"
+    22) # "Wallhaven" button
         relaunch wallhaven
         exit 0
         ;;
 esac
 
-# --- Sinon : construire la liste ---
-[[ -d "$wallpaper_dir" ]] || { printf 'rofipaper: dossier introuvable: %s\n' "$wallpaper_dir" >&2; exit 1; }
+# --- Otherwise: build the list ---
+[[ -d "$wallpaper_dir" ]] || { printf 'rofipaper: folder not found: %s\n' "$wallpaper_dir" >&2; exit 1; }
 
 mapfile -d '' -t wallpapers < <(
     find "$wallpaper_dir" -maxdepth 1 -type f \
@@ -90,8 +90,8 @@ fi
 
 current_wallpaper="$(get_current_wallpaper)"
 
-# Nécessaire pour que les boutons (kb-custom-N) appellent ce script
-# Index du fond actuel, pour y placer la sélection à l'ouverture
+# Required so buttons (kb-custom-N) call this script
+# Index of the current wallpaper, to place the selection there on open
 selected=-1
 if [[ -n "$current_wallpaper" ]]; then
     for i in "${!wallpapers[@]}"; do
@@ -102,7 +102,7 @@ if [[ -n "$current_wallpaper" ]]; then
     done
 fi
 
-# Nécessaire pour que les boutons (kb-custom-N) appellent ce script
+# Required so buttons (kb-custom-N) call this script
 printf '\0use-hot-keys\x1ftrue\n'
 printf '\0markup-rows\x1ftrue\n'
 ((selected >= 0)) && printf '\0selected-row\x1f%d\n' "$selected"
@@ -125,7 +125,7 @@ for i in "${!wallpapers[@]}"; do
     thumbnail="${thumbs[i]}"
     [[ -s "$thumbnail" ]] || thumbnail="$orig"
 
-    # Les options d'une ligne sont séparées par \x1f (un seul \0 après le texte)
+    # Options on a line are separated by \x1f (a single \0 after the text)
     if [[ "$orig" == "$current_wallpaper" ]]; then
         printf '%s\0icon\x1f%s\x1finfo\x1f%s\x1factive\x1ftrue\n' "$name" "$thumbnail" "$orig"
     else

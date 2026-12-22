@@ -1,6 +1,6 @@
 /**
- * calendar — calendrier Rofi (mode script) 7 colonnes (Matugen)
- * Bandeau wallpaper en haut, grille de jours, ligne d'évènements en bas.
+ * calendar — Rofi calendar (script mode), 7 columns (Matugen)
+ * Wallpaper banner on top, day grid, events line at the bottom.
  **/
 
 @import "~/.config/rofi/colors.rasi"
@@ -56,7 +56,7 @@ textbox-prompt-colon {
     expand:                      false;
     font:                        "JetBrainsMono Nerd Font Bold 14";
     str:                         "";
-    width:                       44px;
+    width:                       54px;
     padding:                     10px 6px 10px 0px;
     border-radius:               5px;
     background-color:            @urgent;
@@ -90,7 +90,7 @@ prompt {
     text-color:                  @bg;
 }
 
-/*****----- Barre du bas (◀ évènements ▶) -----*****/
+/*****----- Bottom bar (◀ events ▶) -----*****/
 evbar {
     enabled:                     true;
     expand:                      false;
@@ -128,7 +128,7 @@ button-evnext {
     action:                      "kb-custom-2";
 }
 
-/*****----- Message (évènements du jour sélectionné) -----*****/
+/*****----- Message (selected day events) -----*****/
 message {
     enabled:                     true;
     expand:                      true;

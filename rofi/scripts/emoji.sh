@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# rofi-emoji.sh — Sélecteur d'émojis Rofi en grille large avec catégories
+# rofi-emoji.sh — Rofi emoji picker in a wide grid with categories
 # ==============================================================================
 
-# Si rofi est déjà ouvert, appuyer sur le raccourci le ferme (toggle simple et direct)
+# If rofi is already open, pressing the shortcut closes it (simple direct toggle)
 if pgrep -x rofi > /dev/null; then
     pkill -x rofi
     exit 0
@@ -15,7 +15,7 @@ THEME="$DIR/../modules/applets/emoji.rasi"
 SEL_FILE="${XDG_RUNTIME_DIR:-/tmp}/rofi-emoji-selected"
 SEL_FINAL="$SEL_FILE.final"
 
-# Copie vers le presse-papiers : wl-copy (wl-clipboard), avec repli sur xclip
+# Copy to clipboard: wl-copy (wl-clipboard), with xclip fallback
 clip_copy() {
     if command -v wl-copy >/dev/null 2>&1; then
         wl-copy
@@ -28,7 +28,7 @@ clip_copy() {
 
 rm -f "$SEL_FILE" "$SEL_FINAL"
 
-# Fenêtre active avant l'ouverture de rofi (cible pour le collage automatique)
+# Active window before rofi opens (target for automatic paste)
 PREV_ID=$(mmsg get focusing-client 2>/dev/null | jq -r '.id // empty' 2>/dev/null)
 FOCUS_BACK=mango
 if [[ -z "$PREV_ID" ]] && command -v umbriel >/dev/null 2>&1; then
@@ -36,7 +36,7 @@ if [[ -z "$PREV_ID" ]] && command -v umbriel >/dev/null 2>&1; then
     FOCUS_BACK=umbriel
 fi
 
-# Lancement de rofi
+# Launch rofi
 rofi \
     -modes ":${SCRIPT} people,󰏩:${SCRIPT} animals,󰾢:${SCRIPT} nature,󰶟:${SCRIPT} food,󰒸:${SCRIPT} activity,󰄋:${SCRIPT} travel,󰌵:${SCRIPT} objects,:${SCRIPT} symbols,:${SCRIPT} flags" \
     -show "" \
@@ -44,7 +44,7 @@ rofi \
     -no-click-to-exit \
     -p ""
 
-# Traitement après fermeture
+# Post-close handling
 if [[ -f "$SEL_FILE" ]]; then
     CHOSEN=$(cat "$SEL_FILE")
     rm -f "$SEL_FILE"

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-## Rofi : luminosité et mode nuit (brightnessctl, wlsunset)
+## Rofi: brightness and night mode (brightnessctl, wlsunset)
 
 theme="$HOME/.config/rofi/modules/applets/brightness.rasi"
 src_icons="$HOME/.config/rofi/assets/feather-icons"
@@ -92,9 +92,9 @@ toggle_night() {
 show_temp_osd() {
 	local message
 	if is_active; then
-		message="Mode nuit actif · $(cur_temp) K"
+		message="Night mode active · $(cur_temp) K"
 	else
-		message="Réglage du mode nuit · $(cur_temp) K"
+		message="Night mode setting · $(cur_temp) K"
 	fi
 	"$osd_client" --custom-message "$message" --custom-icon weather-clear-night
 }
@@ -118,10 +118,10 @@ do_action() {
 		toggle-night)
 			if is_active; then
 				toggle_night
-				"$osd_client" --custom-message "Mode nuit désactivé" --custom-icon weather-clear
+				"$osd_client" --custom-message "Night mode disabled" --custom-icon weather-clear
 			else
 				toggle_night
-				"$osd_client" --custom-message "Mode nuit activé · $(cur_temp) K" --custom-icon weather-clear-night
+				"$osd_client" --custom-message "Night mode enabled · $(cur_temp) K" --custom-icon weather-clear-night
 			fi ;;
 		temperature-up)   adjust_temp "-$step"; show_temp_osd ;;
 		temperature-down) adjust_temp "$step"; show_temp_osd ;;
@@ -148,10 +148,10 @@ print_menu() {
 	fi
 
 	if is_active; then
-		mesg="Mode nuit actif  ·  température $(cur_temp) K"
+		mesg="Night mode on  ·  temperature $(cur_temp) K"
 		active=2
 	else
-		mesg="Mode nuit désactivé  ·  réglage $(cur_temp) K"
+		mesg="Night mode off  ·  setting $(cur_temp) K"
 	fi
 
 	printf '\0prompt\x1f%s\n' "$prompt"
@@ -173,14 +173,14 @@ if [ "${1:-}" = "status" ]; then
 	exit 0
 fi
 
-# Appelé par rofi (affichage initial puis chaque clic)
+# Called by rofi (initial display then each click)
 if [ -n "$ROFI_RETV" ]; then
 	[ "$ROFI_RETV" = 1 ] && do_action "$1"
 	print_menu
 	exit 0
 fi
 
-# Toggle : ferme rofi s'il est déjà ouvert
+# Toggle: close rofi if already open
 if [ "${ROFI_FROM_CONTROL_CENTER:-}" != 1 ] && pgrep -x rofi > /dev/null; then
 	pkill -x rofi
 	exit 0

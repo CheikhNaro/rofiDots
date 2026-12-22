@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-## rofipaper-wallhaven : mode script rofi, recherche Wallhaven (SFW uniquement, sans clé API)
-## Dépendances : curl, jq, awww, matugen
+## rofipaper-wallhaven: rofi script mode, Wallhaven search (SFW only, no API key)
+## Dependencies: curl, jq, awww, matugen
 
 set -uo pipefail
 
@@ -15,7 +15,7 @@ RESULTS="$CACHE/results.json"
 STALE="$CACHE/stale"
 DL_DIR="${ROFIPAPER_DL_DIR:-$HOME/Images/Wallpaper}"
 
-# Couleurs des pastilles actives (adapte à ton @accent / @bg)
+# Colors of active badges (adapt to your @accent / @bg)
 BADGE_BG="${ROFIPAPER_ACCENT:-#89b4fa}"
 BADGE_FG="${ROFIPAPER_ON_ACCENT:-#1e1e2e}"
 
@@ -24,8 +24,8 @@ mkdir -p "$THUMBS"
 
 notify() { command -v notify-send >/dev/null 2>&1 && notify-send -a rofipaper "$@"; return 0; }
 
-# Notification avec bouton « Open folder » : au clic, ouvre le dossier dans le gestionnaire de fichiers.
-# (`-A` implique --wait : bloquant, donc exécuté dans un sous-shell détaché.)
+# Notification with an "Open folder" button: clicking opens the folder in the file manager.
+# (`-A` implies --wait: blocking, so run in a detached subshell.)
 notify_open_folder() {   # notify_open_folder <summary> <body> <folder>
     command -v notify-send >/dev/null 2>&1 || return 0
     (
@@ -41,7 +41,7 @@ fetch_file() {
     curl -fsSL --max-time 120 -o "$2.part" "$1" && mv -f "$2.part" "$2" || { rm -f "$2.part"; return 1; }
 }
 
-# Worker en arrière-plan pour apply/download
+# Background worker for apply/download
 if [[ ${1:-} == __apply || ${1:-} == __download ]]; then
     action=$1 id=$2 url=$3
     ext=${url##*.}
@@ -60,12 +60,12 @@ if [[ ${1:-} == __apply || ${1:-} == __download ]]; then
         notify -u low -t 2500 "Wallhaven" "Wallpaper applied ($id)"
         apply_wallpaper "$dest"
     else
-        notify_open_folder "Wallhaven" "Saved : $dest" "$DL_DIR"
+        notify_open_folder "Wallhaven" "Saved: $dest" "$DL_DIR"
     fi
     exit 0
 fi
 
-# État persistant
+# Persistent state
 cat_general=1 cat_anime=1 sort=relevance query="" page=1
 # shellcheck disable=SC1090
 [[ -f $STATE ]] && source "$STATE"
@@ -79,8 +79,8 @@ esc() { local s=$1; s=${s//&/&amp;}; s=${s//</&lt;}; s=${s//>/&gt;}; printf '%s'
 
 last_page() { jq -r '.meta.last_page // 1' "$RESULTS" 2>/dev/null || echo 1; }
 
-# Pastille : colorée si active, simple texte sinon
-badge() {   # badge <actif 0/1> <libellé>
+# Badge: colored when active, plain text otherwise
+badge() {   # badge <active 0/1> <label>
     if [[ $1 == 1 ]]; then
         printf "<span background='%s' foreground='%s'> %s </span>" "$BADGE_BG" "$BADGE_FG" "$2"
     else
@@ -88,7 +88,7 @@ badge() {   # badge <actif 0/1> <libellé>
     fi
 }
 
-sort_badge() {  # sort_badge <valeur de tri> <libellé>
+sort_badge() {  # sort_badge <sort value> <label>
     if [[ $sort == "$1" ]]; then badge 1 "$2"; else badge 0 "$2"; fi
 }
 
@@ -107,26 +107,26 @@ fetch() {
 
 print_list() {
     local err=${1:-} new_sel=${2:-} msg
-    # Tout sur une seule ligne : le protocole script de rofi est orienté ligne
+    # All on a single line: rofi's script protocol is line-oriented
     msg="<b>Categories</b> : $(badge "$cat_general" General)$(badge "$cat_anime" Animes) │ "
     msg+=" <b>Sorting mode</b> : $(sort_badge relevance Relevance)$(sort_badge random Random)$(sort_badge date_added 'Date-added')"
     msg+="$(sort_badge views Views)$(sort_badge favorites Favs)$(sort_badge toplist 'Top list')"
     msg+=" │  <b>Keyword</b> : $(esc "${query:-—}") │ <b>Pages</b> : $page/$(last_page)"
     [[ -n $err ]] && msg+="   │   <span foreground='#ff6666'>$(esc "$err")</span>"
 
-    # Police Pango : appliquée à toute la ligne message
+    # Pango font: applied to the whole message line
     msg="<span font='JetBrainsMono Nerd Font Bold 11'>${msg}</span>"
 
     printf '\0markup-rows\x1ftrue\n'
-    # Conserver la ligne sélectionnée quand la liste est régénérée (sinon rofi revient en haut).
+    # Keep the selected row when the list is regenerated (otherwise rofi jumps back to the top).
     printf '\0keep-selection\x1ftrue\n'
-    # new-selection : force une ligne précise (0 = premier élément) ; n'agit qu'avec keep-selection.
+    # new-selection: forces a specific row (0 = first item); only works with keep-selection.
     [[ -n $new_sel ]] && printf '\0new-selection\x1f%s\n' "$new_sel"
     printf '\0use-hot-keys\x1ftrue\n'
     printf '\0prompt\x1fWallhaven\n'
     printf '\0message\x1f%s\n' "$msg"
 
-    # rofi se ferme si le script ne renvoie aucune ligne : garder une ligne
+    # rofi closes if the script returns no line: keep one line
     if ! jq -e '.data | length > 0' "$RESULTS" >/dev/null 2>&1; then
         printf '%s\0permanent\x1ftrue\n' "No results"
         return 0
@@ -149,7 +149,7 @@ refresh() {
     local err=""
     page=1
     save_state
-    fetch || err="requête échouée"
+    fetch || err="request failed"
     print_list "$err" 0
 }
 
@@ -166,11 +166,11 @@ goto_page() {
         print_list "" 0
     else
         page=$old
-        print_list "requête échouée"
+        print_list "request failed"
     fi
 }
 
-# Changement de filtre : simple refresh, rofi reste ouvert (pas de relaunch)
+# Filter change: simple refresh, rofi stays open (no relaunch)
 restart_with_state() {
     refresh
 }
@@ -179,7 +179,7 @@ launch() {
     local url
     url=$(jq -r --arg id "$2" '.data[] | select(.id == $id) | .path' "$RESULTS" 2>/dev/null | head -n1)
     if [[ -z $url ]]; then
-        print_list "image introuvable"
+        print_list "image not found"
         return
     fi
     setsid -f "$0" "$1" "$2" "$url" >/dev/null 2>&1 </dev/null
@@ -187,7 +187,7 @@ launch() {
     return 0
 }
 
-# Routage
+# Routing
 find "$THUMBS" -type f -mtime +14 -delete 2>/dev/null || true
 
 retv=${ROFI_RETV:-0}

@@ -1,4 +1,4 @@
-/** mode-switcher.rasi — Boutons de mode (désactivé : liste d'apps uniquement) **/
+/** mode-switcher.rasi — Mode buttons (disabled: apps list only) **/
 
 mode-switcher {
     enabled:                    false;

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-## Menu Wi-Fi : rofi (type-1 / style-2, mode script ROFI_RETV) + nmcli (NetworkManager)
+## Wi-Fi menu: rofi (type-1 / style-2, script mode ROFI_RETV) + nmcli (NetworkManager)
 
 theme="$HOME/.config/rofi/modules/applets/wifi.rasi"
 osd_client="$HOME/.config/mango/scripts/swayosd-focused.sh"
@@ -32,17 +32,17 @@ wifi_prompt() {
 	fi
 }
 
-# Saisie du mot de passe, Alt+v pour afficher / masquer
+# Password input, Alt+v to show / hide
 ask_password() {
 	local text="" out code hidden=1
 	while true; do
 		local args=(
-			-p "Password :"
+			-p "Password:"
 			-l 0
 			-format f
 			-filter "$text"
 			-kb-custom-1 "Alt+v"
-			-mesg "Alt+v : show / hide | Enter : validate | Esc : cancel"
+			-mesg "Alt+v: show / hide | Enter: validate | Esc: cancel"
 		)
 		(( hidden )) && args+=(-password)
 		out="$(menu_input "${args[@]}" </dev/null)"
@@ -55,7 +55,7 @@ ask_password() {
 	done
 }
 
-# SSID de la connexion Wi-Fi active (indépendant du cache de scan)
+# SSID of the active Wi-Fi connection (independent of the scan cache)
 active_ssid() {
 	local uuid type
 	while IFS=: read -r uuid type; do
@@ -66,7 +66,7 @@ active_ssid() {
 	return 1
 }
 
-# UUID du profil enregistré pour un SSID
+# UUID of the saved profile for an SSID
 profile_of() {
 	local uuid type
 	while IFS=: read -r uuid type; do
@@ -77,18 +77,18 @@ profile_of() {
 	return 1
 }
 
-connect_new() { # $1 = SSID, $2 = sécurité, $3 = yes si réseau caché
+connect_new() { # $1 = SSID, $2 = security, $3 = yes if hidden network
 	local pass="" uuid
 	if [[ -n $2 ]]; then
 		pass="$(ask_password "$1")" || return 0
 	fi
-	notify "Connexion à $1…"
+	notify "Connecting to $1…"
 	if printf '%s\n' "$pass" |
 		nmcli --ask device wifi connect "$1" hidden "${3:-no}" >/dev/null 2>&1; then
-		notify "Connecté à $1"
+		notify "Connected to $1"
 	else
 		uuid="$(profile_of "$1")" && nmcli connection delete uuid "$uuid" >/dev/null 2>&1
-		notify "Échec de connexion à $1"
+		notify "Connection failed for $1"
 	fi
 }
 
@@ -101,46 +101,46 @@ do_action() {
 	local choice="$1" state="" ssid="" sec="" inuse="" uuid=""
 	[ -f "$state_file" ] && state="$(<"$state_file")"
 
-	# Sous-menu réseau
+	# Network submenu
 	if [[ $state == net$'\x1f'* ]]; then
 		IFS=$'\x1f' read -r _ ssid sec inuse <<<"$state"
 		uuid="$(profile_of "$ssid")"
 		case "$choice" in
-			*"Se connecter"*)
-				notify "Connexion à $ssid…"
+			*"Connect"*)
+				notify "Connecting to $ssid…"
 				if timeout 12s nmcli connection up uuid "$uuid" >/dev/null 2>&1 ||
 					timeout 12s nmcli device wifi connect "$ssid" >/dev/null 2>&1; then
-					notify "Connecté à $ssid"
+					notify "Connected to $ssid"
 				else
-					notify "Échec (essaie Oublier puis reconnecte)"
+					notify "Failed (Try to forget then retry)"
 				fi
 				rm -f "$state_file"
 				;;
-			*"Déconnecter"*)
-				nmcli connection down uuid "$uuid" >/dev/null 2>&1 && notify "Déconnecté de $ssid"
+			*"Disconnect"*)
+				nmcli connection down uuid "$uuid" >/dev/null 2>&1 && notify "Disconnected from $ssid"
 				rm -f "$state_file"
 				;;
-			*"Oublier ce réseau"*)
-				nmcli connection delete uuid "$uuid" >/dev/null 2>&1 && notify "$ssid oublié"
+			*"Forget this network"*)
+				nmcli connection delete uuid "$uuid" >/dev/null 2>&1 && notify "Forgot $ssid"
 				rm -f "$state_file"
 				;;
-			*"Retour"*)
+			*"Back"*)
 				rm -f "$state_file"
 				;;
 		esac
 		return
 	fi
 
-	# Menu principal
+	# Main menu
 	case "$choice" in
-		*"Activer le Wi-Fi"*|*"Enable Wi-Fi"*)
+		*"Enable Wi-Fi"*)
 			nmcli radio wifi on >/dev/null 2>&1
 			sleep 1.5
 			;;
 		*"Refresh"*)
-			# Scan en arrière-plan : le menu reste ouvert et réactif.
-			# À la fin, on envoie la combinaison interne à rofi pour qu'il
-			# relance le script (ROFI_RETV=10) et réaffiche la liste à jour.
+			# Background scan: the menu stays open and responsive.
+			# At the end, send the internal rofi key combo so it
+			# re-runs the script (ROFI_RETV=10) and shows the updated list.
 			if [ ! -f "$scan_file" ]; then
 				: > "$scan_file"
 				(
@@ -157,14 +157,14 @@ do_action() {
 		*"Hidden Networks"*)
 			(
 				sleep 0.1
-				name="$(menu_input -p "Hidden Network SSID" -l 0 -mesg "Esc : cancel | Enter : validate" </dev/null)"
+				name="$(menu_input -p "Hidden Network SSID" -l 0 -mesg "Esc: cancel | Enter: validate" </dev/null)"
 				[[ -n $name ]] && connect_new "$name" "wpa" yes
 				env -u ROFI_RETV ROFI_FROM_CONTROL_CENTER=1 "$0"
 			) >/dev/null 2>&1 &
 			exit 0
 			;;
 		*)
-			# Recherche du réseau sélectionné dans la map générée
+			# Find the selected network in the generated map
 			local line l_label l_ssid l_sec l_inuse trimmed_choice trimmed_label
 			trimmed_choice="${choice#"${choice%%[![:space:]]*}"}"
 			while IFS=$'\x1f' read -r l_label l_ssid l_sec l_inuse; do
@@ -200,37 +200,37 @@ print_menu() {
 		rm -f "$state_file"
 		prompt="$(wifi_prompt)"
 		printf '\0prompt\x1f%s\n' "$prompt"
-		printf '\0message\x1fWi-Fi désactivé\n'
+		printf '\0message\x1fWi-Fi disabled\n'
 		printf '\0active\x1f\n'
 		printf '\0no-custom\x1ftrue\n'
 		printf '󰖩  Enable Wi-Fi\n'
 		return
 	fi
 
-	# Récupère le SSID connecté rapidement
+	# Quickly get the connected SSID
 	connected_ssid="$(active_ssid)"
 	prompt="$(wifi_prompt)"
 
-	# Sous-menu pour un réseau enregistré
+	# Submenu for a saved network
 	if [[ $state == net$'\x1f'* ]]; then
 		local ssid sec inuse
 		IFS=$'\x1f' read -r _ ssid sec inuse <<<"$state"
 		printf '\0prompt\x1f%s\n' "$prompt"
-		printf '\0message\x1fRéseau : %s\n' "$(pango_escape "$ssid")"
+		printf '\0message\x1fNetwork: %s\n' "$(pango_escape "$ssid")"
 		printf '\0active\x1f\n'
 		printf '\0no-custom\x1ftrue\n'
 		if [[ $inuse == "*" ]]; then
-			printf '󰖪  Déconnecter\n'
+			printf '󰖪  Disconnect\n'
 		else
-			printf '󰖩  Se connecter\n'
+			printf '󰖩  Connect\n'
 		fi
-		printf '  Oublier ce réseau\n'
-		printf '  Retour\n'
+		printf '  Forget this network\n'
+		printf '  Back\n'
 		return
 	fi
 
 	local networks labels=() active_rows=() idx mark lock label
-	# --rescan no : lecture du cache uniquement, le menu ne bloque jamais
+	# --rescan no: cache read only, the menu never blocks
 	networks="$(nmcli -t -e yes -f IN-USE,SIGNAL,SECURITY,SSID device wifi list --rescan no 2>/dev/null)"
 
 	labels=("  Refresh" "󰀃  Hidden Networks" "󰖪  Disable Wi-Fi")
@@ -260,9 +260,9 @@ print_menu() {
 
 	printf '\0prompt\x1f%s\n' "$prompt"
 	if [ -f "$scan_file" ]; then
-		printf '\0message\x1fScan Wi-Fi en cours…\n'
+		printf '\0message\x1fScanning Wi-Fi…\n'
 	else
-		printf '\0message\x1fClick : Select | Esc : Close\n'
+		printf '\0message\x1fClick: Select | Esc: Close\n'
 	fi
 	printf '\0active\x1f%s\n' "$(IFS=,; echo "${active_rows[*]}")"
 	printf '\0keep-selection\x1ftrue\n'
@@ -272,14 +272,14 @@ print_menu() {
 	printf '%s\n' "${labels[@]}"
 }
 
-# Appelé par rofi (affichage initial puis chaque clic)
+# Called by rofi (initial display then each click)
 if [ -n "$ROFI_RETV" ]; then
 	[ "$ROFI_RETV" = 1 ] && do_action "$1"
 	print_menu
 	exit 0
 fi
 
-# Toggle : ferme rofi s'il est déjà ouvert
+# Toggle: close rofi if already open
 if [ "${ROFI_FROM_CONTROL_CENTER:-}" != 1 ] && pgrep -x rofi > /dev/null; then
 	pkill -x rofi
 	exit 0

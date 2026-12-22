@@ -1,7 +1,7 @@
 /**
- * music — inspiré de applets/type-4/style-3 (adi1090x/rofi)
- * Adapté au thème Matugen (~/.config/rofi/colors.rasi)
- * avec icônes SVG feather-icons centrées dans les boutons.
+ * music — inspired by applets/type-4/style-3 (adi1090x/rofi)
+ * Adapted to the Matugen theme (~/.config/rofi/colors.rasi)
+ * with centered feather-icons SVGs in the buttons.
  **/
 
 @import "~/.config/rofi/colors.rasi"

@@ -1,7 +1,7 @@
 /**
- * powermenu — inspiré de applets/type-4/style-2 (adi1090x/rofi)
- * Adapté au thème Matugen (~/.config/rofi/colors.rasi)
- * et wallpaper actuel en fond du bandeau (~/.config/rofi/assets/powermenu.jpg).
+ * powermenu — inspired by applets/type-4/style-2 (adi1090x/rofi)
+ * Adapted to the Matugen theme (~/.config/rofi/colors.rasi)
+ * and current wallpaper as banner background (~/.config/rofi/assets/powermenu.jpg).
  **/
 
 @import "~/.config/rofi/colors.rasi"
@@ -9,7 +9,9 @@
 /*****----- Configuration -----*****/
 configuration {
     show-icons:                 true;
-    hover-select:               true;      
+    hover-select:               true;
+    me-select-entry:            "";
+    me-accept-entry:            "MousePrimary";
 }
 
 /*****----- Global Properties -----*****/
@@ -87,7 +89,7 @@ textbox-current-entry {
     background-color:            @urgent;
     text-color:                  @bg;
     vertical-align:              0.5;
-    horizontal-align:            0.5;    
+    horizontal-align:            0.5;
 }
 
 prompt {
@@ -98,7 +100,7 @@ prompt {
     background-color:            @urgent;
     text-color:                  @bg;
     vertical-align:              0.5;
-    horizontal-align:            0.5; 
+    horizontal-align:            0.5;
 }
 
 /*****----- Message -----*****/
@@ -118,7 +120,7 @@ textbox {
     text-color:                  inherit;
     vertical-align:              0.5;
     horizontal-align:            0.5;
-    font:                        "JetBrainsMono Nerd Font Bold 11";    
+    font:                        "JetBrainsMono Nerd Font Bold 10";
 }
 
 /*****----- Listview -----*****/

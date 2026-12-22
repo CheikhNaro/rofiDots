@@ -1,6 +1,6 @@
 /**
- * qrcode-input — saisie de texte, historique et confirmation Wi-Fi de l'applet QR code
- * Même habillage que volume.rasi (Matugen, ~/.config/rofi/colors.rasi).
+ * qrcode-input — text input, history and Wi-Fi confirmation for the QR code applet
+ * Same styling as volume.rasi (Matugen, ~/.config/rofi/colors.rasi).
  **/
 
 @import "~/.config/rofi/colors.rasi"
@@ -113,7 +113,7 @@ textbox {
     font:                        "JetBrainsMono Nerd Font Bold 12";
 }
 
-/*****----- Listview (historique, choix) -----*****/
+/*****----- Listview (history, choices) -----*****/
 listview {
     enabled:                     true;
     columns:                     1;

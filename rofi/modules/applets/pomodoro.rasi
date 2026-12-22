@@ -1,8 +1,8 @@
 /**
- * pomodoro — même style que brightness.rasi (Matugen)
- * 6 boutons de durée = éléments d'une listview (une seule ligne, 6 colonnes),
- * ce qui permet le hover-select : le survol sélectionne, un clic valide.
- * + champ de saisie libre + bouton "Go" (kb-accept-custom -> texte tapé).
+ * pomodoro — same style as brightness.rasi (Matugen)
+ * 6 duration buttons = listview items (single row, 6 columns),
+ * which enables hover-select: hover selects, click confirms.
+ * + free text input field + "Go" button (kb-accept-custom -> typed text).
  **/
 
 @import "~/.config/rofi/colors.rasi"
@@ -10,7 +10,7 @@
 /*****----- Configuration -----*****/
 configuration {
     show-icons:                 false;
-    /* hover-select ne marche que sur une listview, avec ces 2 bindings souris */
+    /* hover-select only works on a listview, with these 2 mouse bindings */
     hover-select:               true;
     me-select-entry:            "";
     me-accept-entry:            "MousePrimary";
@@ -81,12 +81,12 @@ prompt {
     font:                        "JetBrainsMono Nerd Font Bold 12";
     padding:                     10px 12px;
     border-radius:               5px;
-    background-color:            @accent;
-    text-color:                  @bg;
+    background-color:            @bg-alt;
+    text-color:                  @accent;
     vertical-align:              0.5;
 }
 
-/*****----- Message (état du pomodoro en cours) -----*****/
+/*****----- Message (current pomodoro state) -----*****/
 message {
     enabled:                     true;
     margin:                      0px;
@@ -106,7 +106,7 @@ textbox {
     horizontal-align:            0.0;
 }
 
-/*****----- Boutons de durée (listview + hover-select) -----*****/
+/*****----- Duration buttons (listview + hover-select) -----*****/
 listview {
     enabled:                     true;
     columns:                     6;
@@ -140,7 +140,7 @@ element-text {
     horizontal-align:            0.5;
 }
 
-/* élément survolé (hover-select) ou sélectionné au clavier */
+/* hovered (hover-select) or keyboard-selected item */
 element selected.normal {
     background-color:            @accent;
     text-color:                  @bg;
@@ -188,7 +188,7 @@ button-go {
     action:                      "kb-accept-custom";
 }
 
-/* Stop : annule le pomodoro en cours (kb-custom-8 -> code de sortie 17) */
+/* Stop: cancels the running pomodoro (kb-custom-8 -> exit code 17) */
 button-stop {
     enabled:                     true;
     expand:                      false;

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
 rebuild-categories.py
-Génère les fichiers de catégories d'émojis avec :
-1. Les annotations officielles Unicode CLDR en français (100% de couverture)
-2. La bibliothèque officielle Emojilib en anglais
-3. Les noms officiels français de tous les pays pour les drapeaux
-4. Variantes avec et sans accents pour chaque mot français
-5. Chaque onglet place ses propres émojis EN PREMIER (affichage par catégorie quand non filtré),
-   suivis des émojis de toutes les autres catégories (recherche globale unifiée depuis n'importe quel onglet).
+Builds the emoji category files with:
+1. Official Unicode CLDR annotations in French (100% coverage)
+2. The official Emojilib library in English
+3. Official French country names for all flags
+4. Accented and unaccented variants for every French word
+5. Each tab puts its own emojis FIRST (per-category display when unfiltered),
+   followed by emojis from all other categories (unified global search from any tab).
 """
 
 import os, json, re, unicodedata, urllib.request
@@ -44,23 +44,23 @@ def fetch_json(url):
         return json.loads(r.read())
 
 def main():
-    print(f"Chargement de {SOURCE_JSON}...", flush=True)
+    print(f"Loading {SOURCE_JSON}...", flush=True)
     with open(SOURCE_JSON, encoding="utf-8") as f:
         emoji_source = json.load(f)
-    print(f"  {len(emoji_source)} émojis disponibles", flush=True)
+    print(f"  {len(emoji_source)} emojis available", flush=True)
 
-    print("Téléchargement des annotations CLDR officielles en français...", flush=True)
+    print("Downloading official French CLDR annotations...", flush=True)
     cldr = fetch_json(URL_CLDR_BASE)['annotations']['annotations']
     cldr.update(fetch_json(URL_CLDR_DERIVED)['annotationsDerived']['annotations'])
     cldr_norm = {k.replace('\uFE0F', ''): v for k, v in cldr.items()}
 
-    print("Téléchargement des noms de pays CLDR pour les drapeaux...", flush=True)
+    print("Downloading CLDR country names for flags...", flush=True)
     territories = fetch_json(URL_CLDR_TERR)['main']['fr']['localeDisplayNames']['territories']
 
-    print("Téléchargement d'Emojilib (anglais)...", flush=True)
+    print("Downloading Emojilib (English)...", flush=True)
     emojilib = fetch_json(URL_EMOJILIB)
 
-    # Dictionnaire de métadonnées pour chaque émoji
+    # Metadata dictionary for each emoji
     emoji_records = []
     for e in emoji_source:
         ch = e.get("emoji")
@@ -71,26 +71,26 @@ def main():
 
         tokens = set()
 
-        # 1. Nom anglais du jeu de données local
+        # 1. English name from the local dataset
         for t in clean_tokens(name):
             tokens.add(t)
 
-        # 2. Catégorie
+        # 2. Category
         tokens.add(cat.lower())
 
-        # 3. Emojilib (anglais)
+        # 3. Emojilib (English)
         for kw in emojilib.get(ch, []):
             for t in clean_tokens(kw.replace('_', ' ')):
                 tokens.add(t)
 
-        # 4. CLDR Français
+        # 4. French CLDR
         cldr_entry = cldr.get(ch) or cldr_norm.get(ch.replace('\uFE0F', ''))
         if cldr_entry:
             for fr_kw in cldr_entry.get('default', []):
                 for t in clean_tokens(fr_kw):
                     tokens.add(t)
 
-        # 5. Drapeaux spécifiques : nom du pays en français + "drapeau"
+        # 5. Flag-specific: country name in French + "drapeau"
         if cat == "flags":
             tokens.add("drapeau")
             tokens.add("flag")
@@ -100,7 +100,7 @@ def main():
                 for t in clean_tokens(country_fr):
                     tokens.add(t)
 
-        # Synonymes / mots français courants supplémentaires
+        # Additional common French synonyms / words
         extra_fr = {
             "🚗": ["voiture", "auto", "bagnole"],
             "🚙": ["voiture", "suv", "auto"],
@@ -129,14 +129,14 @@ def main():
 
     os.makedirs(CATEGORIES_DIR, exist_ok=True)
 
-    # Liste de toutes les catégories ordonnées
+    # List of all ordered categories
     categories = ["people", "animals", "nature", "food", "activity", "travel", "objects", "symbols", "flags"]
 
     for cat in categories:
         out_path = os.path.join(CATEGORIES_DIR, f"{cat}.txt")
-        # Émojis de cette catégorie en premier
+        # Emojis of this category first
         primary = [e["line"] for e in emoji_records if e["category"] == cat]
-        # Tous les autres émojis en second pour recherche globale unifiée
+        # All other emojis second for unified global search
         secondary = [e["line"] for e in emoji_records if e["category"] != cat]
 
         with open(out_path, "wb") as f:
@@ -145,9 +145,9 @@ def main():
             for l in secondary:
                 f.write(l.encode("utf-8"))
 
-        print(f"  {cat:10s}: {len(primary):3d} primaires + {len(secondary):4d} secondaires -> {out_path}", flush=True)
+        print(f"  {cat:10s}: {len(primary):3d} primary + {len(secondary):4d} secondary -> {out_path}", flush=True)
 
-    print("\nTerminé avec succès !", flush=True)
+    print("\nDone successfully!", flush=True)
 
 if __name__ == "__main__":
     main()

@@ -1,6 +1,6 @@
 /**
- * colorpicker — calqué sur wifi.rasi (applets/type-1/style-2)
- * Adapté au thème Matugen (~/.config/rofi/colors.rasi).
+ * colorpicker — modeled on wifi.rasi (applets/type-1/style-2)
+ * Adapted to the Matugen theme (~/.config/rofi/colors.rasi).
  **/
 
 @import "~/.config/rofi/colors.rasi"

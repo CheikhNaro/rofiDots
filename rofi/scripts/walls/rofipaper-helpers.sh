@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-## rofipaper-helpers.sh : fonctions partagées (à sourcer, ne pas exécuter)
-##   get_current_wallpaper     -> affiche le chemin du fond actuel (awww)
-##   apply_wallpaper <image>   -> awww + prism-lock, puis matugen/side-image/sddm en tâche détachée
-##   relaunch <local|wallhaven>-> ferme rofi et relance rofipaper dans le mode demandé
+## rofipaper-helpers.sh: shared functions (source, do not execute)
+##   get_current_wallpaper     -> prints the current wallpaper path (awww)
+##   apply_wallpaper <image>   -> awww + prism-lock, then matugen/side-image/sddm as a detached task
+##   relaunch <local|wallhaven>-> closes rofi and relaunches rofipaper in the requested mode
 
 cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/rofipaper"
 side_image_script="$HOME/.config/rofi/scripts/side-image.sh"
 sddm_sync_script="$HOME/.config/matugen/scripts/sddm-pixie-sync.sh"
 matugen_user_cfg="$HOME/.config/matugen/config.toml"
 prism_cfg="$HOME/.config/prism-lock/config.toml"
-transition=3      # durée de la transition awww (s)
+transition=3      # awww transition duration (s)
 
 mkdir -p "$cache_dir"
 
@@ -25,8 +25,8 @@ get_current_wallpaper() {
     return 0
 }
 
-# Relance rofi dans un autre mode (le thème est statique : changer de mode
-# ou l'état des boutons demande une nouvelle instance de rofi).
+# Relaunch rofi in another mode (the theme is static: changing mode
+# or button state requires a new rofi instance).
 relaunch() {
     local main="${ROFIPAPER_MAIN:-$_helpers_dir/rofipaper.sh}"
     setsid -f env ROFIPAPER_RELAUNCH=1 "$main" "$1" >/dev/null 2>&1 </dev/null
@@ -36,14 +36,14 @@ relaunch() {
 apply_wallpaper() {
     local orig=$1 mode scheme matugen_cfg wp tmp val req lock
 
-    # Mode clair/sombre
+    # Light/dark mode
     scheme=$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null || true)
     case "$scheme" in
         *light*) mode="light" ;;
         *)       mode="dark" ;;
     esac
 
-    # Config matugen dérivée : set_wallpaper=false (awww s'en charge)
+    # Derived matugen config: set_wallpaper=false (awww handles it)
     matugen_cfg="$cache_dir/matugen-rofipaper.toml"
     if [ -r "$matugen_user_cfg" ] && { [ ! -s "$matugen_cfg" ] || [ "$matugen_user_cfg" -nt "$matugen_cfg" ]; }; then
         sed -E 's/^([[:space:]]*set_wallpaper[[:space:]]*=[[:space:]]*).*/\1false/' \
@@ -51,11 +51,11 @@ apply_wallpaper() {
     fi
     [ -s "$matugen_cfg" ] || matugen_cfg="$matugen_user_cfg"
 
-    # 1. Animation du fond via awww
+    # 1. Wallpaper animation via awww
     awww img --transition-fps 60 --transition-step 90 --transition-duration "$transition" \
         --transition-type grow "$orig"
 
-    # 2. Fond de verrouillage prism-lock (écriture atomique)
+    # 2. prism-lock lock background (atomic write)
     if [ -f "$prism_cfg" ]; then
         wp="$orig"
         case "$wp" in "$HOME"/*) wp="~/${wp#"$HOME"/}" ;; esac
@@ -84,7 +84,7 @@ apply_wallpaper() {
         fi
     fi
 
-    # 3. Worker détaché (coalescent via flock) : side-image, matugen, sddm
+    # 3. Detached worker (coalesced via flock): side-image, matugen, sddm
     req="$cache_dir/matugen.request"
     lock="$cache_dir/matugen.lock"
     printf '%s\n%s\n' "$orig" "$mode" > "$req"
@@ -104,7 +104,7 @@ apply_wallpaper() {
             sleep 0.08
             [ -f "$req" ] && continue
 
-            # on attend la fin de la transition awww avant les tâches lourdes
+            # wait for the awww transition to finish before heavy tasks
             sleep "$transition"
             sleep 0.2
             [ -f "$req" ] && continue

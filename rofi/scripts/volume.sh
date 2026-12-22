@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-## Rofi : Applet Volume (mode script : fenêtre ouverte, clic simple)
+## Rofi: Volume applet (script mode: window stays open, single click)
 ## Boutons : down, up, mute-speaker, mute-mic, output, settings
 
 theme="$HOME/.config/rofi/modules/applets/volume.rasi"
@@ -35,16 +35,33 @@ get_pct() {
 
 is_muted() { wpctl get-volume "$1" 2>/dev/null | grep -q '\[MUTED\]'; }
 
+# Mute application streams: unlike output mute,
+# it is taken into account by screen recorders
+set_streams_mute() {	# $1 = 0 ou 1
+	local id
+	while read -r id _; do
+		pa set-sink-input-mute "$id" "$1"
+	done < <(pa list short sink-inputs)
+}
+
+toggle_speaker() {
+	local target=1
+	is_muted "$sink_default" && target=0	# state read before toggling
+	set_streams_mute "$target"
+	"$osd_client" --output-volume mute-toggle --max-volume "$max"
+}
+
 change_volume() {	# $1 = +5 ou -5
 	local amount="$1"
 	wpctl set-mute "$sink_default" 0
+	set_streams_mute 0
 	if (( $1 > 0 )); then
 		amount="+$1"
 	fi
 	"$osd_client" --output-volume "$amount" --max-volume "$max"
 }
 
-# Une ligne par sortie : sink|port|description
+# One line per output: sink|port|description
 list_outputs() {
 	pa -f json list sinks 2>/dev/null | jq -r '.[] | .name as $s |
 		if (.ports | length) == 0 then [$s, "-", .description] | join("|")
@@ -54,7 +71,7 @@ list_outputs() {
 		end'
 }
 
-current_output() {	# sink|port actif
+current_output() {	# active sink|port
 	local sink port
 	sink="$(pa get-default-sink)"
 	port="$(pa -f json list sinks | jq -r --arg s "$sink" '.[] | select(.name == $s) | .active_port // "-"')"
@@ -66,7 +83,7 @@ set_output() {		# $1 = sink, $2 = port
 	[ "$2" = "-" ] || pa set-sink-port "$1" "$2"
 }
 
-# Bouton casque : passe à la sortie suivante
+# Headphone button: switch to the next output
 next_output() {
 	local outs cur=0 now i sink port desc
 	mapfile -t outs < <(list_outputs)
@@ -85,7 +102,7 @@ do_action() {
 	case "$1" in
 		up)           change_volume 5 ;;
 		down)         change_volume -5 ;;
-		mute-speaker) "$osd_client" --output-volume mute-toggle --max-volume "$max" ;;
+		mute-speaker) toggle_speaker ;;
 		mute-mic)     "$osd_client" --input-volume mute-toggle ;;
 		output)       next_output ;;
 		settings)     setsid -f pavucontrol >/dev/null 2>&1
@@ -121,14 +138,14 @@ print_menu() {
 	row settings settings
 }
 
-# Appelé par rofi (affichage initial puis chaque clic)
+# Called by rofi (initial display then each click)
 if [ -n "$ROFI_RETV" ]; then
 	[ "$ROFI_RETV" = 1 ] && do_action "$1"
 	print_menu
 	exit 0
 fi
 
-# Toggle : ferme rofi s'il est déjà ouvert
+# Toggle: close rofi if already open
 if [ "${ROFI_FROM_CONTROL_CENTER:-}" != 1 ] && pgrep -x rofi > /dev/null; then
 	pkill -x rofi
 	exit 0

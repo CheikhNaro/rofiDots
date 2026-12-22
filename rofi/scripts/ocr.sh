@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-## OCR : sélection de région → capture → Tesseract → presse-papiers + résultat Rofi
+## OCR: area selection → capture → Tesseract → clipboard + Rofi result
 
 set -u
 
@@ -33,7 +33,7 @@ show_translation_progress() {
 		-theme "$theme" \
 		-theme-str 'inputbar { children: [ "prompt", "entry" ]; }' \
 		-me-select-entry '' -me-accept-entry MousePrimary \
-		<<< "Traduction en cours…" &
+		<<< "Translating…" &
 	progress_pid=$!
 }
 
@@ -127,13 +127,13 @@ recognize_image() {
 
 for dep in slurp grim wl-copy rofi magick tesseract; do
 	if ! command -v "$dep" >/dev/null 2>&1; then
-		notify "Dépendance manquante : $dep"
+		notify "Missing dependency: $dep"
 		exit 1
 	fi
 done
 
 if ! tmp_img="$(mktemp "${TMPDIR:-/tmp}/rofi-ocr.XXXXXX.png")"; then
-	notify "Impossible de créer le fichier temporaire OCR"
+	notify "Unable to create temporary OCR file"
 	exit 1
 fi
 cleanup() {
@@ -149,7 +149,7 @@ region="$(slurp 2>/dev/null)" || exit 0
 [[ -n $region ]] || exit 0
 
 if ! grim -g "$region" "$tmp_img"; then
-	notify "Échec de la capture d'écran"
+	notify "Screenshot failed"
 	exit 1
 fi
 
@@ -159,15 +159,15 @@ if recognize_image "$tmp_img"; then
 else
 	status=$?
 	if [[ $status == 2 ]]; then
-		notify "Langue OCR indisponible : ${ROFI_OCR_LANG:-fra+eng}"
+		notify "OCR language unavailable: ${ROFI_OCR_LANG:-fra+eng}"
 	else
-		notify "Échec de la reconnaissance OCR"
+		notify "OCR recognition failed"
 	fi
 	exit 1
 fi
 
 if [[ -z $(printf '%s' "$text" | tr -d '[:space:]') ]]; then
-	notify "Aucun texte détecté"
+	notify "No text detected"
 	exit 0
 fi
 
@@ -177,7 +177,7 @@ translated_language=""
 languages=(
 	"English:en"
 	"العربية:ar"
-	"Français:fr"
+	"French:fr"
 	"Deutsch:de"
 	"Español:es"
 	"中文:zh"
@@ -197,37 +197,37 @@ done
 
 while true; do
 	menu_message="$escaped_text"
-	actions=("Copier le texte original" "Traduire le texte")
+	actions=("Copy original text" "Translate text")
 	if [[ -n $translated ]]; then
 		escaped_translation="$(pango_escape "$translated")"
-		menu_message="$(printf '<span weight="bold">Texte original</span>\n%s\n\n<span weight="bold">Traduction · %s</span>\n%s' \
+		menu_message="$(printf '<span weight="bold">Original text</span>\n%s\n\n<span weight="bold">Translation · %s</span>\n%s' \
 			"$escaped_text" "$translated_language" "$escaped_translation")"
-		actions+=("Copier la traduction")
+		actions+=("Copy translation")
 	fi
 	action="$(menu_input "Optical Character Recognition" "$menu_message" "${actions[@]}")" || exit 0
 	case "$action" in
-		"Copier le texte original")
+		"Copy original text")
 			if printf '%s' "$text" | wl-copy; then
-				notify "Texte OCR copié"
+				notify "OCR text copied"
 				exit 0
 			fi
-			notify "Impossible de copier le texte reconnu"
+			notify "Unable to copy recognized text"
 			exit 1
 			;;
-		"Copier la traduction")
+		"Copy translation")
 			if printf '%s' "$translated" | wl-copy; then
-				notify "Traduction copiée · $translated_language"
+				notify "Translation copied · $translated_language"
 				exit 0
 			fi
-			notify "Impossible de copier la traduction"
+			notify "Unable to copy translation"
 			exit 1
 			;;
-		"Traduire le texte")
+		"Translate text")
 			if ! command -v trans >/dev/null 2>&1; then
-				notify "Dépendance manquante : translate-shell"
+				notify "Missing dependency: translate-shell"
 				continue
 			fi
-			language_label="$(menu_input "Langue cible" "$escaped_text" "${language_labels[@]}")" || continue
+			language_label="$(menu_input "Target language" "$escaped_text" "${language_labels[@]}")" || continue
 			target=""
 			for language in "${languages[@]}"; do
 				if [[ ${language%%:*} == "$language_label" ]]; then
@@ -238,19 +238,19 @@ while true; do
 			[[ -n $target ]] || continue
 			translated=""
 			translated_language=""
-			progress_message="$(printf '<span weight="bold">Texte original</span>\n%s\n\n<span weight="bold">Traduction en cours…</span>' \
+			progress_message="$(printf '<span weight="bold">Original text</span>\n%s\n\n<span weight="bold">Translating…</span>' \
 				"$escaped_text")"
 			show_translation_progress "$progress_message"
 			translation_status=0
 			translated="$(timeout 20s trans -brief -no-bidi -to "$target" "$text" 2>/dev/null)" || translation_status=$?
 			stop_translation_progress
 			if (( translation_status != 0 )); then
-				notify "Échec de la traduction (réseau ou délai dépassé)"
+				notify "Translation failed (network or timeout)"
 				continue
 			fi
 			translated="$(printf '%s' "$translated" | sed -e 's/^\xef\xbb\xbf//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
 			if [[ -z $(printf '%s' "$translated" | tr -d '[:space:]') ]]; then
-				notify "La traduction est vide"
+				notify "Translation is empty"
 				continue
 			fi
 			translated_language="$language_label"

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# emoji-category.sh — Script mode Rofi pour une catégorie d'émojis
-# Gère la sélection simple (colle et quitte) et multiple (Shift pour accumuler)
+# emoji-category.sh — Rofi script mode for an emoji category
+# Handles single selection (paste and quit) and multiple selection (Shift to accumulate)
 # ==============================================================================
 
 CATEGORY="$1"
@@ -9,7 +9,7 @@ DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CAT_FILE="$DIR/../assets/emoji-categories/${CATEGORY}.txt"
 SEL_FILE="${XDG_RUNTIME_DIR:-/tmp}/rofi-emoji-selected"
 
-# Copie vers le presse-papiers : wl-copy (wl-clipboard), avec repli sur xclip
+# Copy to clipboard: wl-copy (wl-clipboard), with xclip fallback
 clip_copy() {
     if command -v wl-copy >/dev/null 2>&1; then
         wl-copy
@@ -21,8 +21,8 @@ clip_copy() {
 }
 
 if [[ "$ROFI_RETV" -eq 1 ]]; then
-    # Sélection finale normale (sans Shift) : enregistre, marque pour le collage
-    # automatique, et quitte rofi immédiatement
+    # Normal final selection (without Shift): save, mark for automatic paste,
+    # and quit rofi immediately
     SELECTED="$2"
     if [[ -n "$SELECTED" ]]; then
         printf "%s" "$SELECTED" >> "$SEL_FILE"
@@ -30,7 +30,7 @@ if [[ "$ROFI_RETV" -eq 1 ]]; then
     fi
     exit 0
 elif [[ "$ROFI_RETV" -eq 2 || "$ROFI_RETV" -ge 10 ]]; then
-    # Sélection avec Shift : accumule l'émoji dans le buffer sans fermer
+    # Shift selection: accumulate the emoji in the buffer without closing
     SELECTED="$2"
     if [[ -n "$SELECTED" ]]; then
         printf "%s" "$SELECTED" >> "$SEL_FILE"
@@ -38,20 +38,20 @@ elif [[ "$ROFI_RETV" -eq 2 || "$ROFI_RETV" -ge 10 ]]; then
     fi
 fi
 
-# Activer les raccourcis personnalisés et maintenir la position et le filtre
+# Enable custom shortcuts and keep selection and filter
 echo -en "\0use-hot-keys\x1ftrue\n"
 echo -en "\0keep-selection\x1ftrue\n"
 echo -en "\0keep-filter\x1ftrue\n"
 
-# Si des émojis sont déjà accumulés (via Shift), on affiche la bannière d'information
+# If emojis are already accumulated (via Shift), show the info banner
 if [[ -f "$SEL_FILE" && -s "$SEL_FILE" ]]; then
     ACC=$(cat "$SEL_FILE")
-    echo -en "\0message\x1fSélectionnés : ${ACC}   (Shift+Clic pour ajouter d'autres • Clic sans Shift pour coller)\n"
+    echo -en "\0message\x1fSelected: ${ACC}   (Shift+Click to add more • Click without Shift to paste)\n"
 fi
 
-# Lister les émojis de la catégorie
+# List category emojis
 if [[ -f "$CAT_FILE" ]]; then
     cat "$CAT_FILE"
 else
-    echo "❌ Catégorie introuvable: $CATEGORY"
+    echo "❌ Category not found: $CATEGORY"
 fi

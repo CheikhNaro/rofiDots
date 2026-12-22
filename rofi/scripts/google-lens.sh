@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-## Google Lens : sélection de zone (slurp + grim) → upload anonyme → lens.google.com
+## Google Lens: area selection (slurp + grim) → anonymous upload → lens.google.com
 ##
-## Optimisations :
-##   - capture en JPEG (encodage bien plus rapide que le PNG, fichier plus léger à envoyer)
-##   - les 3 hébergeurs sont sollicités EN PARALLÈLE : le premier qui répond gagne,
-##     le navigateur s'ouvre aussitôt et les autres envois sont annulés
-##   - plus d'attente cumulée en cas d'hébergeur lent ou en panne
+## Optimizations:
+##   - JPEG capture (much faster encoding than PNG, smaller file to send)
+##   - all 3 hosts are queried IN PARALLEL: the first one to respond wins,
+##     the browser opens immediately and the other uploads are cancelled
+##   - no more cumulative waiting if a host is slow or down
 
 set -u
-set -m   # chaque job d'arrière-plan a son propre groupe de processus (annulation propre)
+set -m   # each background job gets its own process group (clean cancellation)
 
 notify() {
 	command -v notify-send >/dev/null 2>&1 && notify-send -u low "Google Lens" "$1" &
@@ -16,13 +16,13 @@ notify() {
 }
 
 for dep in slurp grim curl jq; do
-	command -v "$dep" >/dev/null 2>&1 || { notify "Dépendance manquante : $dep"; exit 1; }
+	command -v "$dep" >/dev/null 2>&1 || { notify "Missing dependency: $dep"; exit 1; }
 done
 
-opener="${BROWSER:-xdg-open}"   # astuce : `export BROWSER=firefox` évite le script xdg-open (plus lent)
-command -v "${opener%% *}" >/dev/null 2>&1 || { notify "Dépendance manquante : $opener"; exit 1; }
+opener="${BROWSER:-xdg-open}"   # tip: `export BROWSER=firefox` avoids the xdg-open script (slower)
+command -v "${opener%% *}" >/dev/null 2>&1 || { notify "Missing dependency: $opener"; exit 1; }
 
-# Dossier temporaire en RAM si possible
+# Temporary directory in RAM if possible
 dir="$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/google-lens.XXXXXX")" || exit 1
 img="$dir/capture.jpg"
 cleanup() {
@@ -35,7 +35,7 @@ trap cleanup EXIT
 region="$(slurp 2>/dev/null)" || exit 0
 [[ -n $region ]] || exit 0
 
-grim -t jpeg -q 90 -g "$region" "$img" || { notify "Échec de la capture d'écran"; exit 1; }
+grim -t jpeg -q 90 -g "$region" "$img" || { notify "Screenshot failed"; exit 1; }
 
 UA='Mozilla/5.0'
 CURL=(curl -sS -f -A "$UA" --connect-timeout 3 --max-time 20)
@@ -67,14 +67,14 @@ upload_catbox() {
 	[[ $resp == http* ]] && printf '%s\n' "$resp"
 }
 
-notify "Envoi de l'image vers Google Lens…"
+notify "Uploading image to Google Lens…"
 
 hosts=(uguu pomf catbox)
 for h in "${hosts[@]}"; do
 	"upload_$h" >"$dir/$h.url" 2>/dev/null &
 done
 
-# Attend le premier hébergeur qui renvoie une URL valide
+# Wait for the first host that returns a valid URL
 url=""
 while [[ -z $url ]]; do
 	wait -n
@@ -86,13 +86,13 @@ while [[ -z $url ]]; do
 			url=""
 		fi
 	done
-	(( st == 127 )) && break   # plus aucun job en cours
+	(( st == 127 )) && break   # no more jobs running
 done
 
 if [[ $url == http* ]]; then
-	# setsid : le navigateur survit à la fin du script
+	# setsid: the browser survives after the script ends
 	setsid -f $opener "https://lens.google.com/uploadbyurl?url=$url" >/dev/null 2>&1
 else
-	notify "Échec de l'envoi de l'image"
+	notify "Image upload failed"
 	exit 1
 fi

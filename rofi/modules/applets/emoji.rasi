@@ -1,5 +1,5 @@
 /* ==============================================================================
- * emoji.rasi — Rofi Emoji Picker en grille (Style Android / Gboard)
+ * emoji.rasi — Grid Rofi Emoji Picker (Android / Gboard style)
  * ============================================================================== */
 
 @import "../../colors.rasi"
@@ -11,25 +11,25 @@ configuration {
     matching:                    "normal";
     sort:                        true;
     sorting-method:              "fzf";
-    /* Clic simple = accepter (donc coller le buffer accumulé via Shift+clic).
-     * Le survol gère la sélection ; me-select-entry reste vide pour ne pas
-     * entrer en conflit avec me-accept-entry sur MousePrimary. */
+    /* Single click = accept (so paste the buffer accumulated via Shift+click).
+     * Hover handles selection; me-select-entry is left empty to avoid
+     * conflicting with me-accept-entry on MousePrimary. */
     me-select-entry:             "";
     me-accept-entry:             "MousePrimary";
     me-accept-custom:            "";
 
-    /* Sélection multiple à la souris : Shift+clic accumule sans fermer */
+    /* Multi-select with the mouse: Shift+click accumulates without closing */
     kb-custom-1:                 "Shift+MousePrimary";
 
-    /* Validation simple au clavier si besoin */
+    /* Simple keyboard confirm if needed */
     kb-accept-entry:             "Return,KP_Enter";
     kb-accept-custom:            "";
     kb-accept-alt:               "";
 
-    /* Masquer le label "dmenu" dans la barre de recherche */
+    /* Hide the "dmenu" label in the search bar */
     display-dmenu:               "";
 
-    /* Navigation bidirectionnelle dans la grille avec les flèches */
+    /* Bidirectional grid navigation with arrow keys */
     kb-row-left:                 "Left";
     kb-row-right:                "Right";
     kb-row-up:                   "Up,Control+p";
@@ -114,7 +114,7 @@ listview {
     background-color: transparent;
 }
 
-/* ===== Barre de catégories ===== */
+/* ===== Category bar ===== */
 mode-switcher {
     enabled:          true;
     expand:           false;
@@ -141,7 +141,7 @@ button selected {
     text-color:       @fg;
 }
 
-/* ===== Message affichant les émojis accumulés ===== */
+/* ===== Message showing accumulated emojis ===== */
 message {
     enabled:          false;
     margin:           2px 0px 4px 0px;

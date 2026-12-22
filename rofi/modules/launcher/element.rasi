@@ -1,10 +1,10 @@
 /**
- * element.rasi — Entrées de la liste (apps / fichiers)
+ * element.rasi — List entries (apps / files)
  *
- * Chaque entrée affiche : [icône] [nom de l'app]
+ * Each entry shows: [icon] [app name]
  *
- * Pour changer la taille des icônes dans la liste : element-icon { size }
- * Pour changer la police des noms               : element-text { font }
+ * To change icon size in the list: element-icon { size }
+ * To change the font of names              : element-text { font }
  **/
 
 element {
@@ -33,7 +33,7 @@ element alternate.active { background-color: transparent; text-color: @accent; }
 element-icon {
     background-color:           transparent;
     text-color:                 inherit;
-    size:                       36px;       /* ← TAILLE DES ICÔNES DANS LA LISTE */
+    size:                       36px;       /* ← ICON SIZE IN THE LIST */
     cursor:                     inherit;
     vertical-align:             0.5;
 }

@@ -1,9 +1,9 @@
 /**
- * listview.rasi — Liste des apps/fichiers (panneau droit)
+ * listview.rasi — Apps/files list (right panel)
  *
- * Réglages à ajuster selon tes préférences :
- *   lines       → nombre de lignes visibles simultanément
- *   fixed-height → true = taille fixe / false = s'adapte aux résultats
+ * Settings to adjust to your preferences:
+ *   lines       → number of lines visible at once
+ *   fixed-height → true = fixed height / false = adapts to results
  **/
 
 listview {
@@ -15,7 +15,7 @@ listview {
     scrollbar:                  true;
     layout:                     vertical;
     reverse:                    false;
-    fixed-height:               false;      /* hauteur stable = image du panneau droit nette */
+    fixed-height:               false;      /* stable height = sharp right panel image */
     fixed-columns:              true;
 
     spacing:                    8px;
