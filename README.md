@@ -8,39 +8,35 @@ Modular **Rofi (Wayland)** configuration suite: app launcher, control center wit
 
 ### Avatar
 
-[![Avatar](showcase/thumbs/avatar.jpg)](showcase/avatar.mp4)
+https://github.com/user-attachments/assets/1efcaac2-7ac5-4b4b-9c52-30dd4b6b7d91
 
 ### Calculator
 
-[![Calculator](showcase/thumbs/calculator.jpg)](showcase/calculator.mp4)
+https://github.com/user-attachments/assets/eafe3b52-b0dd-4c89-b289-8973d612f2bf
 
-### Calendar — download folder & sysMon
+### Calendar — download folder & System Monitor
 
-[![Calendar — download folder & sysMon](showcase/thumbs/calendar%20-%20download%20folder%20and%20sysMon.jpg)](showcase/calendar%20-%20download%20folder%20and%20sysMon.mp4)
+https://github.com/user-attachments/assets/9e6b2dae-c1bc-449c-a00f-199b6af35461
 
 ### Color picker
 
-[![Color picker](showcase/thumbs/color%20picker.jpg)](showcase/color%20picker.mp4)
+https://github.com/user-attachments/assets/8e239009-6a27-4671-8f9d-37a09d920325
 
 ### Mango monitor_conf & wallhaven
 
-[![Mango monitor_conf & wallhaven](showcase/thumbs/mango%20monitor_conf%20and%20wallhaven.jpg)](showcase/mango%20monitor_conf%20and%20wallhaven.mp4)
-
-### Media
-
-[![Media](showcase/thumbs/media.jpg)](showcase/media.mp4)
+https://github.com/user-attachments/assets/403bd1ed-58ce-4492-9b39-db3628d3c7f8
 
 ### Pomodoro & notification center
 
-[![Pomodoro & notification center](showcase/thumbs/podomoro%20and%20notification%20center.jpg)](showcase/podomoro%20and%20notification%20center.mp4)
+https://github.com/user-attachments/assets/4ba12ecd-58ce-433a-837c-779b247eebc1
 
 ### Volume — DND, brightness & power profiles
 
-[![Volume — DND, brightness & power profiles](showcase/thumbs/volume%20-%20DND%20-%20Brightness%20and%20power%20profiles.jpg)](showcase/volume%20-%20DND%20-%20Brightness%20and%20power%20profiles.mp4)
+https://github.com/user-attachments/assets/c9b87498-54bc-4acc-9c7e-831387f1a37c
 
 ### Wi-Fi & airplane mode
 
-[![Wi-Fi & airplane mode](showcase/thumbs/wifi%20%26%20airplane%20mode%20.jpg)](showcase/wifi%20%26%20airplane%20mode%20.mp4)
+https://github.com/user-attachments/assets/3d00592a-f00a-4db2-8b1d-83294042a559
 
 ---
 
