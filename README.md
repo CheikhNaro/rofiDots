@@ -19,9 +19,9 @@ Modular **Rofi (Wayland)** configuration suite: app launcher, control center wit
 
 | | | |
 |---|---|---|
-| <video controls src="showcase/avatar.mp4"></video> | <video controls src="showcase/calculator.mp4"></video> | <video controls src="showcase/calendar%20-%20download%20folder%20and%20sysMon.mp4"></video> |
-| <video controls src="showcase/color%20picker.mp4"></video> | <video controls src="showcase/mango%20monitor_conf%20and%20wallhaven.mp4"></video> | <video controls src="showcase/media.mp4"></video> |
-| <video controls src="showcase/volume%20-%20DND%20-%20Brightness%20and%20power%20profiles.mp4"></video> | <video controls src="showcase/wifi%20%26%20airplane%20mode%20.mp4"></video> | |
+| [![avatar](showcase/thumbs/avatar.jpg)](showcase/avatar.mp4) | [![calculator](showcase/thumbs/calculator.jpg)](showcase/calculator.mp4) | [![calendar - download folder and sysMon](showcase/thumbs/calendar%20-%20download%20folder%20and%20sysMon.jpg)](showcase/calendar%20-%20download%20folder%20and%20sysMon.mp4) |
+| [![color picker](showcase/thumbs/color%20picker.jpg)](showcase/color%20picker.mp4) | [![mango monitor_conf and wallhaven](showcase/thumbs/mango%20monitor_conf%20and%20wallhaven.jpg)](showcase/mango%20monitor_conf%20and%20wallhaven.mp4) | [![media](showcase/thumbs/media.jpg)](showcase/media.mp4) |
+| [![podomoro and notification center](showcase/thumbs/podomoro%20and%20notification%20center.jpg)](showcase/podomoro%20and%20notification%20center.mp4) | [![volume - DND - Brightness and power profiles](showcase/thumbs/volume%20-%20DND%20-%20Brightness%20and%20power%20profiles.jpg)](showcase/volume%20-%20DND%20-%20Brightness%20and%20power%20profiles.mp4) | [![wifi & airplane mode ](showcase/thumbs/wifi%20%26%20airplane%20mode%20.jpg)](showcase/wifi%20%26%20airplane%20mode%20.mp4) |
 
 ---
 
