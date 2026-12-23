@@ -19,9 +19,9 @@ Modular **Rofi (Wayland)** configuration suite: app launcher, control center wit
 
 | | | |
 |---|---|---|
-| [![avatar](showcase/thumbs/avatar.jpg)](showcase/avatar.mp4) | [![calculator](showcase/thumbs/calculator.jpg)](showcase/calculator.mp4) | [![calendar - download folder and sysMon](showcase/thumbs/calendar%20-%20download%20folder%20and%20sysMon.jpg)](showcase/calendar%20-%20download%20folder%20and%20sysMon.mp4) |
-| [![color picker](showcase/thumbs/color%20picker.jpg)](showcase/color%20picker.mp4) | [![mango monitor_conf and wallhaven](showcase/thumbs/mango%20monitor_conf%20and%20wallhaven.jpg)](showcase/mango%20monitor_conf%20and%20wallhaven.mp4) | [![media](showcase/thumbs/media.jpg)](showcase/media.mp4) |
-| [![podomoro and notification center](showcase/thumbs/podomoro%20and%20notification%20center.jpg)](showcase/podomoro%20and%20notification%20center.mp4) | [![volume - DND - Brightness and power profiles](showcase/thumbs/volume%20-%20DND%20-%20Brightness%20and%20power%20profiles.jpg)](showcase/volume%20-%20DND%20-%20Brightness%20and%20power%20profiles.mp4) | [![wifi & airplane mode ](showcase/thumbs/wifi%20%26%20airplane%20mode%20.jpg)](showcase/wifi%20%26%20airplane%20mode%20.mp4) |
+| [![avatar](showcase/thumbs/avatar.jpg)](showcase/avatar.mp4)<br>Avatar | [![calculator](showcase/thumbs/calculator.jpg)](showcase/calculator.mp4)<br>Calculator | [![calendar - download folder and sysMon](showcase/thumbs/calendar%20-%20download%20folder%20and%20sysMon.jpg)](showcase/calendar%20-%20download%20folder%20and%20sysMon.mp4)<br>Calendar — download folder & sysMon |
+| [![color picker](showcase/thumbs/color%20picker.jpg)](showcase/color%20picker.mp4)<br>Color picker | [![mango monitor_conf and wallhaven](showcase/thumbs/mango%20monitor_conf%20and%20wallhaven.jpg)](showcase/mango%20monitor_conf%20and%20wallhaven.mp4)<br>Mango monitor_conf & wallhaven | [![media](showcase/thumbs/media.jpg)](showcase/media.mp4)<br>Media |
+| [![podomoro and notification center](showcase/thumbs/podomoro%20and%20notification%20center.jpg)](showcase/podomoro%20and%20notification%20center.mp4)<br>Pomodoro & notification center | [![volume - DND - Brightness and power profiles](showcase/thumbs/volume%20-%20DND%20-%20Brightness%20and%20power%20profiles.jpg)](showcase/volume%20-%20DND%20-%20Brightness%20and%20power%20profiles.mp4)<br>Volume — DND, brightness & power profiles | [![wifi & airplane mode ](showcase/thumbs/wifi%20%26%20airplane%20mode%20.jpg)](showcase/wifi%20%26%20airplane%20mode%20.mp4)<br>Wi-Fi & airplane mode |
 
 ---
 
