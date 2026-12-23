@@ -64,8 +64,8 @@ run_rofi() {
 # Actions (executed directly, without confirmation — Void Linux / elogind)
 # do_lock()     { sleep 0.4; loginctl lock-session; }
 do_lock()     { sleep 0.4; ~/.local/bin/prism-lock; }
-do_suspend()   { sleep 0.4; loginctl lock-session; loginctl suspend; }
-do_hibernate() { sleep 0.4; loginctl lock-session; loginctl hibernate; }
+do_suspend()   { sleep 0.4; ~/.local/bin/prism-lock -f; loginctl suspend; }
+do_hibernate() { sleep 0.4; ~/.local/bin/prism-lock -f; loginctl hibernate; }
 do_logout()   { sleep 0.4; loginctl terminate-user "$USER"; }
 do_reboot()   { sleep 0.4; loginctl reboot; }
 do_shutdown() { sleep 0.4; loginctl poweroff; }
