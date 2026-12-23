@@ -150,6 +150,20 @@ element-text {
     horizontal-align:            0.0;
 }
 
+element normal.active,
+element alternate.active {
+    background-color:            @selected;
+    border:                      0px solid;
+    text-color:                  @fg;
+}
+
+element selected.active {
+    background-color:            @selected;
+    border:                      2px solid;
+    border-color:                @accent;
+    text-color:                  @fg;
+}
+
 element normal.normal,
 element alternate.normal {
     background-color:            @bg-alt;

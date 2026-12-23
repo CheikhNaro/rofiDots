@@ -139,17 +139,17 @@ show_health() {
 }
 
 run_diagnostic() {
-	if ! command -v powertop >/dev/null 2>&1; then
-		printf 'battery: powertop is not installed\n' >&2
-		notify "Diagnostic unavailable" "powertop is not installed"
-		return 1
-	fi
-	if ! command -v kitty >/dev/null 2>&1; then
-		printf 'battery: kitty terminal is not available\n' >&2
-		notify "Diagnostic unavailable" "kitty terminal is not available"
-		return 1
-	fi
-	kitty -- powertop >/dev/null 2>&1 </dev/null &
+    if ! command -v powertop >/dev/null 2>&1; then
+        notify "Diagnostic unavailable" "powertop is not installed"
+        return 1
+    fi
+
+    if ! command -v kitty >/dev/null 2>&1; then
+        notify "Diagnostic unavailable" "kitty terminal is not available"
+        return 1
+    fi
+
+    kitty -- sudo powertop
 }
 
 do_action() {

@@ -54,7 +54,7 @@ hex_to_formats() {
 	}'
 }
 
-picked="$(iris -z 8 -r 125 --pick --copy  2>/dev/null)" || exit 0
+picked="$(iris -z 2 -r 145 --pick --copy  2>/dev/null)" || exit 0
 [[ $picked =~ ^#[[:xdigit:]]{6}$ ]] || exit 1
 
 hex_upper="#${picked#\#}"

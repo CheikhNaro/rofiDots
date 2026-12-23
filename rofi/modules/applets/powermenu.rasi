@@ -32,7 +32,7 @@ window {
     margin:                      0px;
     padding:                     0px;
     border:                      3px solid;
-    border-radius:               20px;
+    border-radius:               15px;
     border-color:                @accent;
     cursor:                      "default";
     background-color:            @bg;

@@ -29,7 +29,7 @@ notify() { command -v notify-send >/dev/null 2>&1 && notify-send -a rofipaper "$
 notify_open_folder() {   # notify_open_folder <summary> <body> <folder>
     command -v notify-send >/dev/null 2>&1 || return 0
     (
-        action=$(notify-send -a rofipaper -t 8000 -A "open=Open folder" "$1" "$2" 2>/dev/null)
+        action=$(notify-send -a rofipaper -A "open=Open folder" "$1" "$2" 2>/dev/null)
         if [[ $action == open ]]; then
             command -v xdg-open >/dev/null 2>&1 && xdg-open "$3" >/dev/null 2>&1
         fi

@@ -95,7 +95,7 @@ messagebar {
     orientation:                 horizontal;
     expand:                      false;
     spacing:                     8px;
-    padding:                     6px;
+    padding:                     10px 15px;
     border-radius:               10px;
     background-color:            @accent;
     children:                    [ "message", "actionbox" ];
@@ -121,11 +121,11 @@ actions {
 /* Stop button: click (or Alt+s) -> ROFI_RETV=11 in control-center.sh */
 button-stop {
     expand:                      false;
-    width:                       44px;
-    padding:                     10px 0px;
-    border-radius:               10px;
-    str:                         "󰓛";
-    font:                        "JetBrainsMono Nerd Font 16";
+    width:                       40px;
+    padding:                     0px 10px 0px 0px;
+    border-radius:               5px;
+    str:                         "";
+    font:                        "JetBrainsMono Nerd Font 23";
     background-color:            @bg;
     text-color:                  white;
     horizontal-align:            0.5;
@@ -137,9 +137,9 @@ button-stop {
 textbox-current-entry {
     expand:                      false;
     width:                       125px;
-    padding:                     14px 8px;
-    border-radius:               10px;
-    font:                        "JetBrainsMono Nerd Font Bold 9";
+    padding:                     3px 3px;
+    border-radius:               5px;
+    font:                        "JetBrainsMono Nerd Font Bold 10";
     background-color:            @bg;
     text-color:                  white;
     horizontal-align:            0.5;
@@ -149,7 +149,7 @@ textbox-current-entry {
 message {
     enabled:                     true;
     expand:                      true;
-    margin:                      0px;
+    margin:                      0px 0px 0px -30px;
     padding:                     4px;
     border:                      0px solid;
     border-radius:               10px;
@@ -179,7 +179,6 @@ listview {
     reverse:                     false;
     fixed-height:                true;
     fixed-columns:               true;
-
     spacing:                     12px;
     background-color:            transparent;
     cursor:                      "default";

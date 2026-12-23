@@ -17,7 +17,7 @@ items=(
 	"calculator:calculator.svg"
 	"screenshot:screenshot.svg"
 	"bluetooth:bluetooth.svg"
-	"media:music.svg"
+	"media:media.svg"
 	"calendar:calendar.svg"
 	"monitor:monitor.svg"
 	"volume:volume-2.svg"
@@ -164,7 +164,7 @@ do_action() {
 		else
 			printf 'control-center: swaync is not running\n' >&2
 		fi ;;
-		media)        launch_applet "music.sh" ;;
+		media)        launch_applet "media.sh" ;;
 		brightness)   launch_applet "brightness.sh" ;;
 		colorpicker)  launch_external "$scripts_dir/colorpicker.sh" ;;
 		lens)         launch_external "$scripts_dir/google-lens.sh" ;;
@@ -194,7 +194,7 @@ do_action() {
 }
 
 # "Now playing" line from "player\x1fstatus\x1fartist\x1ftitle".
-# Same priority as music.sh: a local player comes before the browser.
+# Same priority as media.sh: a local player comes before the browser.
 now_playing() {
 	local name instance status artist title score best=0 text="" icon
 	while IFS=$'\x1f' read -r name instance status artist title; do
@@ -212,8 +212,9 @@ now_playing() {
 		(( score > best )) || continue
 		best=$score
 		target=$instance
-		icon="󰎈"; [ "$status" = Paused ] && icon="󰏤"
-		text="${artist:+$artist - }$title"
+		icon="󰝚"; [ "$status" = Paused ] && icon="󰏤"
+		text=$title
+		text_artist=$artist
 	done <<<"$1"
 	# "target": returns only the displayed player (for the stop button)
 	if [ "${2:-}" = target ]; then printf '%s' "${target:-}"; return 0; fi
@@ -227,14 +228,14 @@ track_info() {
 }
 
 # Actually stops the displayed player (mpv closes completely).
-stop_music() {
+stop_media() {
 	local player pid
 	player="$(now_playing "$(track_info)" target)"
 	if [ -n "$player" ]; then
 		timeout 1s playerctl -p "$player" stop >/dev/null 2>&1
 	else
-		# mpv launched by music.sh but invisible to playerctl
-		pid="$(cat "${XDG_RUNTIME_DIR:-/tmp}/rofi-music.mpv" 2>/dev/null)"
+		# mpv launched by media.sh but invisible to playerctl
+		pid="$(cat "${XDG_RUNTIME_DIR:-/tmp}/rofi-media.mpv" 2>/dev/null)"
 		[ -n "$pid" ] && [ "$(cat "/proc/$pid/comm" 2>/dev/null)" = mpv ] && kill "$pid"
 	fi
 	sleep 0.3
@@ -250,7 +251,7 @@ print_menu() {
 	desktop_name="$(pango_escape "$(compositor_label)")"
 	os_name="$(pango_escape "$(os_pretty_name)")"
 	# line_height (Pango >= 1.50): line spacing of prompt lines (factor, 1.0 = normal).
-	prompt_text="<span line_height='1.3'>${user_name}&#10;<span font_desc='JetBrainsMono Nerd Font Bold 13'>${account_name}@${host_name}</span>&#10;<span font_desc='JetBrainsMono Nerd Font Bold 13'>${desktop_name}</span>&#10;<span font_desc='JetBrainsMono Nerd Font Bold 13'>${os_name}</span></span>"
+	prompt_text="<span line_height='1.3'>${user_name}&#10;<span font_desc='JetBrainsMono Nerd Font Bold 12'>${account_name}@${host_name}</span>&#10;<span font_desc='JetBrainsMono Nerd Font Bold 12'>${desktop_name}</span>&#10;<span font_desc='JetBrainsMono Nerd Font Bold 12'>${os_name}</span></span>"
 	message_text="It is $(LC_TIME=C date '+%I:%M %p ~ %a %d %B')"
 
 	if ! status_dir="$(mktemp -d)"; then
@@ -348,13 +349,13 @@ print_menu() {
 		active="$(IFS=,; echo "${active_idx[*]}")"
 	fi
 
-	[ -n "$track_line" ] && message_text+="&#10;<span font_desc='JetBrainsMono Nerd Font Bold 14'>${track_line}</span>"
+	[ -n "$track_line" ] && message_text+="&#10;<span font_desc='JetBrainsMono Nerd Font Bold 12'>${track_line}</span>"
 
 	# Stop button: visible only when media is running.
 	# (the "theme" header only changes colors; both states are specified
 	# because what the script sends stays applied until the next change)
 	if [ -n "$track_line" ]; then
-		printf '\0theme\x1f%s\n' 'button-stop { background-color: @bg; text-color: white; }'
+		printf '\0theme\x1f%s\n' 'button-stop { background-color: @bg; text-color: @accent; }'
 	else
 		printf '\0theme\x1f%s\n' 'button-stop { background-color: transparent; text-color: transparent; }'
 	fi
@@ -372,15 +373,15 @@ print_menu() {
 		[[ $name == recorder && $recording == 1 ]] && svg=video.svg
 		# Label shown in the tile; $1 remains the internal name.
 		case "$name" in
-			dnd)          label="Do Not Disturb" ;;
+			dnd)          label="DND Mode" ;;
 			ocr)          label="OCR" ;;
 			qrcode)       label="QR Code" ;;
 			colorpicker)  label="Color Picker" ;;
 			powerprofile) label="Power Profile" ;;
-			sysmon)       label="System Monitor" ;;
+			sysmon)       label="Sys_ Monitor" ;;
 			airplane)     label="Airplane Mode" ;;	
 			lens)         label="Google lens" ;;		
-			recorder)     label="Screen Recorder" ;;
+			recorder)     label="Recorder" ;;
 			linksy)       label="Phone Connect" ;;
 			*)            label="${name^}" ;;
 		esac
@@ -393,7 +394,7 @@ if [ -n "$ROFI_RETV" ]; then
 	case "$ROFI_RETV" in
 		1)  do_action "$1" ;;
 		10) do_action avatar ;; 
-		11) stop_music ;;
+		11) stop_media ;;
 	esac
 	print_menu
 	exit 0

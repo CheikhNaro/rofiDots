@@ -209,15 +209,15 @@ element selected.urgent {
 
 element normal.active,
 element alternate.active {
-    background-color:            @accent;
-    text-color:                  @bg;
+    background-color:            @selected;
+    text-color:                  @fg;
 }
 
 element selected.active {
-    background-color:            @accent;
+    background-color:            @selected;
     border:                      3px solid;
     border-color:                @fg;
-    text-color:                  @bg;
+    text-color:                  @fg;
 }
 
 element selected.normal {

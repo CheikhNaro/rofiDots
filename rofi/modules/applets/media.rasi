@@ -9,6 +9,7 @@
 /*****----- Configuration -----*****/
 configuration {
     show-icons:                 true;
+    hover-select:               false;
 }
 
 /*****----- Global Properties -----*****/
@@ -48,7 +49,7 @@ mainbox {
 inputbar {
     enabled:                     true;
     spacing:                     14px;
-    padding:                     44px 14px;
+    padding:                     145px 14px;
     border:                      0px;
     border-radius:               15px;
     border-color:                @accent;
@@ -110,7 +111,8 @@ textbox {
 listview {
     enabled:                     true;
     columns:                     6;
-    lines:                       1;
+    lines:                       2;
+    flow:                        horizontal;
     cycle:                       true;
     dynamic:                     true;
     scrollbar:                   false;
@@ -118,7 +120,6 @@ listview {
     reverse:                     false;
     fixed-height:                true;
     fixed-columns:               true;
-
     spacing:                     12px;
     background-color:            transparent;
     cursor:                      "default";

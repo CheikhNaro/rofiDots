@@ -9,7 +9,7 @@ side_image_script="$HOME/.config/rofi/scripts/side-image.sh"
 sddm_sync_script="$HOME/.config/matugen/scripts/sddm-pixie-sync.sh"
 matugen_user_cfg="$HOME/.config/matugen/config.toml"
 prism_cfg="$HOME/.config/prism-lock/config.toml"
-transition=3      # awww transition duration (s)
+transition=2      # awww transition duration (s)
 
 mkdir -p "$cache_dir"
 
@@ -52,7 +52,7 @@ apply_wallpaper() {
     [ -s "$matugen_cfg" ] || matugen_cfg="$matugen_user_cfg"
 
     # 1. Wallpaper animation via awww
-    awww img --transition-fps 60 --transition-step 90 --transition-duration "$transition" \
+    awww img --transition-fps 60 --transition-step 100 --transition-duration "$transition" \
         --transition-type grow "$orig"
 
     # 2. prism-lock lock background (atomic write)
@@ -106,13 +106,13 @@ apply_wallpaper() {
 
             # wait for the awww transition to finish before heavy tasks
             sleep "$transition"
-            sleep 0.2
+            # sleep 0.2
             [ -f "$req" ] && continue
 
-            [ -f "$side_image" ] && nice -n 10 bash "$side_image" "$orig" >/dev/null 2>&1 || true
-            nice -n 19 ionice -c3 /usr/bin/matugen image "$orig" -c "$matugen_cfg" \
-                -t scheme-smart -m "$mode" --source-color-index 0 -q >/dev/null 2>&1 || true
-            [ -f "$sddm_sync" ] && nice -n 19 ionice -c3 sh "$sddm_sync" "$orig" >/dev/null 2>&1 || true
+            [ -f "$side_image" ] && nice -n 10 bash "$side_image" "$orig" >/dev/null 2>&1 9>&- || true
+            nice -n 19 ionice -c3 matugen image "$orig" -c "$matugen_cfg" \
+                -t scheme-smart -m "$mode" --source-color-index 0 >"${lock%.lock}.log" 2>&1 9>&- || true
+            [ -f "$sddm_sync" ] && nice -n 19 ionice -c3 sh "$sddm_sync" "$orig" >/dev/null 2>&1 9>&- || true
         done
     ' bash "$req" "$lock" "$matugen_cfg" "$transition" "$side_image_script" "$sddm_sync_script" \
         >/dev/null 2>&1 </dev/null

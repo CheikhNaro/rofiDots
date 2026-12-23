@@ -216,9 +216,9 @@ element {
 /* current wallpaper: permanent background + border */
 element normal.active,
 element alternate.active {
-    background-color:            @accent;
+    background-color:            @selected;
     border-color:                @accent;
-    text-color:                  black;
+    text-color:                  @fg;
 }
 
 /* selection cursor: border only */
@@ -230,9 +230,9 @@ element selected.normal {
 
 /* cursor on the current wallpaper: background remains */
 element selected.active {
-    background-color:            @accent;
-    border-color:                @urgent;
-    text-color:                  black;
+    background-color:            @selected;
+    border-color:                @accent;
+    text-color:                  @fg;
     font:                        "JetBrainsMono Nerd Font 12";
 }
 

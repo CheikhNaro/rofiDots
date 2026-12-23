@@ -141,9 +141,25 @@ element-text {
 }
 
 /* hovered (hover-select) or keyboard-selected item */
+element normal.active,
+element alternate.active {
+    background-color:            @selected;
+    border:                      0px solid;
+    text-color:                  @fg;
+}
+
+element selected.active {
+    background-color:            @selected;
+    border:                      2px solid;
+    border-color:                @accent;
+    text-color:                  @fg;
+}
+
 element selected.normal {
-    background-color:            @accent;
-    text-color:                  @bg;
+    background-color:            @bg-alt;
+    border:                      2px solid;
+    border-color:                @accent;
+    text-color:                  @fg;
 }
 
 /*****----- Saisie libre + Go -----*****/

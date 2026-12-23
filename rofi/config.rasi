@@ -22,7 +22,7 @@ configuration {
     sort:                       true;
     sorting-method:             "fzf";
     drun-match-fields:          "name,generic";
-    hover-select:               true;
+    hover-select:               false;
 }
 
 /*****----- Matugen palette (auto-generated) -----*****/

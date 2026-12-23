@@ -120,8 +120,9 @@ print_menu() {
 	active_output="$(current_output)"
 	output_port="${active_output#*|}"
 	case "${output_port,,}" in
-		*headphone*|*headset*) output_icon=headphones; active=4 ;;
+		*headphone*|*headset*) output_icon=headphones ;;
 	esac
+	active=4
 
 	printf '\0prompt\x1f%s\n' "Volume"
 	printf '\0message\x1f%s\n' "Output $spk  ·  Mic $mic_txt"

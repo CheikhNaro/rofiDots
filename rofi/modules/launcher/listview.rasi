@@ -9,7 +9,7 @@
 listview {
     enabled:                    true;
     columns:                    1;
-    lines:                      8;          
+    lines:                      6;          
     cycle:                      true;
     dynamic:                    true;
     scrollbar:                  true;
@@ -25,7 +25,7 @@ listview {
 }
 
 scrollbar {
-    handle-width:               3px;
+    handle-width:               2px;
     handle-color:               @accent;
     background-color:           @bg-alt;
     border-radius:              999px;

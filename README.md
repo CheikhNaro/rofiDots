@@ -7,11 +7,21 @@ Modular **Rofi (Wayland)** configuration suite: app launcher, control center wit
 ## Components
 
 - **rofiLauncher** — application launcher (`launcher.sh`) with side preview, style toggle (`style-toggle.sh`) and wallpaper side image (`side-image.sh`).
-- **rofiControlCenter** — grid of applets (`control-center.sh`): Wi-Fi, Bluetooth, Volume, Brightness, Battery, Music, Calendar, Pomodoro, Calculator, Color picker, QR code, OCR, Google Lens, Screen recorder, Wallpapers and Caffeine. See the dependency table for applet requirements.
+- **rofiControlCenter** — grid of applets (`control-center.sh`): Wi-Fi, Bluetooth, Volume, Brightness, Battery, Media, Calendar, Pomodoro, Calculator, Color picker, QR code, OCR, Google Lens, Screen recorder, Wallpapers and Caffeine. See the dependency table for applet requirements.
 - **rofiPowerMenu** — lock, suspend, logout, reboot and shutdown (`powermenu.sh`).
 - **rofiEmojiPicker** — 9-tab emoji grid with EN/FR search and auto-paste (`emoji.sh`); rebuild data with `emoji-rebuild-categories.py`.
 - **rofiCalculator** — `rofi-calc` wrapper with clipboard copy (`calculator.sh`).
 - **rofipaper with Wallhaven integrated** — local folder + Wallhaven wallpaper browser/applyer (`rofipaper.sh`, `scripts/walls/`), SFW only, no API key needed.
+
+---
+
+## Showcase
+
+| | | |
+|---|---|---|
+| <video controls src="showcase/avatar.mp4"></video> | <video controls src="showcase/calculator.mp4"></video> | <video controls src="showcase/calendar%20-%20download%20folder%20and%20sysMon.mp4"></video> |
+| <video controls src="showcase/color%20picker.mp4"></video> | <video controls src="showcase/mango%20monitor_conf%20and%20wallhaven.mp4"></video> | <video controls src="showcase/media.mp4"></video> |
+| <video controls src="showcase/volume%20-%20DND%20-%20Brightness%20and%20power%20profiles.mp4"></video> | <video controls src="showcase/wifi%20%26%20airplane%20mode%20.mp4"></video> | |
 
 ---
 
@@ -83,7 +93,7 @@ sudo pacman -S rofi rofi-calc wl-clipboard wtype jq imagemagick curl \
 | Night light | `wlsunset` | `wlsunset` | `wlsunset` | `wlsunset` | `wlsunset` |
 | Battery / power | `upower` + `powerprofilesctl` | `upower` `power-profiles-daemon` | `upower` `power-profiles-daemon` | `upower` `power-profiles-daemon` | `upower` `power-profiles-daemon` |
 | Battery terminal detail | `powertop` + `kitty` | `powertop` `kitty` | `powertop` `kitty` | `powertop` `kitty` | `powertop` `kitty` |
-| Music | `playerctl` | `playerctl` | `playerctl` | `playerctl` | `playerctl` |
+| Media | `playerctl` | `playerctl` | `playerctl` | `playerctl` | `playerctl` |
 | Calendar | `khal` + `vdirsyncer` | `khal` `vdirsyncer` | `khal` `vdirsyncer` | `khal` `vdirsyncer` | `khal` `vdirsyncer` |
 | Pomodoro sound | `paplay` (PulseAudio) or `pw-play` (PipeWire) | `pulseaudio` / `pipewire` | `pulseaudio-utils` / `pipewire-bin` | `pulseaudio-utils` / `pipewire-utils` | `pulseaudio` / `pipewire` |
 | Color picker | `iris` | external binary (not packaged) | external binary | external binary | external binary |
