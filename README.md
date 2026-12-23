@@ -4,24 +4,43 @@ Modular **Rofi (Wayland)** configuration suite: app launcher, control center wit
 
 ---
 
-## Components
-
-- **rofiLauncher** — application launcher (`launcher.sh`) with side preview, style toggle (`style-toggle.sh`) and wallpaper side image (`side-image.sh`).
-- **rofiControlCenter** — grid of applets (`control-center.sh`): Wi-Fi, Bluetooth, Volume, Brightness, Battery, Media, Calendar, Pomodoro, Calculator, Color picker, QR code, OCR, Google Lens, Screen recorder, Wallpapers and Caffeine. See the dependency table for applet requirements.
-- **rofiPowerMenu** — lock, suspend, logout, reboot and shutdown (`powermenu.sh`).
-- **rofiEmojiPicker** — 9-tab emoji grid with EN/FR search and auto-paste (`emoji.sh`); rebuild data with `emoji-rebuild-categories.py`.
-- **rofiCalculator** — `rofi-calc` wrapper with clipboard copy (`calculator.sh`).
-- **rofipaper with Wallhaven integrated** — local folder + Wallhaven wallpaper browser/applyer (`rofipaper.sh`, `scripts/walls/`), SFW only, no API key needed.
-
----
-
 ## Showcase
 
-| | | |
-|---|---|---|
-| [![avatar](showcase/thumbs/avatar.jpg)](showcase/avatar.mp4)<br>Avatar | [![calculator](showcase/thumbs/calculator.jpg)](showcase/calculator.mp4)<br>Calculator | [![calendar - download folder and sysMon](showcase/thumbs/calendar%20-%20download%20folder%20and%20sysMon.jpg)](showcase/calendar%20-%20download%20folder%20and%20sysMon.mp4)<br>Calendar — download folder & sysMon |
-| [![color picker](showcase/thumbs/color%20picker.jpg)](showcase/color%20picker.mp4)<br>Color picker | [![mango monitor_conf and wallhaven](showcase/thumbs/mango%20monitor_conf%20and%20wallhaven.jpg)](showcase/mango%20monitor_conf%20and%20wallhaven.mp4)<br>Mango monitor_conf & wallhaven | [![media](showcase/thumbs/media.jpg)](showcase/media.mp4)<br>Media |
-| [![podomoro and notification center](showcase/thumbs/podomoro%20and%20notification%20center.jpg)](showcase/podomoro%20and%20notification%20center.mp4)<br>Pomodoro & notification center | [![volume - DND - Brightness and power profiles](showcase/thumbs/volume%20-%20DND%20-%20Brightness%20and%20power%20profiles.jpg)](showcase/volume%20-%20DND%20-%20Brightness%20and%20power%20profiles.mp4)<br>Volume — DND, brightness & power profiles | [![wifi & airplane mode ](showcase/thumbs/wifi%20%26%20airplane%20mode%20.jpg)](showcase/wifi%20%26%20airplane%20mode%20.mp4)<br>Wi-Fi & airplane mode |
+### Avatar
+
+[![Avatar](showcase/thumbs/avatar.jpg)](showcase/avatar.mp4)
+
+### Calculator
+
+[![Calculator](showcase/thumbs/calculator.jpg)](showcase/calculator.mp4)
+
+### Calendar — download folder & sysMon
+
+[![Calendar — download folder & sysMon](showcase/thumbs/calendar%20-%20download%20folder%20and%20sysMon.jpg)](showcase/calendar%20-%20download%20folder%20and%20sysMon.mp4)
+
+### Color picker
+
+[![Color picker](showcase/thumbs/color%20picker.jpg)](showcase/color%20picker.mp4)
+
+### Mango monitor_conf & wallhaven
+
+[![Mango monitor_conf & wallhaven](showcase/thumbs/mango%20monitor_conf%20and%20wallhaven.jpg)](showcase/mango%20monitor_conf%20and%20wallhaven.mp4)
+
+### Media
+
+[![Media](showcase/thumbs/media.jpg)](showcase/media.mp4)
+
+### Pomodoro & notification center
+
+[![Pomodoro & notification center](showcase/thumbs/podomoro%20and%20notification%20center.jpg)](showcase/podomoro%20and%20notification%20center.mp4)
+
+### Volume — DND, brightness & power profiles
+
+[![Volume — DND, brightness & power profiles](showcase/thumbs/volume%20-%20DND%20-%20Brightness%20and%20power%20profiles.jpg)](showcase/volume%20-%20DND%20-%20Brightness%20and%20power%20profiles.mp4)
+
+### Wi-Fi & airplane mode
+
+[![Wi-Fi & airplane mode](showcase/thumbs/wifi%20%26%20airplane%20mode%20.jpg)](showcase/wifi%20%26%20airplane%20mode%20.mp4)
 
 ---
 
