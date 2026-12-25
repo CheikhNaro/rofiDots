@@ -37,6 +37,18 @@ if [ -d "$here/rofi/fonts" ]; then
     echo "Installed fonts to $font_dest"
 fi
 
+# Install bundled avatar images (~/.faces)
+faces_dest="$HOME/.faces"
+if [ -d "$here/faces" ]; then
+    if [ -e "$faces_dest" ]; then
+        backup="${faces_dest}.bak.$(date +%Y%m%d-%H%M%S)"
+        echo "Backing up existing $faces_dest to $backup"
+        mv "$faces_dest" "$backup"
+    fi
+    cp -a "$here/faces" "$faces_dest"
+    echo "Installed avatar images to $faces_dest"
+fi
+
 if [ -n "$saved_colors" ]; then
     cp "$saved_colors" "$dest/colors.rasi"
     rm -f "$saved_colors"

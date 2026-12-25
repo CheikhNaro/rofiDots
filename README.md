@@ -226,6 +226,7 @@ Edit **`~/.config/rofi/settings.conf`** — the only file you need to change aft
 - `rofi/scripts/window-picker.qml` and `record-overlay.qml` — Quickshell overlays used by screenshots/recording.
 - `rofi/assets/` — Feather icons, emoji data and generated images (`side.jpg`, `powermenu.jpg` are refreshed by `scripts/side-image.sh` after wallpaper changes).
 - `rofi/colors.rasi`, `rofi/matugen.rasi`, `rofi/settings.conf` and `rofi/locales/` stay at the root of `rofi/`.
+- `faces/` — avatar images installed to `~/.faces` (the control center shows `avatar.jpg`; clicking the avatar opens `ROFI_AVATAR_DIR`).
 
 ### Languages
 
@@ -246,13 +247,14 @@ chmod +x install.sh
 ./install.sh
 ```
 
-The installer backs up any existing `$HOME/.config/rofi` directory (to `$HOME/.config/rofi.bak.<timestamp>`), preserves any existing `colors.rasi` and `settings.conf` if present, copies the configuration to `$HOME/.config/rofi`, and marks all scripts executable.
+The installer backs up any existing `$HOME/.config/rofi` directory (to `$HOME/.config/rofi.bak.<timestamp>`), preserves any existing `colors.rasi` and `settings.conf` if present, copies the configuration to `$HOME/.config/rofi`, installs the bundled avatar images (`faces/` → `$HOME/.faces`, backing up any existing `~/.faces`), installs fonts, and marks all scripts executable.
 
 ### Manual Install
 
 ```bash
 mkdir -p "$HOME/.config" "$HOME/.local/share/fonts/rofiDots"
 cp -a rofi "$HOME/.config/rofi"
+cp -a faces "$HOME/.faces"
 cp -a rofi/fonts/. "$HOME/.local/share/fonts/rofiDots/"
 fc-cache -f "$HOME/.local/share/fonts/rofiDots"
 chmod +x "$HOME/.config/rofi/scripts/"*.sh "$HOME/.config/rofi/scripts/"*.py
