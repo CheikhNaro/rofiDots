@@ -2,7 +2,7 @@
  * emoji.rasi — Grid Rofi Emoji Picker (Android / Gboard style)
  * ============================================================================== */
 
-@import "../../colors.rasi"
+@import "../colors.rasi"
 
 configuration {
     font:                        "Noto Color Emoji 20";
@@ -20,6 +20,8 @@ configuration {
 
     /* Multi-select with the mouse: Shift+click accumulates without closing */
     kb-custom-1:                 "Shift+MousePrimary";
+    /* Shift+Enter accumulates the highlighted emoji without closing */
+    kb-custom-2:                 "Shift+Return,Shift+KP_Enter";
 
     /* Simple keyboard confirm if needed */
     kb-accept-entry:             "Return,KP_Enter";
@@ -36,8 +38,11 @@ configuration {
     kb-row-down:                 "Down,Control+n";
     kb-move-char-back:           "Control+b";
     kb-move-char-forward:        "Control+f";
-    kb-element-next:             "Tab";
-    kb-element-prev:             "ISO_Left_Tab";
+    kb-element-next:             "";
+    kb-element-prev:             "";
+    /* Tab / Shift+Tab switch category */
+    kb-mode-next:                "Tab";
+    kb-mode-previous:            "ISO_Left_Tab";
 }
 
 * {

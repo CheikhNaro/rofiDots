@@ -3,6 +3,7 @@ configuration {
     /* Single mode: applications (filebrowser disabled) */
     modi:                       "drun";
     show-icons:                 true;
+    cycle:                      true;
 
     /* Icon theme: follows Adwaita/Matugen via rofi-launcher.sh */
     icon-theme:                 "rofi-transparent";
@@ -28,7 +29,7 @@ configuration {
 /*****----- Matugen palette (auto-generated) -----*****/
 /* Do not edit here — edit:
  *   ~/.config/matugen/templates/rofi-colors.rasi */
-@import "colors.rasi"
+@import "../colors.rasi"
 
 /*****----- Global properties -----*****/
 * {
@@ -40,12 +41,12 @@ configuration {
 }
 
 /*****----- Theme modules -----*****/
-@import "modules/launcher/window.rasi"
-@import "modules/launcher/mainbox.rasi"
-@import "modules/launcher/inputbar.rasi"
-@import "modules/launcher/preview.rasi"
-@import "modules/launcher/mode-switcher.rasi"
-@import "modules/launcher/listview.rasi"
-@import "modules/launcher/element.rasi"
-@import "modules/launcher/message.rasi"
+@import "window.rasi"
+@import "mainbox.rasi"
+@import "inputbar.rasi"
+@import "preview.rasi"
+@import "mode-switcher.rasi"
+@import "listview.rasi"
+@import "element.rasi"
+@import "message.rasi"
 

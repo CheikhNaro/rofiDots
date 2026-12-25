@@ -10,17 +10,21 @@
 set -u
 set -m   # each background job gets its own process group (clean cancellation)
 
+ROFI_CONFIG_DIR="${ROFI_CONFIG_DIR:-$HOME/.config/rofi}"
+# shellcheck source=/dev/null
+source "$ROFI_CONFIG_DIR/scripts/lib/settings.sh"
+
 notify() {
-	command -v notify-send >/dev/null 2>&1 && notify-send -u low "Google Lens" "$1" &
+	command -v notify-send >/dev/null 2>&1 && notify-send -u low "$(t "Google Lens")" "$1" &
 	disown 2>/dev/null
 }
 
 for dep in slurp grim curl jq; do
-	command -v "$dep" >/dev/null 2>&1 || { notify "Missing dependency: $dep"; exit 1; }
+	command -v "$dep" >/dev/null 2>&1 || { notify "$(t "Missing dependency: %s" "$dep")"; exit 1; }
 done
 
 opener="${BROWSER:-xdg-open}"   # tip: `export BROWSER=firefox` avoids the xdg-open script (slower)
-command -v "${opener%% *}" >/dev/null 2>&1 || { notify "Missing dependency: $opener"; exit 1; }
+command -v "${opener%% *}" >/dev/null 2>&1 || { notify "$(t "Missing dependency: %s" "$opener")"; exit 1; }
 
 # Temporary directory in RAM if possible
 dir="$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/google-lens.XXXXXX")" || exit 1
@@ -35,7 +39,7 @@ trap cleanup EXIT
 region="$(slurp 2>/dev/null)" || exit 0
 [[ -n $region ]] || exit 0
 
-grim -t jpeg -q 90 -g "$region" "$img" || { notify "Screenshot failed"; exit 1; }
+grim -t jpeg -q 90 -g "$region" "$img" || { notify "$(t "Screenshot failed")"; exit 1; }
 
 UA='Mozilla/5.0'
 CURL=(curl -sS -f -A "$UA" --connect-timeout 3 --max-time 20)
@@ -67,7 +71,7 @@ upload_catbox() {
 	[[ $resp == http* ]] && printf '%s\n' "$resp"
 }
 
-notify "Uploading image to Google Lens…"
+notify "$(t "Uploading image to Google Lens…")"
 
 hosts=(uguu pomf catbox)
 for h in "${hosts[@]}"; do
@@ -93,6 +97,6 @@ if [[ $url == http* ]]; then
 	# setsid: the browser survives after the script ends
 	setsid -f $opener "https://lens.google.com/uploadbyurl?url=$url" >/dev/null 2>&1
 else
-	notify "Image upload failed"
+	notify "$(t "Image upload failed")"
 	exit 1
 fi

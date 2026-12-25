@@ -3,15 +3,16 @@
 # rofi-emoji.sh — Rofi emoji picker in a wide grid with categories
 # ==============================================================================
 
-# If rofi is already open, pressing the shortcut closes it (simple direct toggle)
-if pgrep -x rofi > /dev/null; then
-    pkill -x rofi
-    exit 0
-fi
+ROFI_CONFIG_DIR="${ROFI_CONFIG_DIR:-$HOME/.config/rofi}"
+# shellcheck source=/dev/null
+source "$ROFI_CONFIG_DIR/scripts/lib/rofi-toggle.sh"
+
+# Toggle / switch: close this menu or another open rofi
+rofi_toggle 'emoji.rasi'
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SCRIPT="$DIR/emoji-category.sh"
-THEME="$DIR/../modules/applets/emoji.rasi"
+THEME="$DIR/../modules/emoji.rasi"
 SEL_FILE="${XDG_RUNTIME_DIR:-/tmp}/rofi-emoji-selected"
 SEL_FINAL="$SEL_FILE.final"
 
@@ -38,10 +39,10 @@ fi
 
 # Launch rofi
 rofi \
-    -modes ":${SCRIPT} people,󰏩:${SCRIPT} animals,󰾢:${SCRIPT} nature,󰶟:${SCRIPT} food,󰒸:${SCRIPT} activity,󰄋:${SCRIPT} travel,󰌵:${SCRIPT} objects,:${SCRIPT} symbols,:${SCRIPT} flags" \
+    -modes ":${SCRIPT} people,󰏩:${SCRIPT} animals,󰾢:${SCRIPT} nature,󰶟:${SCRIPT} food,󰒸:${SCRIPT} activity,󰄋:${SCRIPT} travel,󰌵:${SCRIPT} objects,:${SCRIPT} symbols,:${SCRIPT} flags,󰍉:${SCRIPT} all" \
     -show "" \
     -theme "$THEME" \
-    -no-click-to-exit \
+    -click-to-exit \
     -p ""
 
 # Post-close handling

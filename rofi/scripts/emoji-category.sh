@@ -4,6 +4,10 @@
 # Handles single selection (paste and quit) and multiple selection (Shift to accumulate)
 # ==============================================================================
 
+ROFI_CONFIG_DIR="${ROFI_CONFIG_DIR:-$HOME/.config/rofi}"
+# shellcheck source=/dev/null
+source "$ROFI_CONFIG_DIR/scripts/lib/settings.sh"
+
 CATEGORY="$1"
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CAT_FILE="$DIR/../assets/emoji-categories/${CATEGORY}.txt"
@@ -29,7 +33,7 @@ if [[ "$ROFI_RETV" -eq 1 ]]; then
         : > "$SEL_FILE.final"
     fi
     exit 0
-elif [[ "$ROFI_RETV" -eq 2 || "$ROFI_RETV" -ge 10 ]]; then
+elif [[ "$ROFI_RETV" -ge 10 ]]; then
     # Shift selection: accumulate the emoji in the buffer without closing
     SELECTED="$2"
     if [[ -n "$SELECTED" ]]; then
@@ -42,16 +46,18 @@ fi
 echo -en "\0use-hot-keys\x1ftrue\n"
 echo -en "\0keep-selection\x1ftrue\n"
 echo -en "\0keep-filter\x1ftrue\n"
+# The search bar only filters: typed text can never be submitted
+echo -en "\0no-custom\x1ftrue\n"
 
 # If emojis are already accumulated (via Shift), show the info banner
 if [[ -f "$SEL_FILE" && -s "$SEL_FILE" ]]; then
     ACC=$(cat "$SEL_FILE")
-    echo -en "\0message\x1fSelected: ${ACC}   (Shift+Click to add more • Click without Shift to paste)\n"
+    echo -en "\0message\x1f$(t "Selected: %s   (Shift+Click to add more • Click without Shift to paste)" "$ACC")\n"
 fi
 
 # List category emojis
 if [[ -f "$CAT_FILE" ]]; then
     cat "$CAT_FILE"
 else
-    echo "❌ Category not found: $CATEGORY"
+    echo "❌ $(t "Category not found: %s" "$CATEGORY")"
 fi

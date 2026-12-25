@@ -2,11 +2,15 @@
 # caffeine: prevents sleep by stopping swayidle
 # Usage: caffeine [toggle|on|off|status]
 STATE="${XDG_RUNTIME_DIR:-/tmp}/caffeine.swayidle"
-OSD_CLIENT="$HOME/.config/mango/scripts/swayosd-focused.sh"
+ROFI_CONFIG_DIR="${ROFI_CONFIG_DIR:-$HOME/.config/rofi}"
+# shellcheck source=/dev/null
+source "$ROFI_CONFIG_DIR/scripts/lib/settings.sh"
+
+OSD_CLIENT="$ROFI_OSD_CLIENT"
 
 notify() {
     "$OSD_CLIENT" --custom-message "$1" --custom-icon preferences-system-power-management
-    command -v notify-send >/dev/null && notify-send "Caffeine" "$1"
+    command -v notify-send >/dev/null && notify-send "$(t "Caffeine")" "$1"
 }
 
 # On = state saved AND swayidle not restarted since
@@ -15,10 +19,10 @@ is_on() { [[ -f "$STATE" ]] && ! pgrep -x -u "$UID" swayidle >/dev/null; }
 on() {
     is_on && return
     pid=$(pgrep -x -u "$UID" swayidle | head -n1)
-    [[ -n "$pid" ]] || { notify "swayidle is not running"; return 1; }
+    [[ -n "$pid" ]] || { notify "$(t "swayidle is not running")"; return 1; }
     cp "/proc/$pid/cmdline" "$STATE"    # keep the exact command
     pkill -x -u "$UID" swayidle
-    notify "Enabled: no sleep"
+    notify "$(t "Enabled: no sleep")"
 }
 
 off() {
@@ -26,7 +30,7 @@ off() {
     mapfile -d '' -t cmd < "$STATE"
     setsid -f "${cmd[@]}" >/dev/null 2>&1
     rm -f "$STATE"
-    notify "Disabled: sleep restored"
+    notify "$(t "Disabled: sleep restored")"
 }
 
 case "${1:-toggle}" in

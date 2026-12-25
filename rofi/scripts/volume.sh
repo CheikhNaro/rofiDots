@@ -3,11 +3,15 @@
 ## Rofi: Volume applet (script mode: window stays open, single click)
 ## Boutons : down, up, mute-speaker, mute-mic, output, settings
 
-theme="$HOME/.config/rofi/modules/applets/volume.rasi"
+ROFI_CONFIG_DIR="${ROFI_CONFIG_DIR:-$HOME/.config/rofi}"
+# shellcheck source=/dev/null
+source "$ROFI_CONFIG_DIR/scripts/lib/settings.sh"
+
+theme="$HOME/.config/rofi/modules/volume.rasi"
 src_icons="$HOME/.config/rofi/assets/feather-icons"
 cache_icons="${XDG_CACHE_HOME:-$HOME/.cache}/rofi/volume-icons"
 colors_file="$HOME/.config/rofi/colors.rasi"
-osd_client="$HOME/.config/mango/scripts/swayosd-focused.sh"
+osd_client="$ROFI_OSD_CLIENT"
 max=150
 sink_default=@DEFAULT_AUDIO_SINK@
 mic=@DEFAULT_AUDIO_SOURCE@
@@ -87,15 +91,15 @@ set_output() {		# $1 = sink, $2 = port
 next_output() {
 	local outs cur=0 now i sink port desc
 	mapfile -t outs < <(list_outputs)
-	(( ${#outs[@]} > 1 )) || { notify_msg "Only one available output"; return; }
+	(( ${#outs[@]} > 1 )) || { notify_msg "$(t "Only one available output")"; return; }
 	now="$(current_output)"
 	for i in "${!outs[@]}"; do
 		[[ ${outs[i]} == "$now|"* ]] && cur=$i
 	done
 	IFS='|' read -r sink port desc <<<"${outs[(cur + 1) % ${#outs[@]}]}"
 	set_output "$sink" "$port"
-	notify_msg "Output : $desc"
-	"$osd_client" --custom-message "Output : $desc" --custom-icon audio-speakers
+	notify_msg "$(t "Output: %s" "$desc")"
+	"$osd_client" --custom-message "$(t "Output: %s" "$desc")" --custom-icon audio-speakers
 }
 
 do_action() {
@@ -115,8 +119,8 @@ row() { printf '%s\0icon\x1f%s/%s.svg\n' "$1" "$cache_icons" "$2"; }
 print_menu() {
 	local micon=mic output_icon=speaker urgent="" active="" spk mic_txt active_output output_port
 	spk="$(get_pct $sink_default)%"; mic_txt="$(get_pct $mic)%"
-	if is_muted $sink_default; then spk="muted"; urgent=2; fi
-	if is_muted $mic; then mic_txt="muted"; micon=mic-off; urgent="${urgent:+$urgent,}3"; fi
+	if is_muted $sink_default; then spk="$(t "muted")"; urgent=2; fi
+	if is_muted $mic; then mic_txt="$(t "muted")"; micon=mic-off; urgent="${urgent:+$urgent,}3"; fi
 	active_output="$(current_output)"
 	output_port="${active_output#*|}"
 	case "${output_port,,}" in
@@ -124,8 +128,8 @@ print_menu() {
 	esac
 	active=4
 
-	printf '\0prompt\x1f%s\n' "Volume"
-	printf '\0message\x1f%s\n' "Output $spk  ·  Mic $mic_txt"
+	printf '\0prompt\x1f%s\n' "$(t "Volume")"
+	printf '\0message\x1f%s\n' "$(t "Output %s · Mic %s" "$spk" "$mic_txt")"
 	printf '\0active\x1f%s\n' "$active"
 	printf '\0urgent\x1f%s\n' "$urgent"
 	printf '\0keep-selection\x1ftrue\n'
@@ -146,11 +150,8 @@ if [ -n "$ROFI_RETV" ]; then
 	exit 0
 fi
 
-# Toggle: close rofi if already open
-if [ "${ROFI_FROM_CONTROL_CENTER:-}" != 1 ] && pgrep -x rofi > /dev/null; then
-	pkill -x rofi
-	exit 0
-fi
+# Toggle / switch: close this menu or another open rofi
+rofi_toggle '-show volume'
 
 build_icons
 exec rofi -show volume -modes "volume:$(readlink -f "$0")" \

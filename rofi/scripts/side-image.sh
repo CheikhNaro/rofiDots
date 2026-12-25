@@ -1,25 +1,28 @@
 #!/bin/bash
-# ── rofi-side-image.sh ──────────────────────────────────────────────────
+# ── tab-launcher side-image.sh ──────────────────────────────────────────
 # Generates rofi background images from the current wallpaper provided by awww:
-#   - assets/side.jpg      → launcher preview panel (modules/launcher/mainbox.rasi)
-#   - assets/powermenu.jpg → powermenu banner (powermenu/type-5/style-1.rasi)
+#   - assets/side.jpg → launcher preview panel (modules/launcher.rasi)
+#   - assets/powermenu.jpg → powermenu banner (applets powermenu/control-center/...)
 #
-# Called by rofi-dropdown.sh and powermenu.sh before each launch.
+# Called on wallpaper changes (quickshell quickPaper, rofipaper helpers).
 # The result is cached: regenerated only when the wallpaper changes.
 #
-# Manual usage:  bash ~/.config/rofi/scripts/rofi-side-image.sh --force
+# Manual usage:  bash ~/.config/rofi/scripts/side-image.sh --force
 # ────────────────────────────────────────────────────────────────────────
 set -u
+
+SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+ROFI_CONFIG_DIR="${ROFI_CONFIG_DIR:-$(dirname "$SCRIPT_DIR")}"
 
 exec 9>"${XDG_RUNTIME_DIR:-/tmp}/rofi-side-image.lock"
 flock 9
 
-STAMP="$HOME/.config/rofi/assets/.side.src"
+STAMP="$ROFI_CONFIG_DIR/assets/.side.src"
 
 # Targets: file:width:height:darkening (in %, 0 = none, 100 = black)
 TARGETS=(
-    "$HOME/.config/rofi/assets/side.jpg:346:470:20"
-    "$HOME/.config/rofi/assets/powermenu.jpg:800:238:40"
+    "$ROFI_CONFIG_DIR/assets/side.jpg:346:470:20"
+    "$ROFI_CONFIG_DIR/assets/powermenu.jpg:800:238:40"
 )
 
 # Area of the image kept when cropping (center, east, west, north…)
@@ -63,7 +66,7 @@ fi
 CONVERT_CMD=convert
 command -v magick >/dev/null 2>&1 && CONVERT_CMD=magick
 
-mkdir -p "$HOME/.config/rofi/assets"
+mkdir -p "$ROFI_CONFIG_DIR/assets"
 all_ok=1
 ARGS=()
 TMPS=()

@@ -12,6 +12,12 @@ if [ -e "$dest/colors.rasi" ]; then
     cp "$dest/colors.rasi" "$saved_colors"
 fi
 
+saved_settings=""
+if [ -e "$dest/settings.conf" ]; then
+    saved_settings="$(mktemp)"
+    cp "$dest/settings.conf" "$saved_settings"
+fi
+
 if [ -e "$dest" ]; then
     backup="${dest}.bak.$(date +%Y%m%d-%H%M%S)"
     echo "Backing up existing config to $backup"
@@ -35,6 +41,12 @@ if [ -n "$saved_colors" ]; then
     cp "$saved_colors" "$dest/colors.rasi"
     rm -f "$saved_colors"
     echo "Preserved existing $dest/colors.rasi"
+fi
+
+if [ -n "$saved_settings" ]; then
+    cp "$saved_settings" "$dest/settings.conf"
+    rm -f "$saved_settings"
+    echo "Preserved existing $dest/settings.conf"
 fi
 
 echo "Installed rofiDots to $dest"

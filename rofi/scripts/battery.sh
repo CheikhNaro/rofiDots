@@ -1,12 +1,16 @@
 #!/usr/bin/env bash
 
-theme="$HOME/.config/rofi/modules/applets/battery.rasi"
+ROFI_CONFIG_DIR="${ROFI_CONFIG_DIR:-$HOME/.config/rofi}"
+# shellcheck source=/dev/null
+source "$ROFI_CONFIG_DIR/scripts/lib/settings.sh"
+
+theme="$HOME/.config/rofi/modules/battery.rasi"
 src_icons="$HOME/.config/rofi/assets/feather-icons"
 cache_icons="${XDG_CACHE_HOME:-$HOME/.cache}/rofi/battery-icons"
 colors_file="$HOME/.config/rofi/colors.rasi"
 
 notify() {
-	if ! notify-send -u low -a "Battery" "$1" "$2"; then
+	if ! notify-send -u low -a "$(t "Battery")" "$@"; then
 		printf 'battery: notification failed: %s\n' "$1" >&2
 		return 1
 	fi
@@ -68,10 +72,10 @@ build_icons() {
 
 profile_name() {
 	case "$1" in
-		power-saver) printf 'Energy saver' ;;
-		balanced)    printf 'Balanced' ;;
-		performance) printf 'Performance' ;;
-		*)           printf 'Unavailable' ;;
+		power-saver) t "Energy saver" ;;
+		balanced)    t "Balanced" ;;
+		performance) t "Performance" ;;
+		*)           t "Unavailable" ;;
 	esac
 }
 
@@ -79,9 +83,9 @@ set_profile() {
 	local profile="$1" output detail
 	if ! output="$(timeout 5s powerprofilesctl set "$profile" 2>&1)"; then
 		detail="${output%%$'\n'*}"
-		[[ -n $detail ]] || detail="Command timed out or failed"
+		[[ -n $detail ]] || detail="$(t "Command timed out or failed")"
 		printf 'battery: could not set profile %s: %s\n' "$profile" "$detail" >&2
-		notify "Could not set power profile" "$detail"
+		notify "$(t "Could not set power profile")" "$detail"
 		return 1
 	fi
 }
@@ -90,32 +94,32 @@ show_remaining() {
 	local info percentage state time
 	if ! info="$(battery_info 2>&1)"; then
 		printf 'battery: could not read remaining battery information: %s\n' "$info" >&2
-		notify "Battery information unavailable" "$info"
+		notify "$(t "Battery information unavailable")" "$info"
 		return 1
 	fi
 
 	percentage="$(upower_field percentage "$info")"
 	state="$(upower_field state "$info")"
 	case "$state" in
-		fully-charged) time="Fully charged" ;;
+		fully-charged) time="$(t "Fully charged")" ;;
 		charging|pending-charge)
 			time="$(upower_field 'time to full' "$info")"
-			[[ -n $time ]] && time="Time to full: $time" || time="Time to full unavailable"
+			[[ -n $time ]] && time="$(t "Time to full: %s" "$time")" || time="$(t "Time to full unavailable")"
 			;;
 		*)
 			time="$(upower_field 'time to empty' "$info")"
-			[[ -n $time ]] && time="Time remaining: $time" || time="Time remaining unavailable"
+			[[ -n $time ]] && time="$(t "Time remaining: %s" "$time")" || time="$(t "Time remaining unavailable")"
 			;;
 	esac
-	[[ -n $percentage ]] || percentage="Unknown"
-	notify "Battery remaining" "$percentage · $time"
+	[[ -n $percentage ]] || percentage="$(t "Unknown")"
+	notify "$(t "Battery remaining")" "$percentage · $time"
 }
 
 show_health() {
 	local info capacity full design full_value design_value ratio details
 	if ! info="$(battery_info 2>&1)"; then
 		printf 'battery: could not read battery health: %s\n' "$info" >&2
-		notify "Battery information unavailable" "$info"
+		notify "$(t "Battery information unavailable")" "$info"
 		return 1
 	fi
 
@@ -129,27 +133,23 @@ show_health() {
 		[[ $full_value =~ ^[0-9]+([.][0-9]+)?$ && $design_value =~ ^[0-9]+([.][0-9]+)?$ ]]; then
 		ratio="$(awk -v full="$full_value" -v design="$design_value" 'BEGIN { if (design > 0) printf "%.0f%%", full / design * 100 }')"
 	fi
-	[[ -n $ratio ]] || ratio="Unknown"
+	[[ -n $ratio ]] || ratio="$(t "Unknown")"
 	if [[ -n $full && -n $design ]]; then
-		details="$full / $design · $ratio of design capacity"
+		details="$(t "%s / %s · %s of design capacity" "$full" "$design" "$ratio")"
 	else
-		details="$ratio of design capacity"
+		details="$(t "%s of design capacity" "$ratio")"
 	fi
-	notify "Battery health" "$details"
+	notify "$(t "Battery health")" "$details"
 }
 
 run_diagnostic() {
-    if ! command -v powertop >/dev/null 2>&1; then
-        notify "Diagnostic unavailable" "powertop is not installed"
+    local bin="${ROFI_BATTERY_APP_CMD%% *}"
+    if ! command -v "$bin" >/dev/null 2>&1; then
+        notify "$(t "Diagnostic unavailable")" "$(t "Command not found: %s" "$bin")"
         return 1
     fi
 
-    if ! command -v kitty >/dev/null 2>&1; then
-        notify "Diagnostic unavailable" "kitty terminal is not available"
-        return 1
-    fi
-
-    kitty -- sudo powertop
+    setsid -f bash -c "$ROFI_BATTERY_APP_CMD" >/dev/null 2>&1
 }
 
 do_action() {
@@ -159,7 +159,7 @@ do_action() {
 		performance) set_profile performance ;;
 		battery-remaining) show_remaining ;;
 		battery-health) show_health ;;
-		battery-diagnostic) run_diagnostic ;;
+		battery-diagnostic) run_diagnostic; exit 0 ;;
 	esac
 }
 
@@ -182,10 +182,10 @@ print_menu() {
 	state="$(upower_field state "$info")"
 	[[ -n $percentage ]] || percentage="?"
 	case "$state" in
-		fully-charged) state_label="Fully charged" ;;
-		charging|pending-charge) state_label="Charging" ;;
-		discharging|pending-discharge) state_label="Discharging" ;;
-		*) state_label="Battery status unavailable" ;;
+		fully-charged) state_label="$(t "Fully charged")" ;;
+		charging|pending-charge) state_label="$(t "Charging")" ;;
+		discharging|pending-discharge) state_label="$(t "Discharging")" ;;
+		*) state_label="$(t "Battery status unavailable")" ;;
 	esac
 
 	case "$profile" in
@@ -195,7 +195,7 @@ print_menu() {
 	esac
 
 	printf '\0prompt\x1f%s\n' "$percentage"
-	printf '\0message\x1fPower profile: %s · %s\n' "$profile_label" "$state_label"
+	printf '\0message\x1f%s\n' "$(t "Power profile: %s · %s" "$profile_label" "$state_label")"
 	printf '\0active\x1f%s\n' "$active"
 	printf '\0keep-selection\x1ftrue\n'
 	printf '\0no-custom\x1ftrue\n'
@@ -214,10 +214,8 @@ if [[ -n ${ROFI_RETV:-} ]]; then
 	exit 0
 fi
 
-if [[ ${ROFI_FROM_CONTROL_CENTER:-} != 1 ]] && pgrep -x rofi >/dev/null 2>&1; then
-	pkill -x rofi
-	exit 0
-fi
+# Toggle / switch: close this menu or another open rofi
+rofi_toggle '-show battery'
 
 build_icons || exit 1
 exec rofi -show battery -modes "battery:$(readlink -f "$0")" \

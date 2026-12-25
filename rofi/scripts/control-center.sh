@@ -2,12 +2,16 @@
 
 ## Rofi: Control Center (4x6) — script mode (ROFI_RETV) & single click
 
-theme="$HOME/.config/rofi/modules/applets/control-center.rasi"
+ROFI_CONFIG_DIR="${ROFI_CONFIG_DIR:-$HOME/.config/rofi}"
+# shellcheck source=/dev/null
+source "$ROFI_CONFIG_DIR/scripts/lib/settings.sh"
+
+theme="$HOME/.config/rofi/modules/control-center.rasi"
 src_icons="$HOME/.config/rofi/assets/feather-icons"
 cache_icons="${XDG_CACHE_HOME:-$HOME/.cache}/rofi/cc-icons"
 colors_file="$HOME/.config/rofi/colors.rasi"
 scripts_dir="$HOME/.config/rofi/scripts"
-osd_client="$HOME/.config/mango/scripts/swayosd-focused.sh"
+osd_client="$ROFI_OSD_CLIENT"
 
 # Buttons : name -> SVG files in feather-icons directory
 items=(
@@ -15,7 +19,7 @@ items=(
 	"wifi:wifi.svg"
 	"caffeine:coffee.svg"
 	"calculator:calculator.svg"
-	"screenshot:screenshot.svg"
+	"translate:translate.svg"
 	"bluetooth:bluetooth.svg"
 	"media:media.svg"
 	"calendar:calendar.svg"
@@ -62,8 +66,13 @@ build_icons() {
 	[ "$cached" != "$fg" ] && printf '%s' "$fg" > "$cache_icons/.color"
 }
 
-pango_escape() {
-	printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'
+# Pango-escape $1 into the global variable P (no fork).
+pango_set() {
+	local s="$1"
+	s="${s//&/\&amp;}"
+	s="${s//</\&lt;}"
+	s="${s//>/\&gt;}"
+	P="$s"
 }
 
 # Readable compositor name, derived from XDG_CURRENT_DESKTOP (dynamic).
@@ -120,12 +129,54 @@ compositor_label() {
 
 # Pretty distro name, read from /etc/os-release (PRETTY_NAME, otherwise NAME).
 os_pretty_name() {
-	local pretty=""
+	local line pretty="" name=""
 	if [ -r /etc/os-release ]; then
-		pretty="$(awk -F= '/^PRETTY_NAME=/ { sub(/^[^=]*=/, ""); gsub(/^"|"$/, ""); print; exit }' /etc/os-release)"
-		[ -n "$pretty" ] || pretty="$(awk -F= '/^NAME=/ { sub(/^[^=]*=/, ""); gsub(/^"|"$/, ""); print; exit }' /etc/os-release)"
+		while IFS= read -r line || [ -n "$line" ]; do
+			case $line in
+				PRETTY_NAME=*) pretty="${line#*=}"; pretty="${pretty#\"}"; pretty="${pretty%\"}" ;;
+				NAME=*)        name="${line#*=}"; name="${name#\"}"; name="${name%\"}" ;;
+			esac
+		done </etc/os-release
 	fi
-	printf '%s' "${pretty:-unknown}"
+	printf '%s' "${pretty:-${name:-unknown}}"
+}
+
+# Static header lines (user, host, compositor, distro) cached on disk:
+# they do not change between openings, so avoid querying the compositor and
+# /etc/passwd every time.
+static_info_cache="$cache_icons/.static"
+static_info_load() {
+	local host_key="" cached key
+	IFS= read -r host_key < /proc/sys/kernel/hostname 2>/dev/null || true
+	key="${XDG_CURRENT_DESKTOP:-}:${USER:-$(id -un)}:${host_key}"
+	local account_name user_name host_name desktop_name os_name line ver
+	if [ -r "$static_info_cache" ]; then
+		{ IFS= read -r cached; IFS= read -r account_name; IFS= read -r user_name
+		  IFS= read -r host_name; IFS= read -r desktop_name; IFS= read -r os_name; } <"$static_info_cache"
+		if [ "$cached" = "$key" ] && [ -n "$host_name" ]; then
+			pango_set " ${user_name:-$account_name}"
+			static_user="$P"
+			pango_set "$host_name"; static_host="$P"
+			pango_set "$desktop_name"; static_desktop="$P"
+			pango_set "$os_name"; static_os="$P"
+			static_account="$account_name"
+			return 0
+		fi
+	fi
+	account_name="${USER:-$(id -un)}"
+	user_name=""
+	if IFS=: read -r _ _ _ _ gecos _ _ < <(getent passwd "$account_name" 2>/dev/null); then
+		user_name="${gecos%%,*}"
+	fi
+	host_name="$(< /proc/sys/kernel/hostname)"
+	desktop_name="$(compositor_label)"
+	os_name="$(os_pretty_name)"
+	printf '%s\n%s\n%s\n%s\n%s\n%s\n' "$key" "$account_name" "$user_name" "$host_name" "$desktop_name" "$os_name" >"$static_info_cache" 2>/dev/null || true
+	pango_set " ${user_name:-$account_name}"; static_user="$P"
+	pango_set "$host_name"; static_host="$P"
+	pango_set "$desktop_name"; static_desktop="$P"
+	pango_set "$os_name"; static_os="$P"
+	static_account="$account_name"
 }
 
 launch_applet() {
@@ -146,7 +197,7 @@ do_action() {
 		recorder)     if [ "$("$scripts_dir/screen-recorder.sh" status 2>/dev/null)" = recording ]; then
 			"$scripts_dir/screen-recorder.sh" stop >/dev/null 2>&1
 		else
-			(sleep 0.15; env -u ROFI_RETV bash -c "qs kill -c quickScreenShot 2>/dev/null || QSS_ACTION=record qs -c quickScreenShot -n") >/dev/null 2>&1 &
+			(sleep 0.1; env -u ROFI_RETV ROFI_FROM_CONTROL_CENTER=1 "$scripts_dir/screenshot.sh" --record) >/dev/null 2>&1 &
 			exit 0
 		fi ;;
 		volume)       launch_applet "volume.sh" ;;
@@ -155,8 +206,8 @@ do_action() {
 			if timeout 1s swaync-client --toggle-dnd >/dev/null 2>&1; then
 				dnd_state="$(timeout 1s swaync-client --get-dnd 2>/dev/null)" || dnd_state=off
 				case "$dnd_state" in
-					true|on|1)  "$osd_client" --custom-message "DND enabled" --custom-icon notifications ;;
-					*)          "$osd_client" --custom-message "DND disabled" --custom-icon notifications-disabled ;;
+					true|on|1)  "$osd_client" --custom-message "$(t "DND enabled")" --custom-icon notifications ;;
+					*)          "$osd_client" --custom-message "$(t "DND disabled")" --custom-icon notifications-disabled ;;
 				esac
 			else
 				printf 'control-center: swaync-client could not toggle DND\n' >&2
@@ -168,29 +219,48 @@ do_action() {
 		brightness)   launch_applet "brightness.sh" ;;
 		colorpicker)  launch_external "$scripts_dir/colorpicker.sh" ;;
 		lens)         launch_external "$scripts_dir/google-lens.sh" ;;
-		downloads)    (xdg-open "$HOME/Téléchargements") >/dev/null 2>&1 & exit 0 ;;
+		downloads)    (xdg-open "$ROFI_DOWNLOADS_DIR") >/dev/null 2>&1 & exit 0 ;;
 		ocr)          launch_applet "ocr.sh" ;;
 		calculator)   launch_external "$scripts_dir/calculator.sh" ;;
 		calendar)     launch_applet "calendar.sh" ;;
 		airplane)     if ! LC_ALL=C rfkill -rno SOFT 2>/dev/null | grep -q '^unblocked$'; then
 			rfkill unblock all >/dev/null 2>&1 || true
 			nmcli radio wifi on >/dev/null 2>&1 || true
-			"$osd_client" --custom-message "Airplane mode disabled" --custom-icon airplane-mode-disabled
+			"$osd_client" --custom-message "$(t "Airplane mode disabled")" --custom-icon airplane-mode-disabled
 		else
 			rfkill block all >/dev/null 2>&1 || true
 			nmcli radio all off >/dev/null 2>&1 || true
-			"$osd_client" --custom-message "Airplane mode enabled" --custom-icon airplane-mode
+			"$osd_client" --custom-message "$(t "Airplane mode enabled")" --custom-icon airplane-mode
 		fi ;;
-		linksy)       (sleep 0.1; flatpak run mg.diary.linksy.Linksy) >/dev/null 2>&1 & exit 0 ;;
-		sysmon)       (sleep 0.1; env -u ROFI_RETV kitty -1 -e btop) >/dev/null 2>&1 & exit 0 ;;
-		screenshot)   (sleep 0.15; env -u ROFI_RETV bash -c "qs kill -c quickScreenShot 2>/dev/null || qs -c quickScreenShot -n") >/dev/null 2>&1 & exit 0 ;;
+		linksy)       (sleep 0.1; env -u ROFI_RETV bash -c "$ROFI_PHONE_CMD") >/dev/null 2>&1 & exit 0 ;;
+		sysmon)       (sleep 0.1; env -u ROFI_RETV bash -c "$ROFI_SYSMON_CMD") >/dev/null 2>&1 & exit 0 ;;
+		translate)    launch_applet "translate.sh" ;;
 		monitor)      launch_external "$HOME/.config/mango/scripts/mangomon_gui.py" ;;
 		notifications) (sleep 0.1; env -u ROFI_RETV swaync-client -t -sw) >/dev/null 2>&1 & exit 0 ;;
-		wallhaven)    (sleep 0.1; env -u ROFI_RETV ROFI_FROM_CONTROL_CENTER=1 "$scripts_dir/rofipaper.sh" wallhaven) >/dev/null 2>&1 & exit 0 ;;
+		wallhaven)    (sleep 0.1; quickpaper wallhaven) >/dev/null 2>&1 & exit 0 ;;
 		qrcode)       launch_applet "qrcode.sh" ;;
 		pomodoro)     launch_applet "pomodoro.sh" ;;
-		avatar)       (sleep 0.1; env -u ROFI_RETV xdg-open "$HOME/.faces") >/dev/null 2>&1 & exit 0 ;;
+		avatar)       (sleep 0.1; env -u ROFI_RETV xdg-open "$ROFI_AVATAR_DIR") >/dev/null 2>&1 & exit 0 ;;
 	esac
+}
+
+# Active power profile. D-Bus first (instant); powerprofilesctl is slower to
+# start and could exceed the timeout. The last known value is kept as fallback.
+power_profile_get() {
+	local svc out="" cache="$cache_icons/.profile"
+	for svc in org.freedesktop.UPower.PowerProfiles net.hadess.PowerProfiles; do
+		out="$(timeout 0.5s busctl --system get-property "$svc" "/${svc//.//}" "$svc" ActiveProfile 2>/dev/null)"
+		out="${out#*\"}"
+		out="${out%\"}"
+		[ -n "$out" ] && break
+	done
+	[ -n "$out" ] || out="$(timeout 0.5s powerprofilesctl get 2>/dev/null)"
+	if [ -n "$out" ]; then
+		printf '%s' "$out" >"$cache"
+		printf '%s' "$out"
+	else
+		cat "$cache" 2>/dev/null
+	fi
 }
 
 # "Now playing" line from "player\x1fstatus\x1fartist\x1ftitle".
@@ -220,7 +290,8 @@ now_playing() {
 	if [ "${2:-}" = target ]; then printf '%s' "${target:-}"; return 0; fi
 	[ -n "$text" ] || return 0
 	(( ${#text} > 30 )) && text="${text:0:29}…"
-	printf '%s  %s' "$icon" "$(pango_escape "$text")"
+	pango_set "$text"
+	printf '%s  %s' "$icon" "$P"
 }
 
 track_info() {
@@ -242,17 +313,18 @@ stop_media() {
 }
 
 print_menu() {
-	local label prompt_text message_text account_name user_name host_name desktop_name os_name dnd_state power_profile profile_icon recording=0 airplane_on=0 active_idx=() active="" entry name svg bluetooth_powered status_dir pid wifi_state caffeine_state recorder_state player_state brightness_state pomodoro_state track_data track_line
-	account_name="${USER:-$(id -un)}"
-	user_name="$(getent passwd "$account_name" | cut -d: -f5 | cut -d, -f1)"
-	user_name=" ${user_name:-$account_name}"
-	user_name="$(pango_escape "$user_name")"
-	host_name="$(pango_escape "$(hostname)")"
-	desktop_name="$(pango_escape "$(compositor_label)")"
-	os_name="$(pango_escape "$(os_pretty_name)")"
+	local label prompt_text message_text account_name user_name host_name desktop_name os_name dnd_state power_profile profile_icon recording=0 airplane_on=0 active_idx=() active="" entry name svg bluetooth_powered status_dir pid wifi_state caffeine_state recorder_state player_state brightness_state pomodoro_state track_data track_line now line
+	[ -d "$cache_icons" ] || mkdir -p "$cache_icons" 2>/dev/null || true
+	static_info_load
+	account_name="$static_account"
+	user_name="$static_user"
+	host_name="$static_host"
+	desktop_name="$static_desktop"
+	os_name="$static_os"
 	# line_height (Pango >= 1.50): line spacing of prompt lines (factor, 1.0 = normal).
 	prompt_text="<span line_height='1.3'>${user_name}&#10;<span font_desc='JetBrainsMono Nerd Font Bold 12'>${account_name}@${host_name}</span>&#10;<span font_desc='JetBrainsMono Nerd Font Bold 12'>${desktop_name}</span>&#10;<span font_desc='JetBrainsMono Nerd Font Bold 12'>${os_name}</span></span>"
-	message_text="It is $(LC_TIME=C date '+%I:%M %p ~ %a %d %B')"
+	LC_TIME=C printf -v now '%(%I:%M %p ~ %a %d %B)T' -1
+	tvar message_text "It is %s" "$now"
 
 	if ! status_dir="$(mktemp -d)"; then
 		printf 'control-center: could not create temporary status directory\n' >&2
@@ -262,19 +334,13 @@ print_menu() {
 	track_info >"$status_dir/track" & status_pids+=("$!")
 	timeout 0.5s nmcli radio wifi >"$status_dir/wifi" 2>/dev/null & status_pids+=("$!")
 	timeout 0.5s "$scripts_dir/caffeine.sh" status >"$status_dir/caffeine" 2>/dev/null & status_pids+=("$!")
-	(timeout 0.5s powerprofilesctl get >"$status_dir/power-profile" 2>/dev/null || : >"$status_dir/power-profile") & status_pids+=("$!")
+	power_profile_get >"$status_dir/power-profile" & status_pids+=("$!")
 	timeout 0.5s bluetoothctl show >"$status_dir/bluetooth" 2>/dev/null & status_pids+=("$!")
 	timeout 0.5s "$scripts_dir/screen-recorder.sh" status >"$status_dir/recorder" 2>/dev/null & status_pids+=("$!")
 	timeout 0.5s playerctl -a status >"$status_dir/player" 2>/dev/null & status_pids+=("$!")
 	timeout 0.5s "$scripts_dir/brightness.sh" status >"$status_dir/brightness" 2>/dev/null & status_pids+=("$!")
 	timeout 0.5s "$scripts_dir/pomodoro.sh" state >"$status_dir/pomodoro" 2>/dev/null & status_pids+=("$!")
-	(
-		if pgrep -x swaync >/dev/null 2>&1; then
-			timeout 0.5s swaync-client --get-dnd 2>/dev/null || echo off
-		else
-			echo off
-		fi
-	) >"$status_dir/dnd" &
+	(timeout 0.5s swaync-client --get-dnd 2>/dev/null || echo off) >"$status_dir/dnd" &
 	status_pids+=("$!")
 	LC_ALL=C timeout 0.5s rfkill -rno SOFT >"$status_dir/rfkill" 2>/dev/null & status_pids+=("$!")
 
@@ -284,7 +350,13 @@ print_menu() {
 	wifi_state=$(<"$status_dir/wifi")
 	caffeine_state=$(<"$status_dir/caffeine")
 	power_profile=$(<"$status_dir/power-profile")
-	bluetooth_powered="$(awk -F': ' '$1 ~ /^[[:space:]]*Powered[[:space:]]*$/ {print $2; exit}' "$status_dir/bluetooth")"
+	bluetooth_powered=""
+	while IFS= read -r line; do
+		line="${line#"${line%%[![:space:]]*}"}"
+		case "$line" in
+			Powered:*) bluetooth_powered="${line#Powered: }"; break ;;
+		esac
+	done <"$status_dir/bluetooth" 2>/dev/null || true
 	recorder_state=$(<"$status_dir/recorder")
 	player_state=$(<"$status_dir/player")
 	brightness_state=$(<"$status_dir/brightness")
@@ -304,12 +376,14 @@ print_menu() {
 
 	profile_icon="battery-half.svg"
 	case "$power_profile" in
-		power-saver) profile_icon=feather.svg; active_idx+=(20) ;;
-		balanced)    profile_icon=balanced.svg; active_idx+=(20) ;;
-		performance) profile_icon=performance.svg; active_idx+=(20) ;;
+		power-saver) profile_icon=feather.svg ;;
+		balanced)    profile_icon=balanced.svg ;;
+		performance) profile_icon=performance.svg ;;
 		"")          printf 'control-center: could not read active power profile\n' >&2 ;;
 		*)           printf 'control-center: unknown power profile: %s\n' "$power_profile" >&2 ;;
 	esac
+
+	active_idx+=(20)	# the power profile tile is always highlighted
 
 	if [ "$bluetooth_powered" = "yes" ]; then
 		active_idx+=(4)
@@ -346,7 +420,9 @@ print_menu() {
 	fi
 
 	if [ "${#active_idx[@]}" -gt 0 ]; then
-		active="$(IFS=,; echo "${active_idx[*]}")"
+		local __ifs="$IFS"; IFS=,
+		active="${active_idx[*]}"
+		IFS="$__ifs"
 	fi
 
 	[ -n "$track_line" ] && message_text+="&#10;<span font_desc='JetBrainsMono Nerd Font Bold 12'>${track_line}</span>"
@@ -372,17 +448,32 @@ print_menu() {
 		[[ $name == powerprofile ]] && svg=$profile_icon
 		[[ $name == recorder && $recording == 1 ]] && svg=video.svg
 		# Label shown in the tile; $1 remains the internal name.
+		# tvar avoids forking a subshell per label.
 		case "$name" in
-			dnd)          label="DND Mode" ;;
-			ocr)          label="OCR" ;;
-			qrcode)       label="QR Code" ;;
-			colorpicker)  label="Color Picker" ;;
-			powerprofile) label="Power Profile" ;;
-			sysmon)       label="Sys_ Monitor" ;;
-			airplane)     label="Airplane Mode" ;;	
-			lens)         label="Google lens" ;;		
-			recorder)     label="Recorder" ;;
-			linksy)       label="Phone Connect" ;;
+			wifi)         tvar label "Wi-Fi" ;;
+			caffeine)     tvar label "Caffeine" ;;
+			calculator)   tvar label "Calculator" ;;
+			translate)    tvar label "Translate" ;;
+			bluetooth)    tvar label "Bluetooth" ;;
+			media)        tvar label "Media" ;;
+			calendar)     tvar label "Calendar" ;;
+			monitor)      tvar label "Monitor" ;;
+			volume)       tvar label "Volume" ;;
+			colorpicker)  tvar label "Color Picker" ;;
+			airplane)     tvar label "Airplane Mode" ;;
+			wallhaven)    tvar label "Wallhaven" ;;
+			dnd)          tvar label "DND Mode" ;;
+			lens)         tvar label "Google Lens" ;;
+			downloads)    tvar label "Downloads" ;;
+			notifications) tvar label "Notifications" ;;
+			brightness)   tvar label "Brightness" ;;
+			ocr)          tvar label "OCR" ;;
+			linksy)       tvar label "Phone Connect" ;;
+			qrcode)       tvar label "QR Code" ;;
+			powerprofile) tvar label "Power Profile" ;;
+			recorder)     tvar label "Recorder" ;;
+			sysmon)       tvar label "System Monitor" ;;
+			pomodoro)     tvar label "Pomodoro" ;;
 			*)            label="${name^}" ;;
 		esac
 		printf '%s\0icon\x1f%s/%s\x1fdisplay\x1f%s\n' "$name" "$cache_icons" "$svg" "$label"
@@ -400,15 +491,14 @@ if [ -n "$ROFI_RETV" ]; then
 	exit 0
 fi
 
-# Toggle : close rofi if already open
-if pgrep -x rofi > /dev/null; then
-	pkill -x rofi
-	exit 0
-fi
+# Toggle / switch: close this menu or another open rofi
+src="${BASH_SOURCE[0]}"
+[[ $src == /* ]] || src="$PWD/$src"
+rofi_toggle '-show control-center'
 
 build_icons
-exec rofi -show control-center -modes "control-center:$(readlink -f "$0")" \
+printf -v avatar_theme 'icon-userimage { background-image: url("%s/avatar.jpg", both); }' "$ROFI_AVATAR_DIR"
+exec rofi -show control-center -modes "control-center:$src" \
 	-show-icons -theme "$theme" \
-	-kb-custom-1 "Alt+a" \
-	-kb-custom-2 "Alt+s" \
+	-theme-str "$avatar_theme" \
 	-me-select-entry '' -me-accept-entry MousePrimary

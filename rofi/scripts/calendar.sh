@@ -13,14 +13,18 @@
 ##
 ## Requirement: khal must use ISO date format (dateformat = %Y-%m-%d), as before.
 
-theme="$HOME/.config/rofi/modules/applets/calendar.rasi"
+ROFI_CONFIG_DIR="${ROFI_CONFIG_DIR:-$HOME/.config/rofi}"
+# shellcheck source=/dev/null
+source "$ROFI_CONFIG_DIR/scripts/lib/settings.sh"
+
+theme="$HOME/.config/rofi/modules/calendar.rasi"
 colors_file="$HOME/.config/rofi/colors.rasi"
 vdir_cfg="$HOME/.config/vdirsyncer/config"
 cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/rofi-calendar"
 SYNC_INTERVAL=300   # seconds between two Google Calendar syncs
 
-months=("January" "February" "March" "April" "May" "June" "July" "August" "September" "October" "November" "December")
-days=("Mo" "Tu" "We" "Th" "Fr" "Sa" "Su")
+months=("$(t "January")" "$(t "February")" "$(t "March")" "$(t "April")" "$(t "May")" "$(t "June")" "$(t "July")" "$(t "August")" "$(t "September")" "$(t "October")" "$(t "November")" "$(t "December")")
+days=("$(t "Mo")" "$(t "Tu")" "$(t "We")" "$(t "Th")" "$(t "Fr")" "$(t "Sa")" "$(t "Su")")
 
 # --- Pure bash helpers (no fork) -------------------------------------------
 
@@ -152,7 +156,7 @@ if [[ -n ${ROFI_RETV:-} ]]; then
 
 	# Events of the selected day (bottom line)
 	day_events=${ev[$sel]:-}
-	[[ -z $day_events ]] && day_events="No events on this date"
+	[[ -z $day_events ]] && day_events="$(t "No events on this date")"
 	pango_escape "$day_events"
 
 	# Header options
@@ -196,10 +200,8 @@ fi
 # ---------------------------------------------------------------------------
 # Launch (terminal, shortcut, control center)
 # ---------------------------------------------------------------------------
-if [ "${ROFI_FROM_CONTROL_CENTER:-}" != 1 ] && pgrep -x rofi >/dev/null 2>&1; then
-	pkill -x rofi
-	exit 0
-fi
+# Toggle / switch: close this menu or another open rofi
+rofi_toggle '-show calendar'
 
 # Cache refresh + Google Calendar sync, in the background.
 # The current cache is served as is (instant); it will be up to date on next open.

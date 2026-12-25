@@ -1,7 +1,8 @@
 /**
- * music — inspired by applets/type-4/style-3 (adi1090x/rofi)
+ * screenshot — same style as brightness.rasi, 6 buttons
  * Adapted to the Matugen theme (~/.config/rofi/colors.rasi)
- * with centered feather-icons SVGs in the buttons.
+ * with the style of volume.rasi (border-radius, font, sizes)
+ * and centered feather-icons SVGs.
  **/
 
 @import "~/.config/rofi/colors.rasi"
@@ -9,12 +10,11 @@
 /*****----- Configuration -----*****/
 configuration {
     show-icons:                 true;
-    hover-select:               false;
 }
 
 /*****----- Global Properties -----*****/
 * {
-    font:                        "JetBrainsMono Nerd Font 10";
+    font:                        "JetBrainsMono Nerd Font 12";
 }
 
 /*****----- Main Window -----*****/
@@ -23,7 +23,7 @@ window {
     location:                    center;
     anchor:                      center;
     fullscreen:                  false;
-    width:                       600px;
+    width:                       616px;
     x-offset:                    0px;
     y-offset:                    0px;
     margin:                      0px;
@@ -38,9 +38,9 @@ window {
 /*****----- Main Box -----*****/
 mainbox {
     enabled:                     true;
-    spacing:                     14px;
+    spacing:                     10px;
     margin:                      0px;
-    padding:                     14px;
+    padding:                     19px;
     background-color:            transparent;
     children:                    [ "inputbar", "message", "listview" ];
 }
@@ -48,27 +48,21 @@ mainbox {
 /*****----- Inputbar -----*****/
 inputbar {
     enabled:                     true;
-    spacing:                     14px;
-    padding:                     145px 14px;
+    spacing:                     8px;
+    padding:                     0px;
     border:                      0px;
-    border-radius:               15px;
+    border-radius:               5px;
     border-color:                @accent;
     background-color:            transparent;
-    /* Fallback image; music.sh replaces it with the active track's cover. */
-    background-image:            url("~/.config/rofi/assets/powermenu.jpg", width);
     text-color:                  @fg;
-    children:                    [ "dummy", "textbox-prompt-colon", "prompt", "dummy" ];
-}
-
-dummy {
-    background-color:            transparent;
+    children:                    [ "textbox-prompt-colon", "prompt" ];
 }
 
 textbox-prompt-colon {
     enabled:                     true;
     expand:                      false;
     font:                        "JetBrainsMono Nerd Font Bold 12";
-    str:                         "";
+    str:                         "󰄀";
     width:                       44px;
     padding:                     10px 8px 10px 0px;
     border-radius:               5px;
@@ -81,17 +75,18 @@ textbox-prompt-colon {
 prompt {
     enabled:                     true;
     font:                        "JetBrainsMono Nerd Font Bold 12";
-    padding:                     10px;
+    padding:                     10px 12px;
     border-radius:               5px;
     background-color:            @accent;
     text-color:                  @bg;
+    vertical-align:              0.5;
 }
 
 /*****----- Message -----*****/
 message {
     enabled:                     true;
     margin:                      0px;
-    padding:                     8px 12px;
+    padding:                     10px 14px;
     border:                      0px solid;
     border-radius:               10px;
     border-color:                @accent;
@@ -102,25 +97,24 @@ message {
 textbox {
     background-color:            inherit;
     text-color:                  inherit;
+    font:                        "JetBrainsMono Nerd Font Bold 12";    
     vertical-align:              0.5;
-    horizontal-align:            0.5;
-    font:                        "JetBrainsMono Nerd Font Bold 12";  
+    horizontal-align:            0.0;
 }
 
 /*****----- Listview -----*****/
 listview {
     enabled:                     true;
     columns:                     6;
-    lines:                       2;
-    flow:                        horizontal;
+    lines:                       1;
     cycle:                       true;
     dynamic:                     true;
     scrollbar:                   false;
     layout:                      vertical;
     reverse:                     false;
-    fixed-height:                true;
+    fixed-height:                false;
     fixed-columns:               true;
-    spacing:                     12px;
+    spacing:                     10px;
     background-color:            transparent;
     cursor:                      "default";
 }
@@ -128,7 +122,7 @@ listview {
 /*****----- Elements -----*****/
 element {
     enabled:                     true;
-    padding:                     25px 0px;
+    padding:                     25px 25px;
     border:                      0px solid;
     border-radius:               10px;
     border-color:                @accent;
@@ -136,6 +130,10 @@ element {
     text-color:                  @fg;
     cursor:                      pointer;
     children:                    [ "dummy", "element-icon", "dummy" ];
+}
+
+dummy {
+    background-color:            transparent;
 }
 
 element-icon {
@@ -161,10 +159,10 @@ element alternate.urgent {
 }
 
 element selected.urgent {
-    background-color:            @urgent;
+    background-color:            @selected;
     border:                      2px solid;
     border-color:                @accent;
-    text-color:                  @bg;
+    text-color:                  @fg;
 }
 
 element normal.active,

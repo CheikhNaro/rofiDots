@@ -1,7 +1,7 @@
 /**
- * control-center — inspired by applets/type-4/style-2 + avatar style-5 (adi1090x/rofi)
+ * music — inspired by applets/type-4/style-3 (adi1090x/rofi)
  * Adapted to the Matugen theme (~/.config/rofi/colors.rasi)
- * and current wallpaper as banner background (~/.config/rofi/assets/powermenu.jpg).
+ * with centered feather-icons SVGs in the buttons.
  **/
 
 @import "~/.config/rofi/colors.rasi"
@@ -9,12 +9,13 @@
 /*****----- Configuration -----*****/
 configuration {
     show-icons:                 true;
-    hover-select:               true;      
+    hover-select:               true;
+    cycle:                      true;
 }
 
 /*****----- Global Properties -----*****/
 * {
-    font:                        "JetBrainsMono Nerd Font 14";
+    font:                        "JetBrainsMono Nerd Font 10";
 }
 
 /*****----- Main Window -----*****/
@@ -26,7 +27,6 @@ window {
     width:                       600px;
     x-offset:                    0px;
     y-offset:                    0px;
-
     margin:                      0px;
     padding:                     0px;
     border:                      3px solid;
@@ -39,139 +39,81 @@ window {
 /*****----- Main Box -----*****/
 mainbox {
     enabled:                     true;
-    spacing:                     15px;
+    spacing:                     14px;
     margin:                      0px;
     padding:                     14px;
     background-color:            transparent;
-    children:                    [ "inputbar", "messagebar", "listview" ];
+    children:                    [ "inputbar", "message", "listview" ];
 }
 
-/*****----- Inputbar (bandeau wallpaper) -----*****/
+/*****----- Inputbar -----*****/
 inputbar {
     enabled:                     true;
-    spacing:                     30px;
-    padding:                     6px 10px;
+    spacing:                     14px;
+    padding:                     145px 14px;
     border:                      0px;
     border-radius:               15px;
     border-color:                @accent;
     background-color:            transparent;
+    /* Fallback image; music.sh replaces it with the active track's cover. */
     background-image:            url("~/.config/rofi/assets/powermenu.jpg", width);
     text-color:                  @fg;
-    children:                    [ "icon-userimage", "prompt" ];
-}
-
-icon-userimage {
-    expand:                      false;
-    size:                        135px;      /* 102px + 2×3px border = 108px (proportional to the old 650px width) */
-    padding:                     0px;
-    border:                      3px solid;
-    border-radius:               100%;       /* 100% = circle | 16px = rounded square */
-    border-color:                @accent;
-    background-color:            transparent;
-    background-image:            url("~/.faces/avatar.jpg", both);
-    cursor:                      pointer;
-    action:                      "kb-custom-1";   /* click -> ROFI_RETV=10 in control-center.sh */
+    children:                    [ "dummy", "textbox-prompt-colon", "prompt", "dummy" ];
 }
 
 dummy {
     background-color:            transparent;
 }
 
+textbox-prompt-colon {
+    enabled:                     true;
+    expand:                      false;
+    font:                        "JetBrainsMono Nerd Font Bold 12";
+    str:                         "";
+    width:                       44px;
+    padding:                     10px 8px 10px 0px;
+    border-radius:               5px;
+    background-color:            @urgent;
+    text-color:                  @bg;
+    vertical-align:              0.5;
+    horizontal-align:            0.5;
+}
+
 prompt {
     enabled:                     true;
-    font:                        "The Last Shuriken 16";
-    markup:                      true;
-    margin:                      0px;
-    padding:                     10px 14px;
-    border-radius:               10px;
-    background-color:            transparent;
-    text-color:                  white;
-    horizontal-align:            0.0;
-    vertical-align:              0.5;
-}
-
-/*****----- Clock bar + hover pill -----*****/
-messagebar {
-    orientation:                 horizontal;
-    expand:                      false;
-    spacing:                     8px;
-    padding:                     10px 15px;
-    border-radius:               10px;
+    font:                        "JetBrainsMono Nerd Font Bold 12";
+    padding:                     10px;
+    border-radius:               5px;
     background-color:            @accent;
-    children:                    [ "message", "actionbox" ];
+    text-color:                  @bg;
 }
 
-/* Vertically centers buttons without stretching them across the bar */
-actionbox {
-    orientation:                 vertical;
-    expand:                      false;
-    width:                       177px;
-    background-color:            transparent;
-    children:                    [ "dummy", "actions", "dummy" ];
-}
-
-actions {
-    orientation:                 horizontal;
-    expand:                      false;
-    spacing:                     8px;
-    background-color:            transparent;
-    children:                    [ "button-stop", "textbox-current-entry" ];
-}
-
-/* Stop button: click (or Alt+s) -> ROFI_RETV=11 in control-center.sh */
-button-stop {
-    expand:                      false;
-    width:                       40px;
-    padding:                     0px 10px 0px 0px;
-    border-radius:               5px;
-    str:                         "";
-    font:                        "JetBrainsMono Nerd Font 23";
-    background-color:            @bg;
-    text-color:                  white;
-    horizontal-align:            0.5;
-    vertical-align:              0.5;
-    cursor:                      pointer;
-    action:                      "kb-custom-2";
-}
-
-textbox-current-entry {
-    expand:                      false;
-    width:                       125px;
-    padding:                     3px 3px;
-    border-radius:               5px;
-    font:                        "JetBrainsMono Nerd Font Bold 10";
-    background-color:            @bg;
-    text-color:                  white;
-    horizontal-align:            0.5;
-    vertical-align:              0.5;
-}
-
+/*****----- Message -----*****/
 message {
     enabled:                     true;
-    expand:                      true;
-    margin:                      0px 0px 0px -30px;
-    padding:                     4px;
+    margin:                      0px;
+    padding:                     8px 12px;
     border:                      0px solid;
     border-radius:               10px;
     border-color:                @accent;
-    background-color:            transparent;
-    text-color:                  @bg; 
+    background-color:            @bg-alt;
+    text-color:                  @fg;
 }
 
 textbox {
-    expand:                      true;
-    font:                        "Anton 18";   
     background-color:            inherit;
     text-color:                  inherit;
     vertical-align:              0.5;
     horizontal-align:            0.5;
+    font:                        "JetBrainsMono Nerd Font Bold 12";  
 }
 
 /*****----- Listview -----*****/
 listview {
     enabled:                     true;
     columns:                     6;
-    lines:                       4;
+    lines:                       2;
+    flow:                        horizontal;
     cycle:                       true;
     dynamic:                     true;
     scrollbar:                   false;

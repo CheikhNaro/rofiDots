@@ -9,7 +9,11 @@
 
 set -uo pipefail
 
-THEME="$HOME/.config/rofi/modules/applets/pomodoro.rasi"
+ROFI_CONFIG_DIR="${ROFI_CONFIG_DIR:-$HOME/.config/rofi}"
+# shellcheck source=/dev/null
+source "$ROFI_CONFIG_DIR/scripts/lib/settings.sh"
+
+THEME="$HOME/.config/rofi/modules/pomodoro.rasi"
 
 state_dir="${XDG_RUNTIME_DIR:-/tmp}/rofi-pomodoro"
 pidfile="$state_dir/pid"
@@ -34,7 +38,7 @@ if [[ ${1:-} == __wait ]]; then
     echo $$ > "$pidfile"
     sleep "$secs"
     rm -f "$pidfile" "$endfile" "$durfile"
-    notify -u critical "Pomodoro finished" "${label} elapsed, take a break!"
+    notify -u critical "$(t "Pomodoro finished")" "$(t "%s elapsed, take a break!" "$label")"
     play_sound
     exit 0
 fi
@@ -70,7 +74,8 @@ start_timer() {
     echo $(( $(date +%s) + secs )) > "$endfile"
     echo "$label" > "$durfile"
     setsid -f bash "$(readlink -f "${BASH_SOURCE[0]}")" __wait "$secs" "$label" >/dev/null 2>&1 </dev/null
-    notify -u low -t 3000 "Pomodoro started" "$label"
+    for _ in {1..40}; do [[ -s $pidfile ]] && break; sleep 0.05; done
+    notify -u low -t 3000 "$(t "Pomodoro started")" "$label"
 }
 
 remaining_text() {
@@ -79,34 +84,10 @@ remaining_text() {
     printf '%d min %02d s' $((rem / 60)) $((rem % 60))
 }
 
-case ${1:-} in
-    stop)
-        if is_running; then stop_timer; notify -u low -t 2500 "Pomodoro" "Stopped"; fi
-        exit 0
-        ;;
-    state)
-        if is_running; then echo on; else echo off; fi
-        exit 0
-        ;;
-    status)
-        if is_running; then printf 'In progress: %s (of %s)\n' "$(remaining_text)" "$(<"$durfile")"
-        else printf 'No pomodoro running\n'; fi
-        exit 0
-        ;;
-    '' ) ;;
-    *)
-        if [[ $1 =~ ^[0-9]+s?$ ]] && (( 10#${1%s} >= 1 )); then
-            start_timer "$1"
-            exit 0
-        fi
-        printf 'pomodoro: invalid argument: %s\n' "$1" >&2
-        exit 1
-        ;;
-esac
-
-# --- Menu ---------------------------------------------------------------------
+# --- Live view (script mode): refreshed every second while a timer runs -------
+colors_file="$HOME/.config/rofi/colors.rasi"
+self="$(readlink -f "${BASH_SOURCE[0]}")"
 durations=(3 5 15 25 30 45)
-meta=$(printf '%dmin ' $(seq 1 999); printf '%dsec ' $(seq 1 999))   # invisible search text (anti-filtering)
 
 # Extracts a valid number of minutes (1..999) from typed text ("50", "50m", "50 min")
 parse_typed() {
@@ -121,21 +102,123 @@ parse_typed() {
     [[ $v =~ ^[0-9]{1,3}$ ]] && (( 10#$v >= 1 )) && printf '%d%s' $((10#$v)) "$unit"
 }
 
-# Toggle: close rofi if already open (unless launched from the control-center)
-if [[ ${ROFI_FROM_CONTROL_CENTER:-} != 1 ]] && pgrep -x rofi >/dev/null 2>&1; then
-    pkill -x rofi
+# literal color read from colors.rasi: theme_color name fallback
+theme_color() {
+    local c
+    c="$(sed -n "s/^[[:space:]]*$1:[[:space:]]*\([^;]*\);.*/\1/p" "$colors_file" 2>/dev/null | head -n1)"
+    [[ $c == \#* || $c == rgb* ]] || c="$2"
+    printf '%s' "$c"
+}
+
+# gauge: 101 color stops side by side, the first ones filled according to %
+progress_gradient() {
+    local i list="" on off
+    on="$(theme_color selected '#7c5cbf')"
+    off="$(theme_color bg-alt '#313244')"
+    for (( i = 0; i <= 100; i++ )); do
+        if (( i < $1 )); then list+="${list:+, }$on"; else list+="${list:+, }$off"; fi
+    done
+    printf 'linear-gradient(to right, %s)' "$list"
+}
+
+print_live() {
+    local label total rem pct left d
+    is_running || return 0              # no output: rofi closes
+    label=$(<"$durfile")                # "5 min" or "10 s"
+    total=${label%% *}
+    [[ $label == *min ]] && total=$((total * 60))
+    rem=$(( $(<"$endfile") - $(date +%s) ))
+    pct=$(( (total - rem) * 100 / total ))
+    printf -v left '%d:%02d' $((rem / 60)) $((rem % 60))
+
+    printf '\0use-hot-keys\x1ftrue\n'
+    printf '\0keep-selection\x1ftrue\n'
+    printf '\0keep-filter\x1f%s\n' "${1:-true}"    # false: clear the typed value
+    printf '\0theme\x1fmessage { background-image: %s; }\n' "$(progress_gradient "$pct")"
+    printf '\0prompt\x1f%s\n' "$(t "%s · %s left" "$label" "$left")"
+    printf '\0message\x1f \n'        # blank text: the message bar only shows the gauge
+    for d in "${durations[@]}"; do printf '%s\0info\x1f%s\n' "$(t "%s min" "$d")" "$d"; done
+}
+
+# start rofi again in another process, once this one has closed
+reopen_menu() {
+    env -u ROFI_RETV -u ROFI_INFO -u ROFI_DATA -u ROFI_POMODORO_LIVE \
+        setsid -f bash "$self" --menu >/dev/null 2>&1
+}
+
+if [[ ${ROFI_POMODORO_LIVE:-} == 1 && -n ${ROFI_RETV:-} ]]; then
+    case $ROFI_RETV in
+        1) start_timer "${ROFI_INFO:-${1%% *}}"; print_live false ;;      # click on a duration
+        2)                                                  # typed value + Enter
+            typed_min=$(parse_typed "${1:-}")
+            [[ -n $typed_min ]] && start_timer "$typed_min"
+            print_live false ;;
+        10|11|12|13|14|15) start_timer "${durations[ROFI_RETV-10]}"; print_live false ;;
+        17) stop_timer; notify -u low -t 2500 "Pomodoro" "$(t "Stopped")"; reopen_menu ;;
+        *) print_live ;;                                    # first call and tick
+    esac
     exit 0
 fi
 
+case ${1:-} in
+    --menu)     # reopened after Stop: wait for the previous window to close
+        for _ in {1..20}; do pgrep -x rofi >/dev/null || break; sleep 0.1; done
+        ROFI_FROM_CONTROL_CENTER=1
+        ;;
+    stop)
+        if is_running; then stop_timer; notify -u low -t 2500 "Pomodoro" "$(t "Stopped")"; fi
+        exit 0
+        ;;
+    state)
+        if is_running; then echo on; else echo off; fi
+        exit 0
+        ;;
+    status)
+        if is_running; then printf '%s\n' "$(t "In progress: %s (of %s)" "$(remaining_text)" "$(<"$durfile")")"
+        else printf '%s\n' "$(t "No pomodoro running")"; fi
+        exit 0
+        ;;
+    '' ) ;;
+    *)
+        if [[ $1 =~ ^[0-9]+s?$ ]] && (( 10#${1%s} >= 1 )); then
+            start_timer "$1"
+            exit 0
+        fi
+        printf 'pomodoro: invalid argument: %s\n' "$1" >&2
+        exit 1
+        ;;
+esac
+
+# --- Menu ---------------------------------------------------------------------
+meta=$(printf '%dmin ' $(seq 1 999); printf '%dsec ' $(seq 1 999))   # invisible search text (anti-filtering)
+
+# Toggle / switch: close this menu or another open rofi
+rofi_toggle 'pomodoro.rasi'
+
+# Replaces this script with the live rofi window (gauge + countdown)
+open_live() {
+    # tick every second to move the gauge ($$ becomes rofi after exec)
+    if command -v wtype >/dev/null 2>&1; then
+        ( while sleep 1; [[ $(cat "/proc/$$/comm" 2>/dev/null) == rofi ]]; do
+            wtype -k F24
+        done ) >/dev/null 2>&1 &
+    else
+        notify "Pomodoro" "$(t "Install wtype to animate the progress bar")"
+    fi
+    ROFI_POMODORO_LIVE=1 exec rofi -show pomodoro -modes "pomodoro:$self" -no-config -theme "$THEME" \
+        -hover-select -me-select-entry '' -me-accept-entry MousePrimary \
+        -kb-accept-entry 'Control+j,Control+m' -kb-accept-custom 'Return,KP_Enter' \
+        -kb-custom-9 F24 \
+        -theme-str 'inputbar { children: [ "textbox-prompt-colon", "prompt", "button-stop" ]; }' \
+        -theme-str 'textbox { background-color: transparent; }'
+}
+
 msg=""
+is_running && open_live
+
 while true; do
     title="Pomodoro"
     bar='"textbox-prompt-colon", "prompt"'
-    if is_running; then
-        bar+=', "button-stop"'   # Stop visible only if a timer is running
-        rem=$(( $(<"$endfile") - $(date +%s) ))
-        printf -v title '%s · %d:%02d left' "$(<"$durfile")" $((rem / 60)) $((rem % 60))
-    fi
     mesg="$msg"
 
     # Buttons are listview rows (single line, 6 columns) -> hover-select.
@@ -148,22 +231,16 @@ while true; do
     [[ -n $mesg ]] && args+=(-mesg "$mesg")
 
     # Exit codes: 10..15 = Alt+1..6 (durations), 16 = Enter,
-    # 17 = Stop button (Alt+8),
     # 0 = click on a duration / Go button / Ctrl+Enter, 1 = Esc
     # Each row carries an invisible "meta" containing every number 1..999:
     # whatever you type (50, 50m, 50 min), all buttons stay visible.
-    out=$(for d in "${durations[@]}"; do printf '%s min\0meta\x1f%s\n' "$d" "$meta"; done | rofi "${args[@]}")
+    out=$(for d in "${durations[@]}"; do printf '%s\0meta\x1f%s\n' "$(t "%s min" "$d")" "$meta"; done | rofi "${args[@]}")
     rc=$?
     idx=${out%%|*}
     typed=${out#*|}
 
     case $rc in
         10|11|12|13|14|15) min=${durations[rc-10]} ;;
-        17)
-            if is_running; then stop_timer; notify -u low -t 2500 "Pomodoro" "Stopped"; fi
-            msg=""
-            continue          # the menu stays open
-            ;;
         0|16)
             have_idx=0
             [[ $idx =~ ^[0-9]+$ ]] && (( idx < ${#durations[@]} )) && have_idx=1
@@ -175,7 +252,7 @@ while true; do
             elif (( have_idx )) && [[ -z ${typed//[[:space:]]/} ]]; then
                 min=${durations[idx]}              # Enter on the hovered button
             else
-                msg="Invalid value: enter minutes (50) or seconds (10s), 1-999"
+                msg="$(t "Invalid value: enter minutes (50) or seconds (10s), 1-999")"
                 continue
             fi
             ;;
@@ -183,5 +260,5 @@ while true; do
     esac
 
     start_timer "$min"
-    exit 0
+    open_live       # the menu stays open on the countdown
 done

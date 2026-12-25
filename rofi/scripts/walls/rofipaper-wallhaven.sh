@@ -13,7 +13,7 @@ THUMBS="$CACHE/thumbs"
 STATE="$CACHE/state"
 RESULTS="$CACHE/results.json"
 STALE="$CACHE/stale"
-DL_DIR="${ROFIPAPER_DL_DIR:-$HOME/Images/Wallpaper}"
+DL_DIR="${ROFIPAPER_DL_DIR:-$ROFI_WALLHAVEN_DIR}"
 
 # Colors of active badges (adapt to your @accent / @bg)
 BADGE_BG="${ROFIPAPER_ACCENT:-#89b4fa}"
@@ -29,7 +29,7 @@ notify() { command -v notify-send >/dev/null 2>&1 && notify-send -a rofipaper "$
 notify_open_folder() {   # notify_open_folder <summary> <body> <folder>
     command -v notify-send >/dev/null 2>&1 || return 0
     (
-        action=$(notify-send -a rofipaper -A "open=Open folder" "$1" "$2" 2>/dev/null)
+        action=$(notify-send -a rofipaper -A "open=$(t "Open folder")" "$1" "$2" 2>/dev/null)
         if [[ $action == open ]]; then
             command -v xdg-open >/dev/null 2>&1 && xdg-open "$3" >/dev/null 2>&1
         fi
@@ -49,18 +49,18 @@ if [[ ${1:-} == __apply || ${1:-} == __download ]]; then
     dest="$DL_DIR/wallhaven-$id.$ext"
 
     if [[ ! -s $dest ]]; then
-        notify -u low -t 2500 "Wallhaven" "Downloading… ($id)"
+        notify -u low -t 2500 "$(t "Wallhaven")" "$(t "Downloading… (%s)" "$id")"
         if ! fetch_file "$url" "$dest"; then
-            notify "Wallhaven" "Download Failed ($id)"
+            notify "$(t "Wallhaven")" "$(t "Download Failed (%s)" "$id")"
             exit 1
         fi
     fi
 
     if [[ $action == __apply ]]; then
-        notify -u low -t 2500 "Wallhaven" "Wallpaper applied ($id)"
+        notify -u low -t 2500 "$(t "Wallhaven")" "$(t "Wallpaper applied (%s)" "$id")"
         apply_wallpaper "$dest"
     else
-        notify_open_folder "Wallhaven" "Saved: $dest" "$DL_DIR"
+        notify_open_folder "$(t "Wallhaven")" "$(t "Saved: %s" "$dest")" "$DL_DIR"
     fi
     exit 0
 fi
@@ -108,10 +108,10 @@ fetch() {
 print_list() {
     local err=${1:-} new_sel=${2:-} msg
     # All on a single line: rofi's script protocol is line-oriented
-    msg="<b>Categories</b> : $(badge "$cat_general" General)$(badge "$cat_anime" Animes) │ "
-    msg+=" <b>Sorting mode</b> : $(sort_badge relevance Relevance)$(sort_badge random Random)$(sort_badge date_added 'Date-added')"
-    msg+="$(sort_badge views Views)$(sort_badge favorites Favs)$(sort_badge toplist 'Top list')"
-    msg+=" │  <b>Keyword</b> : $(esc "${query:-—}") │ <b>Pages</b> : $page/$(last_page)"
+    msg="<b>$(t "Categories")</b> : $(badge "$cat_general" "$(t "General")")$(badge "$cat_anime" "$(t "Animes")") │ "
+    msg+=" <b>$(t "Sorting mode")</b> : $(sort_badge relevance "$(t "Relevance")")$(sort_badge random "$(t "Random")")$(sort_badge date_added "$(t "Date-added")")"
+    msg+="$(sort_badge views "$(t "Views")")$(sort_badge favorites "$(t "Favs")")$(sort_badge toplist "$(t "Top list")")"
+    msg+=" │  <b>$(t "Keyword")</b> : $(esc "${query:-—}") │ <b>$(t "Pages")</b> : $page/$(last_page)"
     [[ -n $err ]] && msg+="   │   <span foreground='#ff6666'>$(esc "$err")</span>"
 
     # Pango font: applied to the whole message line
@@ -123,12 +123,12 @@ print_list() {
     # new-selection: forces a specific row (0 = first item); only works with keep-selection.
     [[ -n $new_sel ]] && printf '\0new-selection\x1f%s\n' "$new_sel"
     printf '\0use-hot-keys\x1ftrue\n'
-    printf '\0prompt\x1fWallhaven\n'
+    printf '\0prompt\x1f%s\n' "$(t "Wallhaven")"
     printf '\0message\x1f%s\n' "$msg"
 
     # rofi closes if the script returns no line: keep one line
     if ! jq -e '.data | length > 0' "$RESULTS" >/dev/null 2>&1; then
-        printf '%s\0permanent\x1ftrue\n' "No results"
+        printf '%s\0permanent\x1ftrue\n' "$(t "No results")"
         return 0
     fi
 
@@ -149,7 +149,7 @@ refresh() {
     local err=""
     page=1
     save_state
-    fetch || err="request failed"
+    fetch || err="$(t "request failed")"
     print_list "$err" 0
 }
 
@@ -157,16 +157,16 @@ goto_page() {
     local old=$page
     page=$1
     if (( page > old )); then
-        notify -u low -t 2500 "Wallhaven" "Loading next page"
+        notify -u low -t 2500 "$(t "Wallhaven")" "$(t "Loading next page")"
     else
-        notify -u low -t 2500 "Wallhaven" "Loading previous page"
+        notify -u low -t 2500 "$(t "Wallhaven")" "$(t "Loading previous page")"
     fi
     if fetch; then
         save_state
         print_list "" 0
     else
         page=$old
-        print_list "request failed"
+        print_list "$(t "request failed")"
     fi
 }
 
@@ -179,7 +179,7 @@ launch() {
     local url
     url=$(jq -r --arg id "$2" '.data[] | select(.id == $id) | .path' "$RESULTS" 2>/dev/null | head -n1)
     if [[ -z $url ]]; then
-        print_list "image not found"
+        print_list "$(t "image not found")"
         return
     fi
     setsid -f "$0" "$1" "$2" "$url" >/dev/null 2>&1 </dev/null
@@ -198,12 +198,12 @@ case $retv in
     0)
         err=""
         if [[ -f $STALE || ! -s $RESULTS ]]; then
-            if fetch; then rm -f "$STALE"; else err="Failed request"; fi
+            if fetch; then rm -f "$STALE"; else err="$(t "Failed request")"; fi
         fi
         print_list "$err"
         ;;
     1)
-        if [[ -n $info ]]; then launch __apply "$info"; else print_list "Select an image first"; fi
+        if [[ -n $info ]]; then launch __apply "$info"; else print_list "$(t "Select an image first")"; fi
         ;;
     2)  query=$sel; refresh ;;
     10) cat_general=$((1 - cat_general)); (( cat_general + cat_anime )) || cat_general=1; restart_with_state ;;
@@ -215,13 +215,13 @@ case $retv in
     16) sort=favorites;  restart_with_state ;;
     17) sort=toplist;    restart_with_state ;;
     18)
-        if [[ -n $info ]]; then launch __download "$info"; else print_list "Select an image first"; fi
+        if [[ -n $info ]]; then launch __download "$info"; else print_list "$(t "Select an image first")"; fi
         ;;
     19)
-        if (( page > 1 )); then goto_page $((page - 1)); else print_list "First page"; fi
+        if (( page > 1 )); then goto_page $((page - 1)); else print_list "$(t "First page")"; fi
         ;;
     20)
-        if (( page < $(last_page) )); then goto_page $((page + 1)); else print_list "Last page"; fi
+        if (( page < $(last_page) )); then goto_page $((page + 1)); else print_list "$(t "Last page")"; fi
         ;;
     21) relaunch local ;;
     *)  print_list ;;

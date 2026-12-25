@@ -12,9 +12,13 @@
 ## Also usable from the command line / keyboard shortcut:
 ##   qrcode.sh clipboard | text | wifi | history | scan | scan-clip
 
-theme="$HOME/.config/rofi/modules/applets/qrcode.rasi"
-input_theme="$HOME/.config/rofi/modules/applets/qrcode-input.rasi"
-view_theme="$HOME/.config/rofi/modules/applets/qrcode-view.rasi"
+ROFI_CONFIG_DIR="${ROFI_CONFIG_DIR:-$HOME/.config/rofi}"
+# shellcheck source=/dev/null
+source "$ROFI_CONFIG_DIR/scripts/lib/settings.sh"
+
+theme="$HOME/.config/rofi/modules/qrcode.rasi"
+input_theme="$HOME/.config/rofi/modules/qrcode-input.rasi"
+view_theme="$HOME/.config/rofi/modules/qrcode-view.rasi"
 src_icons="$HOME/.config/rofi/assets/feather-icons"
 cache_icons="${XDG_CACHE_HOME:-$HOME/.cache}/rofi/qrcode-icons"
 colors_file="$HOME/.config/rofi/colors.rasi"
@@ -36,13 +40,13 @@ pango_escape() {
 
 notify() {	# $1 = title, $2 = body
 	command -v notify-send >/dev/null || return 0
-	notify-send -a "QR code" -t 4000 "$1" "$(pango_escape "$2")"
+	notify-send -a "$(t "QR code")" -t 4000 "$1" "$(pango_escape "$2")"
 }
 
 need() {
 	local c
 	for c in "$@"; do
-		command -v "$c" >/dev/null 2>&1 || { notify "QR code" "Missing command: $c"; return 1; }
+		command -v "$c" >/dev/null 2>&1 || { notify "$(t "QR code")" "$(t "Missing command: %s" "$c")"; return 1; }
 	done
 }
 
@@ -102,7 +106,7 @@ save_png() {
 	dir="$(xdg-user-dir DOWNLOAD 2>/dev/null)"		# Downloads / localized folder name
 	[ -d "$dir" ] || dir="$HOME"
 	file="$dir/qrcode-$(date +%Y%m%d-%H%M%S).png"
-	cp -- "$1" "$file" && notify "QR code" "Saved: $file"
+	cp -- "$1" "$file" && notify "$(t "QR code")" "$(t "Saved: %s" "$file")"
 }
 
 # Displays the PNG large in the center, in rofi.
@@ -110,14 +114,14 @@ save_png() {
 # kb-secondary-copy ("Control+c" default in rofi) is disabled to free Ctrl+C.
 view_png() {	# $1 = png, $2 = message (pango markup)
 	local rc win=$(( QR_SIZE + 90 ))
-	printf 'qr\0icon\x1f%s\n' "$1" | rofi -dmenu -show-icons -no-custom -p "QR code" -mesg "$2" \
+	printf 'qr\0icon\x1f%s\n' "$1" | rofi -dmenu -show-icons -no-custom -p "$(t "QR code")" -mesg "$2" \
 		-theme "$view_theme" \
 		-theme-str "window { width: ${win}px; } element-icon { size: ${QR_SIZE}px; }" \
 		-kb-secondary-copy "" -kb-custom-1 "Control+c" -kb-custom-2 "Control+s" \
 		-me-select-entry '' -me-accept-entry MousePrimary >/dev/null
 	rc=${PIPESTATUS[1]}
 	case $rc in
-		10) need wl-copy && wl-copy --type image/png <"$1" && notify "QR code" "Image copied to the clipboard" ;;
+		10) need wl-copy && wl-copy --type image/png <"$1" && notify "$(t "QR code")" "$(t "Image copied to the clipboard")" ;;
 		11) save_png "$1" ;;
 	esac
 }
@@ -151,10 +155,10 @@ show_qr() {	# $1 = content, $2 = origin, $3 = preview (default: content), $4 = "
 	local text source="$2" preview png msg
 	text="$(normalize_url "$1")"
 	preview="${3-$text}"
-	[ -n "$text" ] || { notify "QR code" "Nothing to encode"; return 1; }
+	[ -n "$text" ] || { notify "$(t "QR code")" "$(t "Nothing to encode")"; return 1; }
 	need qrencode rofi || return 1
 	png="$tmp/qr.png"
-	make_png "$text" "$png" || { notify "QR code" "Unable to generate the QR code (text too long?)"; return 1; }
+	make_png "$text" "$png" || { notify "$(t "QR code")" "$(t "Unable to generate the QR code (text too long?)")"; return 1; }
 	[ "$4" = nohist ] || add_history "$text" "$source"
 	msg="<b>$(pango_escape "$source")</b>"$'\n'"$(pango_escape "$(oneline "$preview" 70)")"
 	view_png "$png" "$msg"
@@ -166,17 +170,17 @@ cmd_clipboard() {
 	local text
 	need wl-paste || return 1
 	text="$(trim "$(wl-paste --no-newline --type text 2>/dev/null)")"
-	[ -n "$text" ] || { notify "QR code" "The clipboard contains no text"; return 1; }
-	show_qr "$text" "Clipboard"
+	[ -n "$text" ] || { notify "$(t "QR code")" "$(t "The clipboard contains no text")"; return 1; }
+	show_qr "$text" "$(t "Clipboard")"
 }
 
 cmd_text() {
 	local text
-	text="$(rofi -dmenu -p "Text / URL" -mesg "Enter the text/URL then press Enter" \
+	text="$(rofi -dmenu -p "$(t "Text / URL")" -mesg "$(t "Enter the text/URL then press Enter")" \
 		-theme "$input_theme" </dev/null)" || return 0
 	text="$(trim "$text")"
 	[ -n "$text" ] || return 0
-	show_qr "$text" "Free text"
+	show_qr "$text" "$(t "Free text")"
 }
 
 # Escaping for the WIFI: format  \ ; , : "
@@ -186,7 +190,7 @@ cmd_wifi() {
 	local uuid ssid kmgmt psk="" hidden type payload hist=nohist
 	need nmcli || return 1
 	uuid="$(nmcli -t -f UUID,TYPE connection show --active 2>/dev/null | awk -F: '$2 == "802-11-wireless" {print $1; exit}')"
-	[ -n "$uuid" ] || { notify "QR code" "No active Wi-Fi connection"; return 1; }
+	[ -n "$uuid" ] || { notify "$(t "QR code")" "$(t "No active Wi-Fi connection")"; return 1; }
 	ssid="$(nmcli -e no -g 802-11-wireless.ssid connection show "$uuid" 2>/dev/null)"
 	kmgmt="$(nmcli -e no -g 802-11-wireless-security.key-mgmt connection show "$uuid" 2>/dev/null)"
 	hidden="$(nmcli -e no -g 802-11-wireless.hidden connection show "$uuid" 2>/dev/null)"
@@ -194,7 +198,7 @@ cmd_wifi() {
 		"")          type=nopass ;;
 		wpa-psk|sae) type=WPA ;;	# WPA3 (SAE): phones negotiate from T:WPA
 		none)        type=WEP ;;
-		*)           notify "QR code" "Enterprise network ($kmgmt): QR code not possible"; return 1 ;;
+		*)           notify "$(t "QR code")" "$(t "Enterprise network (%s): QR code not possible" "$kmgmt")"; return 1 ;;
 	esac
 	if [ "$type" = WEP ]; then
 		psk="$(nmcli -s -e no -g 802-11-wireless-security.wep-key0 connection show "$uuid" 2>/dev/null)"
@@ -202,7 +206,7 @@ cmd_wifi() {
 		psk="$(nmcli -s -e no -g 802-11-wireless-security.psk connection show "$uuid" 2>/dev/null)"
 	fi
 	if [ "$type" != nopass ] && { [ -z "$psk" ] || [ "$psk" = "<hidden>" ]; }; then
-		notify "QR code" "Password for $ssid unreadable (secret not stored or access denied)"
+		notify "$(t "QR code")" "$(t "Password for %s unreadable (secret not stored or access denied)" "$ssid")"
 		return 1
 	fi
 	payload="WIFI:T:$type;S:$(wifi_escape "$ssid");"
@@ -211,25 +215,25 @@ cmd_wifi() {
 	payload+=";"
 	(( store_wifi_in_history )) && hist=""
 	# The preview never shows the password
-	show_qr "$payload" "Wi-Fi" "$ssid  ·  $type" "$hist"
+	show_qr "$payload" "$(t "Wi-Fi")" "$ssid  ·  $type" "$hist"
 }
 
 cmd_history() {
 	local files=() f src body rows="" idx n
 	mapfile -t files < <(cd "$hist_dir" 2>/dev/null && ls -1t -- *.txt 2>/dev/null)
 	n=${#files[@]}
-	(( n )) || { notify "QR code" "History empty"; return 0; }
+	(( n )) || { notify "$(t "QR code")" "$(t "History empty")"; return 0; }
 	for f in "${files[@]}"; do
 		src="$(head -n1 "$hist_dir/$f")"
 		body="$(tail -n +2 "$hist_dir/$f")"
 		rows+="$(oneline "$src" 14)  ·  $(oneline "$body" 60)"$'\n'
 	done
-	rows+="Clear history"
-	idx="$(printf '%s' "$rows" | rofi -dmenu -i -no-custom -format i -p "History" -theme "$input_theme")" || return 0
+	rows+="$(t "Clear history")"
+	idx="$(printf '%s' "$rows" | rofi -dmenu -i -no-custom -format i -p "$(t "History")" -theme "$input_theme")" || return 0
 	[ -n "$idx" ] || return 0
 	if (( idx == n )); then
 		rm -f -- "$hist_dir"/*.txt
-		notify "QR code" "History cleared"
+		notify "$(t "QR code")" "$(t "History cleared")"
 		return 0
 	fi
 	f="${files[idx]}"
@@ -266,28 +270,28 @@ parse_wifi() {
 scan_wifi() {	# $1 = WIFI:... string
 	local opts choice
 	parse_wifi "$1"
-	[ -n "$w_ssid" ] || { notify "QR code · Wi-Fi" "Unreadable Wi-Fi QR code"; return 1; }
-	opts=("Connect to $w_ssid")
-	[ -n "$w_pass" ] && opts+=("Copy password")
-	opts+=("Close")
-	choice="$(printf '%s\n' "${opts[@]}" | rofi -dmenu -no-custom -format i -p "Wi-Fi" \
-		-mesg "$(pango_escape "Detected network: $w_ssid  ·  ${w_type:-nopass}")" \
+	[ -n "$w_ssid" ] || { notify "$(t "QR code · Wi-Fi")" "$(t "Unreadable Wi-Fi QR code")"; return 1; }
+	opts=("$(t "Connect to %s" "$w_ssid")")
+	[ -n "$w_pass" ] && opts+=("$(t "Copy password")")
+	opts+=("$(t "Close")")
+	choice="$(printf '%s\n' "${opts[@]}" | rofi -dmenu -no-custom -format i -p "$(t "Wi-Fi")" \
+		-mesg "$(pango_escape "$(t "Detected network: %s · %s" "$w_ssid" "${w_type:-nopass}")")" \
 		-theme "$input_theme")" || return 0
 	[ -n "$choice" ] || return 0
 	case "${opts[choice]}" in
-		"Connect"*)
+		"$(t "Connect to %s" "$w_ssid")")
 			need nmcli || return 1
 			local args=(device wifi connect "$w_ssid")
 			[ -n "$w_pass" ] && args+=(password "$w_pass")
 			[ "${w_hidden,,}" = true ] && args+=(hidden yes)
 			if nmcli "${args[@]}" >/dev/null 2>&1; then
-				notify "QR code · Wi-Fi" "Connected to $w_ssid"
+				notify "$(t "QR code · Wi-Fi")" "$(t "Connected to %s" "$w_ssid")"
 			else
-				notify "QR code · Wi-Fi" "Connection to $w_ssid failed"
+				notify "$(t "QR code · Wi-Fi")" "$(t "Connection to %s failed" "$w_ssid")"
 			fi ;;
-		"Copy password")
+		"$(t "Copy password")")
 			printf '%s' "$w_pass" | wl-copy 2>/dev/null
-			notify "QR code · Wi-Fi" "Password copied" ;;
+			notify "$(t "QR code · Wi-Fi")" "$(t "Password copied")" ;;
 	esac
 }
 
@@ -295,16 +299,16 @@ scan_wifi() {	# $1 = WIFI:... string
 handle_scan() {	# $1 = image
 	local out
 	out="$(zbarimg --quiet --raw -Sdisable -Sqrcode.enable "$1" 2>/dev/null)"
-	[ -n "$out" ] || { notify "QR code" "No QR code detected"; return 1; }
+	[ -n "$out" ] || { notify "$(t "QR code")" "$(t "No QR code detected")"; return 1; }
 	printf '%s' "$out" | wl-copy 2>/dev/null
 	if [[ $out == WIFI:* ]]; then
-		notify "QR code · Wi-Fi (copied)" "$(oneline "${out%%P:*}" 120)"
+		notify "$(t "QR code · Wi-Fi (copied)")" "$(oneline "${out%%P:*}" 120)"
 		scan_wifi "$out"
 	elif [[ ${out,,} =~ ^https?://[^[:space:]]+$ ]]; then
-		notify "QR code · link copied, opening…" "$out"
+		notify "$(t "QR code · link copied, opening…")" "$out"
 		setsid -f xdg-open "$out" >/dev/null 2>&1
 	else
-		notify "QR code · text copied" "$(oneline "$out" 200)"
+		notify "$(t "QR code · text copied")" "$(oneline "$out" 200)"
 	fi
 }
 
@@ -314,7 +318,7 @@ cmd_scan() {
 	geom="$(slurp 2>/dev/null)" || return 0		# Esc = cancel
 	[ -n "$geom" ] || return 0
 	sleep 0.2					# let the slurp selection disappear before capture
-	grim -g "$geom" "$tmp/scan.png" 2>/dev/null || { notify "QR code" "Capture failed (grim)"; return 1; }
+	grim -g "$geom" "$tmp/scan.png" 2>/dev/null || { notify "$(t "QR code")" "$(t "Capture failed (grim)")"; return 1; }
 	handle_scan "$tmp/scan.png"
 }
 
@@ -322,7 +326,7 @@ cmd_scan_clip() {
 	local mime
 	need wl-paste zbarimg || return 1
 	mime="$(wl-paste --list-types 2>/dev/null | grep -m1 '^image/')"
-	[ -n "$mime" ] || { notify "QR code" "No image in the clipboard"; return 1; }
+	[ -n "$mime" ] || { notify "$(t "QR code")" "$(t "No image in the clipboard")"; return 1; }
 	wl-paste --type "$mime" >"$tmp/scan.png" 2>/dev/null
 	handle_scan "$tmp/scan.png"
 }
@@ -353,7 +357,7 @@ clipboard_preview() {
 	if [ -n "$clip" ]; then
 		printf '"%s"' "$(oneline "$clip" 46)"
 	else
-		printf 'The clipboard has no text right now'
+		t "The clipboard has no text right now"
 	fi
 }
 
@@ -361,28 +365,28 @@ clipboard_preview() {
 hint_markup() {	# $1 = button
 	local title detail
 	case "$1" in
-		text)      title="Create a QR code from any text or URL"
-		           detail="Type it in the input field, then press Enter" ;;
-		wifi)      title="Share your Wi-Fi password with people"
-		           detail="Guests scan the code to join your current network" ;;
-		history)   title="Show your recent QR codes again"
-		           detail="Keeps the last $hist_max codes, can be cleared" ;;
-		scan)      title="Scan a QR code on your screen"
-		           detail="Select an area: links open, results are copied" ;;
-		scan-clip) title="Scan a QR code from a copied image"
-		           detail="Reads the screenshot or picture in the clipboard" ;;
-		*)         title="Generate a QR code from the clipboard"
+		text)      title="$(t "Create a QR code from any text or URL")"
+		           detail="$(t "Type it in the input field, then press Enter")" ;;
+		wifi)      title="$(t "Share your Wi-Fi password with people")"
+		           detail="$(t "Guests scan the code to join your current network")" ;;
+		history)   title="$(t "Show your recent QR codes again")"
+		           detail="$(t "Keeps the last %s codes, can be cleared" "$hist_max")" ;;
+		scan)      title="$(t "Scan a QR code on your screen")"
+		           detail="$(t "Select an area: links open, results are copied")" ;;
+		scan-clip) title="$(t "Scan a QR code from an image in the clipboard")"
+		           detail="$(t "Reads the screenshot or picture in the clipboard")" ;;
+		*)         title="$(t "Generate a QR code from the clipboard")"
 		           detail="$(clipboard_preview)" ;;
 	esac
 	printf '%s&#10;<small>%s</small>' "$title" "$(pango_escape "$detail")"
 }
 
 print_menu() {	# $1 = hovered button (default: clipboard)
-	printf '\0prompt\x1f%s\n' "QR code"
+	printf '\0prompt\x1f%s\n' "$(t "QR code")"
 	if command -v wtype >/dev/null 2>&1; then
 		printf '\0message\x1f%s\n' "$(hint_markup "$1")"
 	else
-		printf '\0message\x1f%s\n' "Clipboard : $(pango_escape "$(clipboard_preview)")"
+		printf '\0message\x1f%s\n' "$(t "Clipboard: %s" "$(pango_escape "$(clipboard_preview)")")"
 	fi
 	printf '\0keep-selection\x1ftrue\n'
 	printf '\0no-custom\x1ftrue\n'
@@ -432,11 +436,8 @@ main() {
 		esac
 	fi
 
-	# Toggle: close rofi if already open
-	if [ "${ROFI_FROM_CONTROL_CENTER:-}" != 1 ] && pgrep -x rofi > /dev/null; then
-		pkill -x rofi
-		exit 0
-	fi
+	# Toggle / switch: close this menu (or any QR dialog) or another open rofi
+	rofi_toggle 'modules/qrcode'
 
 	build_icons
 	local hover_args=()

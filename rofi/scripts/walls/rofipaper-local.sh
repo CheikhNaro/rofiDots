@@ -6,7 +6,7 @@ set -uo pipefail
 # shellcheck source=/dev/null
 source "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/rofipaper-helpers.sh"
 
-wallpaper_dir="$HOME/Images/Wallpaper"
+wallpaper_dir="$ROFI_WALLPAPER_DIR"
 thumb_dir="$cache_dir/thumbs"
 
 thumb_size=400
@@ -15,13 +15,14 @@ thumb_radius=36
 # --- Actions triggered by rofi ---
 case "${ROFI_RETV:-0}" in
     1)  # click / Enter on a thumbnail: apply then close rofi
-        orig="${ROFI_INFO:-}"
-        if [[ -n "$orig" && -r "$orig" ]]; then
-            apply_wallpaper "$orig"
-        fi
-        pkill -x rofi 2>/dev/null || true
-        exit 0
-        ;;
+    orig="${ROFI_INFO:-}"
+    exec >/dev/null 2>&1
+    pkill -x rofi || true
+    if [[ -n "$orig" && -r "$orig" ]]; then
+        apply_wallpaper "$orig"
+    fi
+    exit 0
+    ;;
     22) # "Wallhaven" button
         relaunch wallhaven
         exit 0

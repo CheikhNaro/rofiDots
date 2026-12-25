@@ -58,10 +58,10 @@ inputbar {
 textbox-prompt-colon {
     enabled:                     true;
     expand:                      false;
-    font:                        "JetBrainsMono Nerd Font Bold 12";
+    font:                        "JetBrainsMono Nerd Font Bold 14";
     str:                         "󰁹";
     width:                       44px;
-    padding:                     10px 8px 10px 0px;
+    padding:                     10px 3px 10px 0px;
     border-radius:               5px;
     background-color:            @urgent;
     text-color:                  @bg;

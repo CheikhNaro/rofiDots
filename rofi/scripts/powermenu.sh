@@ -6,16 +6,17 @@
 ## Rofi : Power Menu — type-5 / style-1
 ## Adapted: current wallpaper as background, actions aligned with wlogout/mango.
 
+ROFI_CONFIG_DIR="${ROFI_CONFIG_DIR:-$HOME/.config/rofi}"
+# shellcheck source=/dev/null
+source "$ROFI_CONFIG_DIR/scripts/lib/settings.sh"
+
 # Theme
-theme="$HOME/.config/rofi/modules/applets/powermenu.rasi"
+theme="$HOME/.config/rofi/modules/powermenu.rasi"
 src_icons="$HOME/.config/rofi/assets/feather-icons"
 cache_icons="${XDG_CACHE_HOME:-$HOME/.cache}/rofi/powermenu-icons"
 
-# Toggle: close rofi if already open (2nd press on Super+L)
-if pgrep -x rofi > /dev/null; then
-	pkill -x rofi
-	exit 0
-fi
+# Toggle / switch: close this menu (2nd press on Super+L) or another open rofi
+rofi_toggle 'powermenu.rasi'
 
 # (powermenu.jpg is updated by side-image.sh after a wallpaper change)
 
@@ -40,7 +41,7 @@ host="$(hostname)"
 rofi_cmd() {
 	rofi -dmenu \
 		-p " $USER@$host" \
-		-mesg " Last Login: $lastlogin |   Uptime: $uptime" \
+		-mesg " $(t "Last Login: %s" "$lastlogin") |   $(t "Uptime: %s" "$uptime")" \
 		-kb-custom-1 "l" \
 		-kb-custom-2 "r" \
 		-kb-custom-3 "s" \
@@ -53,19 +54,19 @@ rofi_cmd() {
 # Pass variables to rofi dmenu
 run_rofi() {
 	printf '%s\0icon\x1f%s\n' \
-		lock "$cache_icons/lock.svg" \
-		suspend "$cache_icons/moon.svg" \
-		hibernate "$cache_icons/pause-circle.svg" \
-		logout "$cache_icons/logout.svg" \
-		reboot "$cache_icons/refresh-ccw.svg" \
-		shutdown "$cache_icons/power.svg" | rofi_cmd
+		"$(t "Lock")" "$cache_icons/lock.svg" \
+		"$(t "Suspend")" "$cache_icons/moon.svg" \
+		"$(t "Hibernate")" "$cache_icons/pause-circle.svg" \
+		"$(t "Logout")" "$cache_icons/logout.svg" \
+		"$(t "Reboot")" "$cache_icons/refresh-ccw.svg" \
+		"$(t "Shutdown")" "$cache_icons/power.svg" | rofi_cmd
 }
 
 # Actions (executed directly, without confirmation — Void Linux / elogind)
 # do_lock()     { sleep 0.4; loginctl lock-session; }
-do_lock()     { sleep 0.4; ~/.local/bin/prism-lock; }
-do_suspend()   { sleep 0.4; ~/.local/bin/prism-lock -f; loginctl suspend; }
-do_hibernate() { sleep 0.4; ~/.local/bin/prism-lock -f; loginctl hibernate; }
+do_lock()     { sleep 0.4; bash -c "$ROFI_LOCK_CMD"; }
+do_suspend()  { sleep 0.4; bash -c "$ROFI_LOCK_SLEEP_CMD"; loginctl suspend; }
+do_hibernate(){ sleep 0.4; bash -c "$ROFI_LOCK_HIBERNATE_CMD"; loginctl hibernate; }
 do_logout()   { sleep 0.4; loginctl terminate-user "$USER"; }
 do_reboot()   { sleep 0.4; loginctl reboot; }
 do_shutdown() { sleep 0.4; loginctl poweroff; }
@@ -90,10 +91,10 @@ fi
 # Mouse / Enter selection
 [ -n "$chosen" ] || exit 0
 case "${chosen}" in
-	lock)     do_lock ;;
-	suspend)  do_suspend ;;
-	hibernate) do_hibernate ;;
-	logout)   do_logout ;;
-	reboot)   do_reboot ;;
-	shutdown) do_shutdown ;;
+	lock|"$(t "Lock")")           do_lock ;;
+	suspend|"$(t "Suspend")")     do_suspend ;;
+	hibernate|"$(t "Hibernate")") do_hibernate ;;
+	logout|"$(t "Logout")")       do_logout ;;
+	reboot|"$(t "Reboot")")       do_reboot ;;
+	shutdown|"$(t "Shutdown")")   do_shutdown ;;
 esac

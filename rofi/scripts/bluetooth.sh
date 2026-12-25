@@ -1,18 +1,22 @@
 #!/usr/bin/env bash
 
-theme="$HOME/.config/rofi/modules/applets/bluetooth.rasi"
+ROFI_CONFIG_DIR="${ROFI_CONFIG_DIR:-$HOME/.config/rofi}"
+# shellcheck source=/dev/null
+source "$ROFI_CONFIG_DIR/scripts/lib/settings.sh"
+
+theme="$HOME/.config/rofi/modules/bluetooth.rasi"
 state_file="${XDG_RUNTIME_DIR:-/tmp}/rofi-bluetooth.state"
 devices_file="${XDG_RUNTIME_DIR:-/tmp}/rofi-bluetooth.devices"
 scan_pid_file="${XDG_RUNTIME_DIR:-/tmp}/rofi-bluetooth-scan.pid"
 
 notify() {
-	notify-send -u low "Bluetooth" "$1"
+	notify-send -u low "$(t "Bluetooth")" "$1"
 }
 
 # SwayOSD OSD (no notification): $1 = message, $2 = icon
 osd() {
-	command -v swayosd-client >/dev/null 2>&1 || return 0
-	swayosd-client --custom-message "$1" --custom-icon "$2" >/dev/null 2>&1 &
+	[ -x "$ROFI_OSD_CLIENT" ] || return 0
+	"$ROFI_OSD_CLIENT" --custom-message "$1" --custom-icon "$2" >/dev/null 2>&1 &
 }
 
 pango_escape() {
@@ -86,7 +90,7 @@ bt_action() {
 		return 0
 	fi
 	detail="${output%%$'\n'*}"
-	[[ -n $detail ]] || detail="Command timed out or was rejected"
+	[[ -n $detail ]] || detail="$(t "Command timed out or was rejected")"
 	printf 'bluetooth: bluetoothctl %s failed: %s\n' "$*" "$detail" >&2
 	notify "$failure: ${detail:0:120}"
 	return 1
@@ -103,7 +107,7 @@ bt_async_action() {
 			notify "$success"
 		else
 			detail="${output%%$'\n'*}"
-			[[ -n $detail ]] || detail="Command timed out or was rejected"
+			[[ -n $detail ]] || detail="$(t "Command timed out or was rejected")"
 			printf 'bluetooth: bluetoothctl %s failed: %s\n' "$*" "$detail" >&2
 			notify "$failure: ${detail:0:120}"
 		fi
@@ -126,21 +130,29 @@ device_action() {
 	local choice="$1" mac="$2"
 	valid_mac "$mac" || {
 		printf 'bluetooth: invalid device address in applet state\n' >&2
-		notify "Invalid Bluetooth address"
+		notify "$(t "Invalid Bluetooth address")"
 		return 1
 	}
+	local t_connect t_disconnect t_pair t_trust t_untrust t_forget t_back
+	t_connect="$(t "Connect")"
+	t_disconnect="$(t "Disconnect")"
+	t_pair="$(t "Pair device")"
+	t_trust="$(t "Trust device")"
+	t_untrust="$(t "Untrust device")"
+	t_forget="$(t "Forget this device")"
+	t_back="$(t "Back")"
 	case "$choice" in
-		*"Connect"*)          bt_async_action "Connecting…" "Connected" "Connection failed" connect "$mac" ;;
-		*"Disconnect"*)       bt_async_action "Disconnecting…" "Device disconnected" "Disconnection failed" disconnect "$mac" ;;
-		*"Pair"*)             bt_async_action "Pairing… (confirm on device if asked)" "Pairing completed" "Pairing failed" pair "$mac" ;;
-		*"Trust device"*)     bt_action "Device trusted" "Trust failed" trust "$mac" ;;
-		*"Untrust device"*)   bt_action "Device untrusted" "Update failed" untrust "$mac" ;;
-		*"Forget this device"*)
-			if bt_action "Device forgotten" "Removal failed" remove "$mac"; then
+		*"$t_disconnect"*)    bt_async_action "$(t "Disconnecting…")" "$(t "Device disconnected")" "$(t "Disconnection failed")" disconnect "$mac" ;;
+		*"$t_connect"*)       bt_async_action "$(t "Connecting…")" "$(t "Connected")" "$(t "Connection failed")" connect "$mac" ;;
+		*"$t_pair"*)          bt_async_action "$(t "Pairing… (confirm on device if asked)")" "$(t "Pairing completed")" "$(t "Pairing failed")" pair "$mac" ;;
+		*"$t_trust"*)         bt_action "$(t "Device trusted")" "$(t "Trust failed")" trust "$mac" ;;
+		*"$t_untrust"*)       bt_action "$(t "Device untrusted")" "$(t "Update failed")" untrust "$mac" ;;
+		*"$t_forget"*)
+			if bt_action "$(t "Device forgotten")" "$(t "Removal failed")" remove "$mac"; then
 				rm -f -- "$state_file"
 			fi
 			;;
-		*"Back"*) rm -f -- "$state_file" ;;
+		*"$t_back"*) rm -f -- "$state_file" ;;
 	esac
 }
 
@@ -152,44 +164,50 @@ do_action() {
 		return
 	fi
 
+	local t_enable t_disable t_search t_stop t_refresh
+	t_enable="$(t "Enable Bluetooth")"
+	t_disable="$(t "Disable Bluetooth")"
+	t_search="$(t "Search for devices")"
+	t_stop="$(t "Stop scanning")"
+	t_refresh="$(t "Refresh")"
 	case "$choice" in
-	*"Enable Bluetooth"*)
+	*"$t_disable"*)
+			stop_bg_scan
+			if bt_action "" "$(t "Could not disable Bluetooth")" power off; then
+				osd "$(t "Bluetooth off")" bluetooth-disabled-symbolic
+				if ! wait_for_power no; then
+					printf 'bluetooth: controller did not report Powered: no after power-off\n' >&2
+					notify "$(t "Bluetooth did not confirm it was disabled")"
+				fi
+				rm -f -- "$state_file"
+			fi
+			;;
+	*"$t_enable"*)
 		command -v rfkill >/dev/null 2>&1 && rfkill unblock bluetooth >/dev/null 2>&1 || true
 		for _ in {1..20}; do
 			timeout 1s bluetoothctl show 2>/dev/null | grep -q '^Controller' && break
 			sleep 0.1
 		done
-		if bt_action "" "Could not enable Bluetooth" power on; then
+		if bt_action "" "$(t "Could not enable Bluetooth")" power on; then
 				if wait_for_power yes; then
-					osd "Bluetooth on" bluetooth-active-symbolic
+					osd "$(t "Bluetooth on")" bluetooth-active-symbolic
 					start_bg_scan
 				else
 					printf 'bluetooth: controller did not report Powered: yes after power-on\n' >&2
-					notify "Bluetooth did not confirm it was enabled"
+					notify "$(t "Bluetooth did not confirm it was enabled")"
 				fi
 			fi
 			;;
-		*"Disable Bluetooth"*)
-			stop_bg_scan
-			if bt_action "" "Could not disable Bluetooth" power off; then
-				osd "Bluetooth off" bluetooth-disabled-symbolic
-				if ! wait_for_power no; then
-					printf 'bluetooth: controller did not report Powered: no after power-off\n' >&2
-					notify "Bluetooth did not confirm it was disabled"
-				fi
-				rm -f -- "$state_file"
-			fi
-			;;
-		*"Search for devices"*)
+		*"$t_search"*)
 			start_bg_scan
-			notify "Scanning for nearby devices…"
+			notify "$(t "Scanning for nearby devices…")"
 			;;
-		*"Stop scanning"*)
+		*"$t_stop"*)
 			stop_bg_scan
 			# fallback stop if another client had started the scan; the error does not matter
 			timeout 5s bluetoothctl scan off >/dev/null 2>&1 || true
 			;;
-		*"Refresh"*)
+		*"$t_refresh"*)
 			local controller
 			controller="$(timeout 2s bluetoothctl show 2>/dev/null)" || controller=""
 			if [[ $(field Discovering "$controller") != yes ]] && ! is_bg_scanning; then
@@ -202,7 +220,7 @@ do_action() {
 				printf 'device:%s\n' "$mac" > "$state_file"
 			else
 				printf 'bluetooth: selected device was not in the current list\n' >&2
-				notify "Bluetooth device not found"
+				notify "$(t "Bluetooth device not found")"
 			fi
 			;;
 	esac
@@ -212,8 +230,8 @@ print_device_menu() {
 	local mac="$1" info name paired connected trusted
 	if ! info="$(timeout 4s bluetoothctl info "$mac" 2>&1)"; then
 		printf 'bluetooth: could not read device %s: %s\n' "$mac" "$info" >&2
-		printf '\0prompt\x1fBluetooth\n\0message\x1fCould not read this device\n'
-		printf '  Back\n'
+		printf '\0prompt\x1f%s\n\0message\x1f%s\n' "$(t "Bluetooth")" "$(t "Could not read this device")"
+		printf '  %s\n' "$(t "Back")"
 		return
 	fi
 	name="$(field Name "$info")"
@@ -224,27 +242,27 @@ print_device_menu() {
 
 	printf '\0prompt\x1f%s\n' "$(pango_escape "$name")"
 	printf '\0message\x1f%s · %s\n' \
-		"$([[ $connected == yes ]] && printf 'Connected' || printf 'Disconnected')" \
-		"$([[ $paired == yes ]] && printf 'Paired' || printf 'Not paired')"
+		"$([[ $connected == yes ]] && t "Connected" || t "Disconnected")" \
+		"$([[ $paired == yes ]] && t "Paired" || t "Not paired")"
 	printf '\0active\x1f%s\n' "$([[ $connected == yes ]] && printf '0')"
 	printf '\0keep-selection\x1ftrue\n'
 	printf '\0no-custom\x1ftrue\n'
 	if [[ $connected == yes ]]; then
-		printf '󰂲  Disconnect\n'
+		printf '󰂲  %s\n' "$(t "Disconnect")"
 	else
-		printf '󰂯  Connect\n'
+		printf '󰂯  %s\n' "$(t "Connect")"
 	fi
 	if [[ $paired == yes ]]; then
-		printf '  Forget this device\n'
+		printf '  %s\n' "$(t "Forget this device")"
 	else
-		printf '  Pair device\n'
+		printf '  %s\n' "$(t "Pair device")"
 	fi
 	if [[ $trusted == yes ]]; then
-		printf '  Untrust device\n'
+		printf '  %s\n' "$(t "Untrust device")"
 	else
-		printf '  Trust device\n'
+		printf '  %s\n' "$(t "Trust device")"
 	fi
-	printf '  Back\n'
+	printf '  %s\n' "$(t "Back")"
 }
 
 print_menu() {
@@ -255,19 +273,19 @@ print_menu() {
 	if ! controller="$(timeout 2s bluetoothctl show 2>&1)" ||
 		[[ ! $controller =~ ^Controller[[:space:]] ]]; then
 		printf 'bluetooth: no controller available: %s\n' "${controller:-bluetoothctl timed out}" >&2
-		printf '\0prompt\x1fBluetooth off\n\0message\x1fEnable Bluetooth to find devices\n'
+		printf '\0prompt\x1f%s\n\0message\x1f%s\n' "$(t "Bluetooth off")" "$(t "Enable Bluetooth to find devices")"
 		printf '\0no-custom\x1ftrue\n'
-		printf '󰂯  Enable Bluetooth\n'
+		printf '󰂯  %s\n' "$(t "Enable Bluetooth")"
 		return
 	fi
 	powered="$(field Powered "$controller")"
 	discovering="$(field Discovering "$controller")"
 	if [[ $powered != yes ]]; then
 		rm -f -- "$state_file"
-		printf '\0prompt\x1fBluetooth off\n'
-		printf '\0message\x1fEnable Bluetooth to find devices\n'
+		printf '\0prompt\x1f%s\n' "$(t "Bluetooth off")"
+		printf '\0message\x1f%s\n' "$(t "Enable Bluetooth to find devices")"
 		printf '\0no-custom\x1ftrue\n'
-		printf '󰂯  Enable Bluetooth\n'
+		printf '󰂯  %s\n' "$(t "Enable Bluetooth")"
 		return
 	fi
 
@@ -280,8 +298,8 @@ print_menu() {
 
 	if ! all_devices="$(timeout 4s bluetoothctl devices 2>&1)"; then
 		printf 'bluetooth: could not list devices: %s\n' "$all_devices" >&2
-		printf '\0prompt\x1fBluetooth on\n\0message\x1fCould not read the device list\n'
-		printf '\0no-custom\x1ftrue\nRefresh\n'
+		printf '\0prompt\x1f%s\n\0message\x1f%s\n' "$(t "Bluetooth on")" "$(t "Could not read the device list")"
+		printf '\0no-custom\x1ftrue\n%s\n' "$(t "Refresh")"
 		return
 	fi
 	if ! paired_devices="$(timeout 4s bluetoothctl devices Paired 2>&1)"; then
@@ -294,9 +312,9 @@ print_menu() {
 	fi
 
 	if [[ $discovering == yes ]] || is_bg_scanning; then
-		labels=("󰂲  Stop scanning" "  Refresh" "󰂲  Disable Bluetooth")
+		labels=("󰂲  $(t "Stop scanning")" "  $(t "Refresh")" "󰂲  $(t "Disable Bluetooth")")
 	else
-		labels=("  Search for devices" "  Refresh" "󰂲  Disable Bluetooth")
+		labels=("  $(t "Search for devices")" "  $(t "Refresh")" "󰂲  $(t "Disable Bluetooth")")
 	fi
 	active_rows=()
 	: > "$devices_file"
@@ -317,21 +335,21 @@ print_menu() {
 		safe_name="$(pango_escape "$name")"
 		idx=${#labels[@]}
 		[[ $state == Connected ]] && active_rows+=("$idx")
-		label="󰂯  $safe_name · $state"
+		label="󰂯  $safe_name · $(t "$state")"
 		labels+=("$label")
 		printf '%s\x1f%s\n' "$label" "$mac" >> "$devices_file"
 		count=$((count + 1))
 	done <<<"$all_devices"
 
-	printf '\0prompt\x1fBluetooth on\n'
+	printf '\0prompt\x1f%s\n' "$(t "Bluetooth on")"
 	if (( count == 0 )); then
 		if [[ $discovering == yes ]] || is_bg_scanning; then
-			printf '\0message\x1fScanning for devices · click Refresh\n'
+			printf '\0message\x1f%s\n' "$(t "Scanning for devices · click Refresh")"
 		else
-			printf '\0message\x1fNo named devices found · start a scan\n'
+			printf '\0message\x1f%s\n' "$(t "No named devices found · start a scan")"
 		fi
 	else
-		printf '\0message\x1fSelect a device to see its actions\n'
+		printf '\0message\x1f%s\n' "$(t "Select a device to see its actions")"
 	fi
 	printf '\0active\x1f%s\n' "$(IFS=,; echo "${active_rows[*]}")"
 	printf '\0keep-selection\x1ftrue\n'
@@ -345,10 +363,8 @@ if [[ -n ${ROFI_RETV:-} ]]; then
 	exit 0
 fi
 
-if [[ ${ROFI_FROM_CONTROL_CENTER:-} != 1 ]] && pgrep -x rofi >/dev/null 2>&1; then
-	pkill -x rofi
-	exit 0
-fi
+# Toggle / switch: close this menu or another open rofi
+rofi_toggle '-show bluetooth'
 
 rm -f -- "$state_file" "$devices_file"
 exec rofi -show bluetooth -modes "bluetooth:$(readlink -f "$0")" \

@@ -1,7 +1,33 @@
 #!/usr/bin/env bash
 ## Color Picker : iris --pick + rofi format selector + wl-copy + swaync
 
-theme="$HOME/.config/rofi/modules/applets/colorpicker.rasi"
+ROFI_CONFIG_DIR="${ROFI_CONFIG_DIR:-$HOME/.config/rofi}"
+# shellcheck source=/dev/null
+source "$ROFI_CONFIG_DIR/scripts/lib/settings.sh"
+
+theme="$HOME/.config/rofi/modules/colorpicker.rasi"
+history_file="${XDG_STATE_HOME:-$HOME/.local/state}/colorpicker/history"
+history_max=20
+history_label="󰋚  $(t "Recent colors")"
+
+save_history() {
+	mkdir -p "$(dirname "$history_file")"
+	# newest first, no duplicates
+	{ printf '%s\n' "$1"; grep -vxF -- "$1" "$history_file" 2>/dev/null; } |
+		head -n "$history_max" >"$history_file.tmp" && mv -f "$history_file.tmp" "$history_file"
+}
+
+# Lists the saved colors with a swatch; prints the chosen HEX.
+pick_from_history() {
+	local row
+	row="$(while read -r c; do
+			printf '<span foreground="%s">██████</span>   %s\n' "$c" "$c"
+		done <"$history_file" |
+		rofi -dmenu -i -markup-rows -theme "$theme" -p "$(t "Recent colors")" \
+			-mesg "$(t "Click a color to see its formats")" \
+			-me-select-entry '' -me-accept-entry MousePrimary)" || return 1
+	[[ $row =~ \#[[:xdigit:]]{6}$ ]] && printf '%s' "${BASH_REMATCH[0]}"
+}
 
 hex_to_formats() {
 	local hex="${1#\#}"
@@ -54,13 +80,17 @@ hex_to_formats() {
 	}'
 }
 
-picked="$(iris -z 2 -r 145 --pick --copy  2>/dev/null)" || exit 0
-[[ $picked =~ ^#[[:xdigit:]]{6}$ ]] || exit 1
+# Toggle / switch: close this menu or another open rofi
+rofi_toggle 'colorpicker.rasi'
 
-hex_upper="#${picked#\#}"
-hex_upper="${hex_upper^^}"
+if [[ ${1:-} != history ]]; then
+	picked="$(iris -z 2 -r 145 --pick --copy  2>/dev/null)" || exit 0
+	[[ $picked =~ ^#[[:xdigit:]]{6}$ ]] || exit 1
+	hex_upper="${picked^^}"
+	save_history "$hex_upper"
+fi
 
-# Picked color: close the control center (or any other open rofi),
+# Close the control center (or any other open rofi),
 # otherwise the format menu cannot show up. The script itself continues.
 rofi_gone() {
 	local _
@@ -75,14 +105,29 @@ if pgrep -x rofi >/dev/null 2>&1; then
 	rofi_gone || { pkill -KILL -x rofi; rofi_gone; }
 fi
 
-choice="$(hex_to_formats "$hex_upper" | rofi -dmenu -i -theme "$theme" \
-	-p "$hex_upper" \
-	-mesg "Picked color: $hex_upper · Click a format to copy" \
-	-me-select-entry '' -me-accept-entry MousePrimary)" || exit 0
+show_history() {
+	if [[ ! -s $history_file ]]; then
+		command -v notify-send >/dev/null 2>&1 && notify-send -u low "$(t "No color saved yet")"
+		exit 0
+	fi
+	hex_upper="$(pick_from_history)" || exit 0
+}
+
+[[ ${1:-} == history ]] && show_history
+
+while true; do
+	choice="$( { hex_to_formats "$hex_upper"; printf '%s\n' "$history_label"; } |
+		rofi -dmenu -i -theme "$theme" -theme-str 'listview { lines: 8; }' \
+		-p "$hex_upper" \
+		-mesg "$(t "Picked color: %s · Click a format to copy" "$hex_upper")" \
+		-me-select-entry '' -me-accept-entry MousePrimary)" || exit 0
+	[[ $choice == "$history_label" ]] || break
+	show_history
+done
 
 [[ -n $choice ]] || exit 0
 value="${choice#*· }"
 
 printf '%s' "$value" | wl-copy
 command -v notify-send >/dev/null 2>&1 && \
-	notify-send -u low "Color code copied to the clipboard" "$value"
+	notify-send -u low "$(t "Color code copied to the clipboard")" "$value"

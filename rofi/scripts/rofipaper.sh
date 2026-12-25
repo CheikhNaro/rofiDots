@@ -10,8 +10,12 @@
  
 set -euo pipefail
  
+ROFI_CONFIG_DIR="${ROFI_CONFIG_DIR:-$HOME/.config/rofi}"
+# shellcheck source=/dev/null
+source "$ROFI_CONFIG_DIR/scripts/lib/settings.sh"
+
 SCRIPTS_DIR="$HOME/.config/rofi/scripts/walls"
-THEME="$HOME/.config/rofi/modules/applets/rofipaper.rasi"
+THEME="$HOME/.config/rofi/modules/rofipaper.rasi"
  
 export ROFIPAPER_MAIN
 ROFIPAPER_MAIN="$(readlink -f "${BASH_SOURCE[0]}")"
@@ -32,14 +36,13 @@ if [[ "${ROFIPAPER_RELAUNCH:-}" == 1 ]]; then
         pgrep -x rofi >/dev/null 2>&1 || break
         sleep 0.05
     done
-elif [[ "${ROFI_FROM_CONTROL_CENTER:-}" != 1 ]] && pgrep -x rofi >/dev/null 2>&1; then
-    # Toggle: close rofi if already open (except from control-center)
-    pkill -x rofi
-    for _ in $(seq 1 10); do
-        pgrep -x rofi >/dev/null 2>&1 || break
-        sleep 0.05
-    done
-    exit 0
+else
+    # Toggle / switch: close the same wallpaper tab, or another open rofi
+    if [[ "$MODE" == local ]]; then
+        rofi_toggle 'rofipaper-local.sh'
+    else
+        rofi_toggle 'rofipaper-wallhaven.sh'
+    fi
 fi
  
 # Flush filesystem (in case an editor just saved)
@@ -65,7 +68,7 @@ if [[ "$MODE" == local ]]; then
     # shellcheck source=/dev/null
     source "$SCRIPTS_DIR/rofipaper-helpers.sh"
     mapfile -d '' -t _wps < <(
-        find "$HOME/Images/Wallpaper" -maxdepth 1 -type f \
+        find "$ROFI_WALLPAPER_DIR" -maxdepth 1 -type f \
             \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \
             -o -iname '*.webp' -o -iname '*.avif' \) -print0 |
             sort -z -f
@@ -81,9 +84,12 @@ if [[ "$MODE" == local ]]; then
         done
     fi
  
+    ts+="button-local { content: \"$(t "Local")\"; }"$'\n'
+    ts+="button-wallhaven { content: \"$(t "Wallhaven")\"; }"$'\n'
+ 
     exec rofi \
-        -show "Local" \
-        -modes "Local:$SCRIPTS_DIR/rofipaper-local.sh" \
+        -show "$(t "Local")" \
+        -modes "$(t "Local"):$SCRIPTS_DIR/rofipaper-local.sh" \
         -theme "$THEME" \
         -theme-str "$ts" \
         -no-config \
@@ -101,9 +107,23 @@ fi
 ts="button-wallhaven { $ON }"$'\n'
  
 # A click applies the thumbnail (-me-select-entry '' + MousePrimary = accept)
+ts+="button-local { content: \"$(t "Local")\"; }"$'\n'
+ts+="button-general { content: \"$(t "General")\"; }"$'\n'
+ts+="button-animes { content: \"$(t "Animes")\"; }"$'\n'
+ts+="textbox-category { str: \"$(t "Categories")\"; }"$'\n'
+ts+="textbox-sorting { str: \"$(t "Sort by")\"; }"$'\n'
+ts+="button-relevance { content: \"$(t "Relevance")\"; }"$'\n'
+ts+="button-random { content: \"$(t "Random")\"; }"$'\n'
+ts+="button-date { content: \"$(t "Date")\"; }"$'\n'
+ts+="button-views { content: \"$(t "Views")\"; }"$'\n'
+ts+="button-favs { content: \"$(t "Favs")\"; }"$'\n'
+ts+="button-toplist { content: \"$(t "Top list")\"; }"$'\n'
+ts+="button-download { content: \"$(t "Download")\"; }"$'\n'
+ts+="button-apply { content: \"$(t "Apply")\"; }"$'\n'
+ 
 exec rofi \
-    -show "Wallhaven" \
-    -modes "Wallhaven:$SCRIPTS_DIR/rofipaper-wallhaven.sh" \
+    -show "$(t "Wallhaven")" \
+    -modes "$(t "Wallhaven"):$SCRIPTS_DIR/rofipaper-wallhaven.sh" \
     -theme "$THEME" \
     -theme-str "$ts" \
     -no-config \

@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
 ## rofipaper-helpers.sh: shared functions (source, do not execute)
 ##   get_current_wallpaper     -> prints the current wallpaper path (awww)
-##   apply_wallpaper <image>   -> awww + prism-lock, then matugen/side-image/sddm as a detached task
+##   apply_wallpaper <image>   -> awww + prism-lock, then matugen/side-image/sddm in parallel (detached)
 ##   relaunch <local|wallhaven>-> closes rofi and relaunches rofipaper in the requested mode
 
+ROFI_CONFIG_DIR="${ROFI_CONFIG_DIR:-$HOME/.config/rofi}"
+# shellcheck source=/dev/null
+source "$ROFI_CONFIG_DIR/scripts/lib/settings.sh"
+
 cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/rofipaper"
-side_image_script="$HOME/.config/rofi/scripts/side-image.sh"
+side_image_script="$ROFI_CONFIG_DIR/scripts/side-image.sh"
 sddm_sync_script="$HOME/.config/matugen/scripts/sddm-pixie-sync.sh"
 matugen_user_cfg="$HOME/.config/matugen/config.toml"
 prism_cfg="$HOME/.config/prism-lock/config.toml"
-transition=2      # awww transition duration (s)
+transition=3      # awww transition duration (s)
 
 mkdir -p "$cache_dir"
 
@@ -52,8 +56,8 @@ apply_wallpaper() {
     [ -s "$matugen_cfg" ] || matugen_cfg="$matugen_user_cfg"
 
     # 1. Wallpaper animation via awww
-    awww img --transition-fps 60 --transition-step 100 --transition-duration "$transition" \
-        --transition-type grow "$orig"
+    awww img --transition-fps 60 --transition-step 150 --transition-duration "$transition" \
+        --transition-type random "$orig"
 
     # 2. prism-lock lock background (atomic write)
     if [ -f "$prism_cfg" ]; then
@@ -84,13 +88,14 @@ apply_wallpaper() {
         fi
     fi
 
-    # 3. Detached worker (coalesced via flock): side-image, matugen, sddm
+    # 3. Detached worker (coalesced via flock): side-image, matugen and sddm
+    #    run in parallel, immediately (no waiting for the awww transition).
     req="$cache_dir/matugen.request"
     lock="$cache_dir/matugen.lock"
     printf '%s\n%s\n' "$orig" "$mode" > "$req"
 
     setsid -f bash -c '
-        req=$1 lock=$2 matugen_cfg=$3 transition=$4 side_image=$5 sddm_sync=$6
+        req=$1 lock=$2 matugen_cfg=$3 side_image=$4 sddm_sync=$5
         exec 9>"$lock"
         flock 9
 
@@ -101,20 +106,20 @@ apply_wallpaper() {
             [ -n "$orig" ] || continue
             [ -n "$mode" ] || mode="dark"
 
-            sleep 0.08
-            [ -f "$req" ] && continue
-
-            # wait for the awww transition to finish before heavy tasks
-            sleep "$transition"
-            # sleep 0.2
-            [ -f "$req" ] && continue
-
-            [ -f "$side_image" ] && nice -n 10 bash "$side_image" "$orig" >/dev/null 2>&1 9>&- || true
+            # Independent outputs: launch everything at once.
+            if [ -f "$side_image" ]; then
+                nice -n 10 bash "$side_image" "$orig" >/dev/null 2>&1 9>&- &
+            fi
             nice -n 19 ionice -c3 matugen image "$orig" -c "$matugen_cfg" \
-                -t scheme-smart -m "$mode" --source-color-index 0 >"${lock%.lock}.log" 2>&1 9>&- || true
-            [ -f "$sddm_sync" ] && nice -n 19 ionice -c3 sh "$sddm_sync" "$orig" >/dev/null 2>&1 9>&- || true
+                -t scheme-smart -m "$mode" --source-color-index 0 >"${lock%.lock}.log" 2>&1 9>&- &
+            if [ -f "$sddm_sync" ]; then
+                nice -n 19 ionice -c3 sh "$sddm_sync" "$orig" >/dev/null 2>&1 9>&- &
+            fi
+            wait
+
+            # A newer wallpaper may have arrived while these were running.
         done
-    ' bash "$req" "$lock" "$matugen_cfg" "$transition" "$side_image_script" "$sddm_sync_script" \
+    ' bash "$req" "$lock" "$matugen_cfg" "$side_image_script" "$sddm_sync_script" \
         >/dev/null 2>&1 </dev/null
 
     return 0

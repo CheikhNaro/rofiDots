@@ -51,7 +51,9 @@ https://github.com/user-attachments/assets/3d00592a-f00a-4db2-8b1d-83294042a559
 |---|---|---|---|---|---|
 | `rofi` (Wayland capable) | All menus | `rofi` | `rofi` | `rofi` | `rofi` |
 | `rofi-calc` | Calculator applet | `rofi-calc` | `rofi-calc` | `rofi-calc` | `rofi-calc` |
-| `wl-clipboard` (`wl-copy`, `wl-paste`) | Copy emojis/colors/QR/OCR | `wl-clipboard` | `wl-clipboard` | `wl-clipboard` | `wl-clipboard` |
+| `wl-clipboard` (`wl-copy`, `wl-paste`) | Copy/paste emojis, colors, QR, OCR, screenshots, clipboard history | `wl-clipboard` | `wl-clipboard` | `wl-clipboard` | `wl-clipboard` |
+| `cliphist` | Clipboard history applet and watcher | `cliphist` | `cliphist` | `cliphist` | `cliphist` |
+| `pango` (`pango-view`) | Clipboard text previews | `pango` | `libpango1.0-tools` | `pango-tools` | `pango` |
 | `wtype` | Auto-paste / keyboard emulation | `wtype` | `wtype` | `wtype` | `wtype` |
 | `jq` | JSON parsing (focus, MPRIS, QR…) | `jq` | `jq` | `jq` | `jq` |
 | `ImageMagick` (`magick`/`convert`) | `side.jpg`/`powermenu.jpg`, OCR, wallpapers | `ImageMagick` | `imagemagick` | `ImageMagick` | `imagemagick` |
@@ -80,19 +82,19 @@ One-liners for the core:
 
 ```bash
 # Void Linux
-sudo xbps-install -S rofi rofi-calc wl-clipboard wtype jq ImageMagick curl \
+sudo xbps-install -S rofi rofi-calc wl-clipboard cliphist pango wtype jq ImageMagick curl \
   libnotify glib util-linux procps-ng elogind xdg-utils xclip
 
 # Debian / Ubuntu
-sudo apt install rofi rofi-calc wl-clipboard wtype jq imagemagick curl \
+sudo apt install rofi rofi-calc wl-clipboard cliphist libpango1.0-tools wtype jq imagemagick curl \
   libnotify-bin libglib2.0-bin util-linux procps systemd xdg-utils xclip
 
 # Fedora
-sudo dnf install rofi rofi-calc wl-clipboard wtype jq ImageMagick curl \
+sudo dnf install rofi rofi-calc wl-clipboard cliphist pango-tools wtype jq ImageMagick curl \
   libnotify glib2 util-linux procps-ng systemd xdg-utils xclip
 
 # Arch
-sudo pacman -S rofi rofi-calc wl-clipboard wtype jq imagemagick curl \
+sudo pacman -S rofi rofi-calc wl-clipboard cliphist pango wtype jq imagemagick curl \
   libnotify glib2 util-linux procps-ng systemd xdg-utils xclip
 ```
 > On Arch, `rofi-wayland` can replace `rofi` if you prefer the Wayland-specific build.
@@ -108,23 +110,26 @@ sudo pacman -S rofi rofi-calc wl-clipboard wtype jq imagemagick curl \
 | Night light | `wlsunset` | `wlsunset` | `wlsunset` | `wlsunset` | `wlsunset` |
 | Battery / power | `upower` + `powerprofilesctl` | `upower` `power-profiles-daemon` | `upower` `power-profiles-daemon` | `upower` `power-profiles-daemon` | `upower` `power-profiles-daemon` |
 | Battery terminal detail | `powertop` + `kitty` | `powertop` `kitty` | `powertop` `kitty` | `powertop` `kitty` | `powertop` `kitty` |
-| Media | `playerctl` | `playerctl` | `playerctl` | `playerctl` | `playerctl` |
+| Clipboard history | `cliphist` + `wl-paste --watch` (see below) | `cliphist` | `cliphist` | `cliphist` | `cliphist` |
+| Media | `playerctl` + `mpv` + `mpv-mpris` | `playerctl` `mpv` `mpv-mpris` | `playerctl` `mpv` `mpv-mpris` | `playerctl` `mpv` `mpv-mpris` | `playerctl` `mpv` `mpv-mpris` |
 | Calendar | `khal` + `vdirsyncer` | `khal` `vdirsyncer` | `khal` `vdirsyncer` | `khal` `vdirsyncer` | `khal` `vdirsyncer` |
 | Pomodoro sound | `paplay` (PulseAudio) or `pw-play` (PipeWire) | `pulseaudio` / `pipewire` | `pulseaudio-utils` / `pipewire-bin` | `pulseaudio-utils` / `pipewire-utils` | `pulseaudio` / `pipewire` |
 | Color picker | `iris` | external binary (not packaged) | external binary | external binary | external binary |
 | QR generation | `qrencode` | `qrencode` | `qrencode` | `qrencode` | `qrencode` |
 | QR scan | `zbarimg` (`zbar`) | `zbar` | `zbar-tools` | `zbar` | `zbar` |
-| Screenshots/OCR/Lens | `grim` + `slurp` | `grim` `slurp` | `grim` `slurp` | `grim` `slurp` | `grim` `slurp` |
+| Screenshots/OCR/Lens | `grim` + `slurp` + `jq` | `grim` `slurp` | `grim` `slurp` | `grim` `slurp` | `grim` `slurp` |
+| Screenshot editor | `satty` (default), `swappy` or `flameshot` (`ROFI_SCREENSHOT_EDITOR`) | `satty` / `swappy` / `flameshot` | `satty` / `swappy` / `flameshot` | `satty` / `swappy` / `flameshot` | `satty` / `swappy` / `flameshot` |
+| Window picker (`screenshot.sh`) | `quickshell` (`qs`) | `quickshell` | upstream/source | upstream/source | `quickshell` |
+| DeepL translate applet | `curl` + `jq` + `wl-copy` + API key at `~/.config/deepl/api_key` | core + key | core + key | core + key | core + key |
 | OCR | `tesseract` + languages | `tesseract-ocr` `tesseract-ocr-fra` `tesseract-ocr-eng` | `tesseract-ocr` `tesseract-ocr-fra` `tesseract-ocr-eng` | `tesseract` `tesseract-langpack-fra` `tesseract-langpack-eng` | `tesseract` `tesseract-data-fra` `tesseract-data-eng` |
 | OCR translation | `trans` (translate-shell) | `translate-shell` | `translate-shell` | `translate-shell` | `translate-shell` |
-| Screen recording | `gpu-screen-recorder` | `gpu-screen-recorder` | build from source / Flatpak | build from source / Flatpak | AUR `gpu-screen-recorder` |
+| Screen recording | `gpu-screen-recorder` + `quickshell` overlay | `gpu-screen-recorder` `quickshell` | build from source / Flatpak | build from source / Flatpak | AUR `gpu-screen-recorder` `quickshell` |
 | Wallpaper daemon | `awww` | `awww` | build from source | build from source | AUR/source |
 | Theme colors | `matugen` | `matugen` | build from source | build from source | `matugen` (repo/AUR) |
 | Wallhaven tab | `curl` + `jq` + `awww` + `matugen` | core + above | core + above | core + above | core + above |
 | Caffeine | `swayidle` | `swayidle` | `swayidle` | `swayidle` | `swayidle` |
 | Notifications / DND | `swaync` (`swaync-client`) | `SwayNotificationCenter` | `sway-notification-center` | `SwayNotificationCenter` | `swaync` |
 | OSD (`mango/scripts/swayosd-focused.sh`) | `swayosd-client` | `SwayOSD` | upstream/source | upstream/source | `swayosd` |
-| Screenshots (control center button) | Quickshell `quickScreenShot` | `quickshell` + quickScreenShot config | upstream/source | upstream/source | `quickshell` |
 | Compositor IPC (focus/paste/recorder) | `mmsg` (mangoWM) or `umbriel` | `umbriel` / mangoWM source | upstream | upstream | upstream |
 | System monitor button | `btop` + `kitty` | `btop` `kitty` | `btop` `kitty` | `btop` `kitty` | `btop` `kitty` |
 | Linksy button | `flatpak` + app `mg.diary.linksy.Linksy` | `flatpak` | `flatpak` | `flatpak` | `flatpak` |
@@ -135,28 +140,28 @@ One-liners for the common applets:
 ```bash
 # Void Linux
 sudo xbps-install -S NetworkManager bluez wireplumber brightnessctl wlsunset \
-  upower power-profiles-daemon playerctl khal vdirsyncer grim slurp \
+  upower power-profiles-daemon playerctl mpv mpv-mpris khal vdirsyncer grim slurp \
   tesseract-ocr tesseract-ocr-fra tesseract-ocr-eng qrencode zbar \
-  gpu-screen-recorder swayidle SwayNotificationCenter SwayOSD \
-  btop kitty flatpak translate-shell awww matugen
+  gpu-screen-recorder swayidle SwayNotificationCenter SwayOSD quickshell \
+  btop kitty flatpak translate-shell awww matugen satty
 
 # Debian / Ubuntu
 sudo apt install network-manager bluez wireplumber brightnessctl wlsunset \
-  upower power-profiles-daemon playerctl khal vdirsyncer grim slurp \
+  upower power-profiles-daemon playerctl mpv mpv-mpris khal vdirsyncer grim slurp \
   tesseract-ocr tesseract-ocr-fra tesseract-ocr-eng qrencode zbar-tools \
-  swayidle sway-notification-center btop kitty flatpak translate-shell
+  swayidle sway-notification-center btop kitty flatpak translate-shell satty
 
 # Fedora
 sudo dnf install NetworkManager bluez wireplumber brightnessctl wlsunset \
-  upower power-profiles-daemon playerctl khal vdirsyncer grim slurp \
+  upower power-profiles-daemon playerctl mpv mpv-mpris khal vdirsyncer grim slurp \
   tesseract tesseract-langpack-fra tesseract-langpack-eng qrencode zbar \
-  swayidle SwayNotificationCenter btop kitty flatpak translate-shell
+  swayidle SwayNotificationCenter btop kitty flatpak translate-shell satty
 
 # Arch
 sudo pacman -S networkmanager bluez wireplumber brightnessctl wlsunset \
-  upower power-profiles-daemon playerctl khal vdirsyncer grim slurp \
+  upower power-profiles-daemon playerctl mpv mpv-mpris khal vdirsyncer grim slurp \
   tesseract tesseract-data-fra tesseract-data-eng qrencode zbar \
-  swayidle swaync btop kitty flatpak translate-shell
+  swayidle swaync btop kitty flatpak translate-shell satty
 ```
 > `gpu-screen-recorder`, `awww`, `matugen`, `swayosd` and `iris` are not available in the Debian/Fedora repositories (and some are AUR/upstream on Arch): install them from upstream or your distro/AUR repositories if needed.
 
@@ -170,17 +175,63 @@ sudo pacman -S networkmanager bluez wireplumber brightnessctl wlsunset \
 | awww | https://codeberg.org/LGFae/awww | Wallpaper daemon |
 | gpu-screen-recorder | https://flathub.org/fr/apps/com.dec05eba.gpu_screen_recorder | Screen recording |
 | SwayOSD | https://github.com/ErikReider/SwayOSD | On-screen display (`swayosd-client`) |
-| quickWidgets | https://github.com/cheikhNaro/quickwidgets | Quickshell widgets, including `quickScreenShot` |
+| quickshell | https://github.com/quickshell-mirror/quickshell | QML runtime for `window-picker.qml` and `record-overlay.qml` |
 | mangoWM | https://github.com/cheikhNaro/mangoWM | Patched compositor (animations) and IPC (`mmsg`) |
 | umbriel | https://github.com/noctalia-dev/umbriel | Alternative compositor IPC (focus/auto-paste) |
 | mangoDots | https://github.com/CheikhNaro/mangoDots | MangoWM config, `mangomon_gui.py` and `swayosd-focused.sh` |
 | Linksy | https://github.com/LinkSy-mg/linksy-desktop/releases | Linksy desktop app (Flatpak build, control-center button) |
 
 Notes:
-- The scripts hardcode `~/.config/rofi` and `~/.config/mango/scripts/swayosd-focused.sh`. `swayosd-focused.sh` is not required; if it is missing the applets that call it fall back to plain `notify-send` (or skip OSD messages).
+- All user-facing settings live in **one file**: `~/.config/rofi/settings.conf` (see [Configuration](#configuration)). Every script reads it through `scripts/lib/settings.sh`.
 - `iris` is a local external color-picker binary (not in distro repositories). Without it, the color picker button does nothing.
 - `gpu-screen-recorder`, `awww` and `matugen` are available natively on Void Linux; on Debian/Fedora/Arch fetch them from upstream or your distro/AUR repositories.
-- Wallpaper paths (`~/Images/Wallpaper`) and video recording path (`~/Vidéos/ScreenRecords`) are currently hardcoded in scripts; adjust them if needed.
+- **Clipboard history** needs two watch daemons started at login (mangoWM `autostart.conf`):
+  ```ini
+  exec_once=wl-paste --type text --watch ~/.config/rofi/scripts/clipboard.sh --store
+  exec_once=wl-paste --type image --watch ~/.config/rofi/scripts/clipboard.sh --store
+  ```
+- **DeepL translation** (`translate.sh`) reads the API key from `~/.config/deepl/api_key`; without a key the applet can still open DeepL in the browser.
+
+---
+
+## Configuration
+
+Edit **`~/.config/rofi/settings.conf`** — the only file you need to change after installing. It is a plain shell-style file loaded automatically by every script (see `scripts/lib/settings.sh`); paths may use `~`, `$HOME` or absolute paths.
+
+| Setting | Description | Default |
+|---|---|---|
+| `ROFI_LANG` | Language of menus, notifications and applet labels: `en`, `fr`, `ar`, `es`, `de`, `it`, `pt`, `zh` | `en` |
+| `ROFI_WALLPAPER_DIR` | Local wallpapers shown in the **Local** tab of `rofipaper` | `~/Images/Wallpaper` |
+| `ROFI_WALLHAVEN_DIR` | Folder where Wallhaven downloads are saved | `~/Images/Wallpaper` |
+| `ROFI_MUSIC_DIR` | Music folder opened by the media applet | `~/Musique` |
+| `ROFI_SCREENSHOT_DIR` | Screenshot folder used by `screenshot.sh` | `~/Images/Screenshots` |
+| `ROFI_SCREENSHOT_EDITOR` | Editor opened after a capture: `satty`, `swappy`, `flameshot`, or any command using `%f`/`%o` | `satty` |
+| `ROFI_RECORDING_DIR` | Folder where screen recordings are saved | `~/Vidéos/ScreenRecords` |
+| `ROFI_DOWNLOADS_DIR` | Folder opened by the **Downloads** tile of the control center | `~/Téléchargements` |
+| `ROFI_AVATAR_DIR` | Folder holding avatar images (`avatar.jpg` is shown in the control center; clicking the avatar opens this folder) | `~/.faces` |
+| `ROFI_PHONE_CMD` | Command run by the **Phone Connect** tile (e.g. `flatpak run mg.diary.linksy.Linksy`, `kdeconnect-app`) | Linksy Flatpak |
+| `ROFI_SYSMON_CMD` | Command run by the **System Monitor** tile (e.g. `kitty -1 -e btop`, `foot btop`) | `kitty -1 -e btop` |
+| `ROFI_BATTERY_APP_CMD` | Command run by the gear (**Settings**) button of the battery/power-profile menu (e.g. `kitty -- sudo powertop`, `foot -e sudo powertop`, `xfce4-power-manager-settings`) | `flatpak run com.github.d4nj1.tlpui` |
+| `ROFI_LOCK_CMD` | Screen locker command used by Super+L / power menu (e.g. `prism-lock`, `swaylock`, `hyprlock`, `i3lock -c 000000`) | `~/.local/bin/prism-lock` |
+| `ROFI_LOCK_SLEEP_CMD` | Locker command run before suspend (must fork/return so the lock is active before sleeping) | `~/.local/bin/prism-lock -f` |
+| `ROFI_LOCK_HIBERNATE_CMD` | Locker command run before hibernate (must fork/return so the lock is active before sleeping) | `~/.local/bin/prism-lock -f` |
+| `ROFI_OCR_LANG` | Tesseract languages passed to OCR (e.g. `fra+eng`, `eng`, `ara+eng`) | `fra+eng+de+it+ara` |
+| `ROFI_OSD_CLIENT` | SwayOSD helper script used for on-screen feedback | `~/.config/mango/scripts/swayosd-focused.sh` |
+| `ROFI_QUICKSCREENSHOT_CONFIG` | Path to `quickScreenShot`'s `config.json` (exported for hooks) | `~/.config/quickshell/quickScreenShot/config.json` |
+
+### Folder layout
+
+- `rofi/modules/*.rasi` — rofi themes (control center, clipboard, screenshot, translate, applets…). `config.rasi` imports the split launcher sub-themes (`window.rasi`, `mainbox.rasi`, …), while `launcher.rasi` is the standalone theme used by `scripts/launcher.sh`.
+- `rofi/scripts/` — applet scripts (`launcher.sh`, `control-center.sh`, `clipboard.sh`, `screenshot.sh`, `translate.sh`, `rofipaper.sh`, …), helper libraries in `scripts/lib/` and wallpaper backends in `scripts/walls/`.
+- `rofi/scripts/window-picker.qml` and `record-overlay.qml` — Quickshell overlays used by screenshots/recording.
+- `rofi/assets/` — Feather icons, emoji data and generated images (`side.jpg`, `powermenu.jpg` are refreshed by `scripts/side-image.sh` after wallpaper changes).
+- `rofi/colors.rasi`, `rofi/matugen.rasi`, `rofi/settings.conf` and `rofi/locales/` stay at the root of `rofi/`.
+
+### Languages
+
+Translations are simple bash catalogues stored in `rofi/locales/<lang>.sh` (`en` is built into the scripts as the fallback). Each file contains a `ROFI_TRANSLATIONS` associative array mapping the English source string to its translation; the shared `t "<English text>"` helper falls back to English for any missing key. To add or fix a language, copy `locales/fr.sh`, translate the values (keep `%s` placeholders intact) and set `ROFI_LANG` in `settings.conf`.
+
+`swayosd-focused.sh` is not strictly required: if its path is missing, applets either fall back to plain `notify-send` or skip OSD feedback.
 
 ---
 
@@ -195,7 +246,7 @@ chmod +x install.sh
 ./install.sh
 ```
 
-The installer backs up any existing `$HOME/.config/rofi` directory (to `$HOME/.config/rofi.bak.<timestamp>`), preserves any existing `colors.rasi` if present, copies the configuration to `$HOME/.config/rofi`, and marks all scripts executable.
+The installer backs up any existing `$HOME/.config/rofi` directory (to `$HOME/.config/rofi.bak.<timestamp>`), preserves any existing `colors.rasi` and `settings.conf` if present, copies the configuration to `$HOME/.config/rofi`, and marks all scripts executable.
 
 ### Manual Install
 
@@ -214,10 +265,10 @@ chmod +x "$HOME/.config/rofi/scripts/walls/"*.sh
 
 ```ini
 # rofiLauncher
-bindn=SUPER,space,spawn,bash $HOME/.config/rofi/scripts/launcher.sh
+bindn=ALT,space,spawn,bash $HOME/.config/rofi/scripts/launcher.sh
 
 # Control Center
-bindn=SUPER,C,spawn,bash $HOME/.config/rofi/scripts/control-center.sh
+bindn=SUPER,space,spawn,bash $HOME/.config/rofi/scripts/control-center.sh
 
 # rofiPowerMenu
 bindn=SUPER,L,spawn,bash $HOME/.config/rofi/scripts/powermenu.sh
@@ -226,8 +277,15 @@ bindn=SUPER,L,spawn,bash $HOME/.config/rofi/scripts/powermenu.sh
 bindn=SUPER,period,spawn,bash $HOME/.config/rofi/scripts/emoji.sh
 
 # Calculator / Wallpapers
-bindn=SUPER,equal,spawn,bash $HOME/.config/rofi/scripts/calculator.sh
+bindn=SUPER,C,spawn,bash $HOME/.config/rofi/scripts/calculator.sh
 bindn=SUPER+ALT,W,spawn,bash $HOME/.config/rofi/scripts/rofipaper.sh local
+
+# Clipboard / Screenshots
+bindn=SUPER,V,spawn,bash $HOME/.config/rofi/scripts/clipboard.sh
+bind=NONE,Print,spawn,bash $HOME/.config/rofi/scripts/screenshot.sh
+
+# Rofi style toggle (transparency + blur)
+bind=SUPER+ALT,space,spawn,bash $HOME/.config/rofi/scripts/style-toggle.sh
 ```
 
 ---

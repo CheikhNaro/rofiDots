@@ -4,7 +4,11 @@
 ## Row 1: add, previous, pause, next, repeat, random
 ## Row 2: clear, rewind, stop, forward, enqueue, queue
 
-theme="$HOME/.config/rofi/modules/applets/media.rasi"
+ROFI_CONFIG_DIR="${ROFI_CONFIG_DIR:-$HOME/.config/rofi}"
+# shellcheck source=/dev/null
+source "$ROFI_CONFIG_DIR/scripts/lib/settings.sh"
+
+theme="$HOME/.config/rofi/modules/media.rasi"
 src_icons="$HOME/.config/rofi/assets/feather-icons"
 cache_icons="${XDG_CACHE_HOME:-$HOME/.cache}/rofi/media-icons"
 colors_file="$HOME/.config/rofi/colors.rasi"
@@ -113,9 +117,13 @@ fetch_track_cover() {
 # Sets $cover to the banner of the current track. rofi caches images by path,
 # so each track needs its own file name.
 update_cover() {
-	local key source
+	local key source fallback_sig
+	# Include the fallback's mtime/size so a wallpaper change invalidates
+	# cached banners that were generated without album art.
+	fallback_sig="$(stat -c '%Y:%s' "$fallback_cover" 2>/dev/null)"
 	key="$(playerctl metadata --format '{{mpris:artUrl}}|{{xesam:url}}|{{title}}' 2>/dev/null | md5sum)"
-	cover="$cover_cache/banner-${key%% *}.png"
+	key="${key%% *}-$(printf '%s' "$fallback_sig" | md5sum | cut -d' ' -f1)"
+	cover="$cover_cache/banner-${key}.png"
 	[ -s "$cover" ] && return
 	mkdir -p "$cover_cache"
 	track_cover=""
@@ -158,7 +166,7 @@ SVG
 	for svg in contract-delete rewind stop-circle fast-forward add-notes list; do
 		[ "$cached" = "$fg" ] && [ -s "$cache_icons/$svg.svg" ] && continue
 		if [ ! -f "$src_icons/$svg.svg" ]; then
-			notify_msg "Missing icon: $src_icons/$svg.svg"
+			notify_msg "$(t "Missing icon: %s" "$src_icons/$svg.svg")"
 			continue
 		fi
 		sed -E "s/currentColor/$fg/g; s/fill=\"(#[0-9a-fA-F]+|black|white)\"/fill=\"$fg\"/g" \
@@ -180,7 +188,7 @@ play_pause() {
 	if [ "$(playerctl status 2>/dev/null)" = "Playing" ]; then
 		notify_track
 	else
-		notify_msg "  Load a track in the player"
+		notify_msg "  $(t "Load a track in the player")"
 	fi
 }
 
@@ -192,7 +200,7 @@ toggle_shuffle() {
 	sleep 0.3
 	after="$(playerctl shuffle 2>/dev/null)"
 	if [ -z "$after" ] || [ "$before" = "$after" ]; then
-		notify_msg "This player does not support controlling shuffle mode"
+		notify_msg "$(t "This player does not support controlling shuffle mode")"
 	fi
 }
 
@@ -237,18 +245,23 @@ clear_queue() {
 	local current
 	if mpv_cmd playlist-clear >/dev/null; then
 		current="$(mpv_cmd get_property path)" && printf '%s\n' "$current" > "$playlist"
-		notify_msg "Queue cleared"
+		notify_msg "$(t "Queue cleared")"
 	else
-		notify_msg "No queue: start playback from this applet"
+		notify_msg "$(t "No queue: start playback from this applet")"
 	fi
 }
 
 # System media folder (whatever the language), otherwise common names
 find_media_dir() {
 	local d
+	# 1. Folder chosen in ~/.config/rofi/settings.conf
+	d="$ROFI_MUSIC_DIR"
+	[ -d "$d" ] && { echo "$d"; return; }
+	# 2. System media folder (whatever the language)
 	d="$(xdg-user-dir media 2>/dev/null)"
 	[[ -d $d && ${d%/} != "$HOME" ]] && { echo "$d"; return; }
-	for d in "$HOME/media" "$HOME/Musique"; do
+	# 3. Common fallback names
+	for d in "$HOME/media" "$HOME/Musique" "$HOME/Music"; do
 		[ -d "$d" ] && { echo "$d"; return; }
 	done
 	echo "$HOME"
@@ -261,7 +274,7 @@ find_audio() {	# all audio files in a file or folder
 
 start_mpv() {	# plays the playlist, replacing the previously launched mpv
 	local old p i
-	command -v mpv >/dev/null || { notify-send "media" "Install mpv and mpv-mpris"; return 1; }
+	command -v mpv >/dev/null || { notify-send "media" "$(t "Install mpv and mpv-mpris")"; return 1; }
 	old="$(cat "$pid_file" 2>/dev/null)"
 	[ -n "$old" ] && [ "$(cat "/proc/$old/comm" 2>/dev/null)" = mpv ] && kill "$old"
 	# some distributions (Void...) install mpris.so outside the folders
@@ -280,7 +293,7 @@ start_mpv() {	# plays the playlist, replacing the previously launched mpv
 		printf '%s' "$p" > "$last_file"
 		return 0
 	done
-	notify-send "media" "mpv is not controllable: check that mpv-mpris is installed"
+	notify-send "media" "$(t "mpv is not controllable: check that mpv-mpris is installed")"
 }
 
 # ---------- Browser (script mode: window stays open) ----------
@@ -298,6 +311,28 @@ toggle_selected() {
 	fi
 }
 
+# True if every audio file of the folder (subfolders included) is checked
+folder_checked() {
+	local files
+	# cheap test first: avoids scanning folders with nothing checked
+	grep -qF -- "${1%/}/" "$sel_file" 2>/dev/null || return 1
+	files="$(find_audio "$1" | tr '\0' '\n')"
+	[ -n "$files" ] && ! grep -qvxF -f "$sel_file" <<<"$files"
+}
+
+# Checks every audio file of the folder, or unchecks them if all are checked
+toggle_folder() {
+	local files
+	files="$(find_audio "$1" | tr '\0' '\n')"
+	[ -n "$files" ] || { notify_msg "$(t "No audio files found")"; return; }
+	if folder_checked "$1"; then
+		grep -vxF -f <(printf '%s\n' "$files") "$sel_file" > "$sel_file.tmp"
+	else
+		{ cat "$sel_file"; printf '%s\n' "$files"; } | awk '!seen[$0]++' > "$sel_file.tmp"
+	fi
+	mv -f -- "$sel_file.tmp" "$sel_file"
+}
+
 # label, action or path ; mémorise le numéro de la ligne cliquée
 entry() {
 	printf '%s\0info\x1f%s\n' "$1" "$2"
@@ -313,16 +348,16 @@ print_browser() {
 	# la liste est préparée d’abord pour connaître le numéro de la ligne cliquée
 	local list="$sel_file.list"
 	{
-	entry "󰁭  Parent folder" up
-	if [ "${ROFI_media_ENQUEUE:-}" = 1 ]; then entry "󰐒  Add to queue (${count:-0})" play
-	else entry "▶  Play selection (${count:-0})" play; fi
-	if is_selected "$dir"; then entry "  All this folder (checked)" mark
-	else entry "󰝣  Check this entire folder" mark; fi
+	entry "󰁭  $(t "Parent folder")" up
+	if [ "${ROFI_media_ENQUEUE:-}" = 1 ]; then entry "󰐒  $(t "Add to queue (%s)" "${count:-0}")" play
+	else entry "▶  $(t "Play selection (%s)" "${count:-0}")" play; fi
+	if folder_checked "$dir"; then entry "  $(t "All this folder (checked)")" mark
+	else entry "󰝣  $(t "Check this entire folder")" mark; fi
 
 	shopt -s nullglob nocasematch
 	for p in "${dir%/}"/*/; do
 		p="${p%/}"; label="󰉋  ${p##*/}/"
-		is_selected "$p" && label="$label "
+		folder_checked "$p" && label="$label "
 		entry "$label" "$p"
 	done
 	for p in "${dir%/}"/*; do
@@ -333,7 +368,7 @@ print_browser() {
 	shopt -u nullglob nocasematch
 	} > "$list"
 
-	printf '\0prompt\x1fmedia\n'
+	printf '\0prompt\x1f%s\n' "$(t "Media")"
 	printf '\0message\x1f%s\n' "$(printf '%s' "$dir" | sed 's/&/\&amp;/g; s/</\&lt;/g')"
 	printf '\0no-custom\x1ftrue\n'
 	# rofi applique le keep-selection de la liste précédente : toujours à true,
@@ -357,7 +392,7 @@ browse_action() {
 					setsid -f "$self" "$mode" >/dev/null 2>&1
 				return
 			fi ;;
-		mark) toggle_selected "$dir" ;;
+		mark) toggle_folder "$dir" ;;
 		up)   dirname "$dir" > "$dir_file"; ROFI_INFO="" ;;
 		*)    if [ -d "$ROFI_INFO" ]; then
 		          printf '%s\n' "$ROFI_INFO" > "$dir_file"; ROFI_INFO=""
@@ -369,6 +404,10 @@ browse_action() {
 }
 
 # theme of the list views (browser and queue)
+# mouse wheel and touchpad = Up/Down arrows, so that the list loops
+list_keys=(-ml-row-up '' -ml-row-down ''
+	-kb-row-up 'Up,Control+p,ScrollUp' -kb-row-down 'Down,Control+n,ScrollDown')
+
 list_theme='mainbox { children: [ "inputbar", "message", "listview" ]; }
 			inputbar { background-image: none; background-color: @bg-alt; padding: 6px; spacing: 10px;
 				border: 2px solid; border-color: @accent; border-radius: 10px;
@@ -378,9 +417,10 @@ list_theme='mainbox { children: [ "inputbar", "message", "listview" ]; }
 			entry { expand: true; padding: 8px 4px; font: "JetBrainsMono Nerd Font 14"; vertical-align: 0.5;
 				background-color: transparent; text-color: @fg; cursor: text;
 				placeholder: "Search a file or a folder ..."; placeholder-color: @fg; }
-			listview { columns: 1; lines: 12; spacing: 4px; fixed-height: false; scrollbar: false; }
+			listview { columns: 1; lines: 12; spacing: 4px; fixed-height: false; flow: vertical; hover-select: true; scrollbar: true; cycle: true; }
 			element { padding: 6px 10px; children: [ "element-text" ]; }
-			element-text { font: "JetBrainsMono Nerd Font Bold 14"; background-color: transparent; text-color: inherit; }'
+			element-text { font: "JetBrainsMono Nerd Font Bold 14"; background-color: transparent; text-color: inherit; }
+			scrollbar { handle-width: 2px; handle-color: @accent; background-color: @bg-alt; border-radius: 999px; margin: 0px 0px 0px 8px; }'
 
 open_browser() {
 	local dir
@@ -388,8 +428,8 @@ open_browser() {
 	printf '%s\n' "$dir" > "$dir_file"
 	: > "$sel_file"
 	ROFI_media_BROWSE=1 exec rofi -show media -modes "media:$self" -i \
-		-no-hover-select -me-select-entry '' -me-accept-entry MousePrimary -theme "$theme" \
-		-theme-str "$list_theme"
+		hover-select -me-select-entry '' -me-accept-entry MousePrimary -theme "$theme" \
+		-theme-str "$list_theme" "${list_keys[@]}"
 }
 
 # audio files of the selection, one per line, without duplicates
@@ -404,7 +444,7 @@ play_selection() {
 	mkdir -p "$cover_cache"
 	collect_selection > "$playlist"
 	if [ ! -s "$playlist" ]; then
-		notify-send "media" "No audio files found"
+		notify-send "media" "$(t "No audio files found")"
 		return 1
 	fi
 	start_mpv
@@ -419,17 +459,17 @@ enqueue_selection() {
 		printf '%s\n' "$f" >> "$playlist"
 		(( n++ ))
 	done < <(collect_selection)
-	notify_msg "$n track(s) added to the queue"
+	notify_msg "$(t "%s track(s) added to the queue" "$n")"
 }
 
 # ---------- Queue view ----------
 print_queue() {
 	local i cur name mark row_nb=1 current_row=0
-	printf '\0prompt\x1fqueue\n'
-	printf '\0message\x1fQueue (click a track to play it)\n'
+	printf '\0prompt\x1f%s\n' "$(t "Queue")"
+	printf '\0message\x1f%s\n' "$(t "Queue (click a track to play it)")"
 	printf '\0no-custom\x1ftrue\n'
 	printf '\0keep-selection\x1ftrue\n'
-	printf '󰁮  Back to controls\0info\x1fback\n'
+	printf '󰁮  %s\0info\x1fback\n' "$(t "Back to controls")"
 	while IFS=$'\t' read -r i cur name; do
 		mark="󰎇"
 		[ "$cur" = 1 ] && { mark="▶"; current_row=$row_nb; }
@@ -450,6 +490,20 @@ queue_action() {
 	mpv_cmd set pause no >/dev/null
 	sleep 0.2
 	print_queue
+}
+
+# Actually stops the current player (mpv closes completely)
+stop_media() {
+	local pid
+	if [ -n "$PLAYER" ]; then
+		playerctl stop
+	else
+		# mpv launched by this applet but invisible to playerctl
+		pid="$(cat "$pid_file" 2>/dev/null)"
+		[ -n "$pid" ] && [ "$(cat "/proc/$pid/comm" 2>/dev/null)" = mpv ] && kill "$pid"
+	fi
+	sleep 0.3
+	pick_player	# the stopped player may be gone: show the next one
 }
 
 do_action() {
@@ -473,19 +527,14 @@ do_action() {
 		clear)    clear_queue ;;
 		rewind)   playerctl position 10- ;;
 		forward)  playerctl position 10+ ;;
-		stop)
-			# mpv quits on a real stop: pause at 0:00 to keep the queue
-			case "$PLAYER" in
-				mpv*) playerctl pause; playerctl position 0 ;;
-				*)    playerctl stop ;;
-			esac ;;
+		stop)     stop_media ;;
 		enqueue)
 			env -u ROFI_RETV -u ROFI_INFO -u ROFI_DATA \
 				setsid -f "$self" --browse-add >/dev/null 2>&1
 			exit 0 ;;
 		queue)
 			if ! mpv_alive; then
-				notify_msg "No queue: start playback from this applet"
+				notify_msg "$(t "No queue: start playback from this applet")"
 			else
 				env -u ROFI_RETV -u ROFI_INFO -u ROFI_DATA \
 					setsid -f "$self" --queue >/dev/null 2>&1
@@ -495,7 +544,7 @@ do_action() {
 	sleep 0.2	# let the player update its state
 }
 
-row() { printf '%s\0icon\x1f%s/%s.svg\n' "$1" "$cache_icons" "$2"; }
+row() { printf '%s\0icon\x1f%s/%s.svg\x1finfo\x1f%s\n' "$1" "$cache_icons" "$3" "$2"; }
 
 # seconds -> m:ss (or h:mm:ss)
 fmt_time() {
@@ -549,20 +598,20 @@ print_menu() {
 	local status artist title prompt mesg pause_icon=play repeat_icon=arrow-right active=""
 	status="$(playerctl status 2>/dev/null)"
 	if [ -z "$status" ]; then
-		prompt="Nothing playing ..."
-		mesg="No active media player"
+		prompt="$(t "Nothing playing ...")"
+		mesg="$(t "No active media player")"
 		# explains why media launched here does not show up
 		local pid
 		pid="$(cat "$pid_file" 2>/dev/null)"
 		if ! command -v playerctl >/dev/null; then
-			mesg="Install playerctl"
+			mesg="$(t "Install playerctl")"
 		elif [ -n "$pid" ] && [ "$(cat "/proc/$pid/comm" 2>/dev/null)" = mpv ]; then
-			mesg="mpv plays without MPRIS: install mpv-mpris"
+			mesg="$(t "mpv plays without MPRIS: install mpv-mpris")"
 		fi
 	else
 		artist="$(playerctl metadata artist 2>/dev/null)"
 		title="$(playerctl metadata title 2>/dev/null)"
-		prompt="${artist:-Media}$(track_time)"
+		prompt="${artist:-$(t "Media")}$(track_time)"
 		local name="${PLAYER%%.instance*}"
 		mesg="${title:+$title :: }$status  [${name##*.}]"
 	fi
@@ -590,18 +639,18 @@ print_menu() {
 	printf '\0keep-selection\x1ftrue\n'
 	printf '\0no-custom\x1ftrue\n'
 
-	row add add
-	row previous skip-back
-	row pause "$pause_icon"
-	row next skip-forward
-	row repeat "$repeat_icon"
-	row random shuffle
-	row clear contract-delete
-	row rewind rewind
-	row stop stop-circle
-	row forward fast-forward
-	row enqueue add-notes
-	row queue list
+	row "$(t "Add")" add add
+	row "$(t "Previous")" previous skip-back
+	row "$(t "Pause")" pause "$pause_icon"
+	row "$(t "Next")" next skip-forward
+	row "$(t "Repeat")" repeat "$repeat_icon"
+	row "$(t "Random")" random shuffle
+	row "$(t "Clear")" clear contract-delete
+	row "$(t "Rewind")" rewind rewind
+	row "$(t "Stop")" stop stop-circle
+	row "$(t "Forward")" forward fast-forward
+	row "$(t "Enqueue")" enqueue add-notes
+	row "$(t "Queue")" queue list
 }
 
 self="$(readlink -f "$0")"
@@ -617,7 +666,7 @@ if [ -n "$ROFI_RETV" ]; then
 		exit 0
 	fi
 	pick_player
-	[ "$ROFI_RETV" = 1 ] && do_action "$1"
+	[ "$ROFI_RETV" = 1 ] && do_action "${ROFI_INFO:-$1}"
 	print_menu
 	exit 0
 fi
@@ -634,7 +683,7 @@ case "$1" in
 		wait_rofi
 		ROFI_media_QUEUE=1 exec rofi -show media -modes "media:$self" -i \
 			-no-hover-select -me-select-entry '' -me-accept-entry MousePrimary \
-			-theme "$theme" -theme-str "$list_theme" ;;
+			-theme "$theme" -theme-str "$list_theme" "${list_keys[@]}" ;;
 	--play|--enqueue|--controls)
 		if [ "$1" = --play ]; then play_selection || exit 1; fi
 		if [ "$1" = --enqueue ]; then enqueue_selection || exit 1; fi
@@ -645,10 +694,8 @@ case "$1" in
 esac
 
 # Launch from the terminal or shortcut
-if [ "${ROFI_FROM_CONTROL_CENTER:-}" != 1 ] && pgrep -x rofi > /dev/null; then
-	pkill -x rofi
-	exit 0
-fi
+# Toggle / switch: close this menu or another open rofi
+rofi_toggle '-show media'
 
 build_icons
 pick_player
@@ -659,7 +706,7 @@ if command -v wtype >/dev/null; then
 		wtype -k F24
 	done ) >/dev/null 2>&1 &
 else
-	notify_msg "Install wtype to animate the progress bar"
+	notify_msg "$(t "Install wtype to animate the progress bar")"
 fi
 exec rofi -show media -modes "media:$self" \
     -hover-select \

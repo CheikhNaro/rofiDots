@@ -6,8 +6,7 @@ Builds the emoji category files with:
 2. The official Emojilib library in English
 3. Official French country names for all flags
 4. Accented and unaccented variants for every French word
-5. Each tab puts its own emojis FIRST (per-category display when unfiltered),
-   followed by emojis from all other categories (unified global search from any tab).
+5. Each category tab lists only its own emojis; all.txt is the global search tab
 """
 
 import os, json, re, unicodedata, urllib.request
@@ -132,20 +131,15 @@ def main():
     # List of all ordered categories
     categories = ["people", "animals", "nature", "food", "activity", "travel", "objects", "symbols", "flags"]
 
-    for cat in categories:
+    # One file per category, containing only its own emojis
+    for cat in categories + ["all"]:
         out_path = os.path.join(CATEGORIES_DIR, f"{cat}.txt")
-        # Emojis of this category first
-        primary = [e["line"] for e in emoji_records if e["category"] == cat]
-        # All other emojis second for unified global search
-        secondary = [e["line"] for e in emoji_records if e["category"] != cat]
+        lines = [e["line"] for e in emoji_records if cat in ("all", e["category"])]
 
         with open(out_path, "wb") as f:
-            for l in primary:
-                f.write(l.encode("utf-8"))
-            for l in secondary:
-                f.write(l.encode("utf-8"))
+            f.write("".join(lines).encode("utf-8"))
 
-        print(f"  {cat:10s}: {len(primary):3d} primary + {len(secondary):4d} secondary -> {out_path}", flush=True)
+        print(f"  {cat:10s}: {len(lines):4d} emojis -> {out_path}", flush=True)
 
     print("\nDone successfully!", flush=True)
 

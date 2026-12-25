@@ -2,11 +2,15 @@
 
 ## Rofi: brightness and night mode (brightnessctl, wlsunset)
 
-theme="$HOME/.config/rofi/modules/applets/brightness.rasi"
+ROFI_CONFIG_DIR="${ROFI_CONFIG_DIR:-$HOME/.config/rofi}"
+# shellcheck source=/dev/null
+source "$ROFI_CONFIG_DIR/scripts/lib/settings.sh"
+
+theme="$HOME/.config/rofi/modules/brightness.rasi"
 src_icons="$HOME/.config/rofi/assets/feather-icons"
 cache_icons="${XDG_CACHE_HOME:-$HOME/.cache}/rofi/brightness-icons"
 colors_file="$HOME/.config/rofi/colors.rasi"
-osd_client="$HOME/.config/mango/scripts/swayosd-focused.sh"
+osd_client="$ROFI_OSD_CLIENT"
 runtime="${XDG_RUNTIME_DIR:-/tmp}/rofi-nightlight-${UID}"
 tempfile="$runtime/temp"
 lastfile="$runtime/last"
@@ -92,9 +96,9 @@ toggle_night() {
 show_temp_osd() {
 	local message
 	if is_active; then
-		message="Night mode active · $(cur_temp) K"
+		message="$(t "Night mode active · %s K" "$(cur_temp)")"
 	else
-		message="Night mode setting · $(cur_temp) K"
+		message="$(t "Night mode setting · %s K" "$(cur_temp)")"
 	fi
 	"$osd_client" --custom-message "$message" --custom-icon weather-clear-night
 }
@@ -118,10 +122,10 @@ do_action() {
 		toggle-night)
 			if is_active; then
 				toggle_night
-				"$osd_client" --custom-message "Night mode disabled" --custom-icon weather-clear
+				"$osd_client" --custom-message "$(t "Night mode disabled")" --custom-icon weather-clear
 			else
 				toggle_night
-				"$osd_client" --custom-message "Night mode enabled · $(cur_temp) K" --custom-icon weather-clear-night
+				"$osd_client" --custom-message "$(t "Night mode enabled · %s K" "$(cur_temp)")" --custom-icon weather-clear-night
 			fi ;;
 		temperature-up)   adjust_temp "-$step"; show_temp_osd ;;
 		temperature-down) adjust_temp "$step"; show_temp_osd ;;
@@ -148,10 +152,10 @@ print_menu() {
 	fi
 
 	if is_active; then
-		mesg="Night mode on  ·  temperature $(cur_temp) K"
+		mesg="$(t "Night mode on  ·  temperature %s K" "$(cur_temp)")"
 		active=2
 	else
-		mesg="Night mode off  ·  setting $(cur_temp) K"
+		mesg="$(t "Night mode off  ·  setting %s K" "$(cur_temp)")"
 	fi
 
 	printf '\0prompt\x1f%s\n' "$prompt"
@@ -180,11 +184,8 @@ if [ -n "$ROFI_RETV" ]; then
 	exit 0
 fi
 
-# Toggle: close rofi if already open
-if [ "${ROFI_FROM_CONTROL_CENTER:-}" != 1 ] && pgrep -x rofi > /dev/null; then
-	pkill -x rofi
-	exit 0
-fi
+# Toggle / switch: close this menu or another open rofi
+rofi_toggle '-show brightness'
 
 build_icons
 exec rofi -show brightness -modes "brightness:$(readlink -f "$0")" \
