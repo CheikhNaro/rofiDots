@@ -114,7 +114,7 @@ sudo pacman -S rofi rofi-calc wl-clipboard cliphist pango wtype jq imagemagick c
 | Media | `playerctl` + `mpv` + `mpv-mpris` | `playerctl` `mpv` `mpv-mpris` | `playerctl` `mpv` `mpv-mpris` | `playerctl` `mpv` `mpv-mpris` | `playerctl` `mpv` `mpv-mpris` |
 | Calendar | `khal` + `vdirsyncer` | `khal` `vdirsyncer` | `khal` `vdirsyncer` | `khal` `vdirsyncer` | `khal` `vdirsyncer` |
 | Pomodoro sound | `paplay` (PulseAudio) or `pw-play` (PipeWire) | `pulseaudio` / `pipewire` | `pulseaudio-utils` / `pipewire-bin` | `pulseaudio-utils` / `pipewire-utils` | `pulseaudio` / `pipewire` |
-| Color picker | `iris` | external binary (not packaged) | external binary | external binary | external binary |
+| Color picker | `iris` | bundled in `local-bin/` → `~/.local/bin/iris` | same | same | same |
 | QR generation | `qrencode` | `qrencode` | `qrencode` | `qrencode` | `qrencode` |
 | QR scan | `zbarimg` (`zbar`) | `zbar` | `zbar-tools` | `zbar` | `zbar` |
 | Screenshots/OCR/Lens | `grim` + `slurp` + `jq` | `grim` `slurp` | `grim` `slurp` | `grim` `slurp` | `grim` `slurp` |
@@ -170,7 +170,7 @@ sudo pacman -S networkmanager bluez wireplumber brightnessctl wlsunset \
 | Tool | Link | Used for |
 |---|---|---|
 | iris | https://github.com/CheikhNaro/iris | Color picker applet |
-| prism-lock | https://github.com/Hellcat5011/prism-lock | Lockscreen palette integration (`rofipaper`) |
+| prism-lock | https://github.com/Hellcat5011/prism-lock | Lockscreen palette integration (`rofipaper`; bundled in `local-bin/`) |
 | matugen | https://github.com/InioX/matugen | Theme/color generation |
 | awww | https://codeberg.org/LGFae/awww | Wallpaper daemon |
 | gpu-screen-recorder | https://flathub.org/fr/apps/com.dec05eba.gpu_screen_recorder | Screen recording |
@@ -183,7 +183,7 @@ sudo pacman -S networkmanager bluez wireplumber brightnessctl wlsunset \
 
 Notes:
 - All user-facing settings live in **one file**: `~/.config/rofi/settings.conf` (see [Configuration](#configuration)). Every script reads it through `scripts/lib/settings.sh`.
-- `iris` is a local external color-picker binary (not in distro repositories). Without it, the color picker button does nothing.
+- `iris` is bundled in `local-bin/` and installed to `~/.local/bin/iris` (not packaged by distros). Without it, the color picker button does nothing.
 - `gpu-screen-recorder`, `awww` and `matugen` are available natively on Void Linux; on Debian/Fedora/Arch fetch them from upstream or your distro/AUR repositories.
 - **Clipboard history** needs two watch daemons started at login (mangoWM `autostart.conf`):
   ```ini
@@ -212,7 +212,7 @@ Edit **`~/.config/rofi/settings.conf`** — the only file you need to change aft
 | `ROFI_PHONE_CMD` | Command run by the **Phone Connect** tile (e.g. `flatpak run mg.diary.linksy.Linksy`, `kdeconnect-app`) | Linksy Flatpak |
 | `ROFI_SYSMON_CMD` | Command run by the **System Monitor** tile (e.g. `kitty -1 -e btop`, `foot btop`) | `kitty -1 -e btop` |
 | `ROFI_BATTERY_APP_CMD` | Command run by the gear (**Settings**) button of the battery/power-profile menu (e.g. `kitty -- sudo powertop`, `foot -e sudo powertop`, `xfce4-power-manager-settings`) | `flatpak run com.github.d4nj1.tlpui` |
-| `ROFI_LOCK_CMD` | Screen locker command used by Super+L / power menu (e.g. `prism-lock`, `swaylock`, `hyprlock`, `i3lock -c 000000`) | `~/.local/bin/prism-lock` |
+| `ROFI_LOCK_CMD` | Screen locker command used by Super+L / power menu (e.g. `prism-lock`, `swaylock`, `hyprlock`, `i3lock -c 000000`) | `~/.local/bin/prism-lock` (bundled in `local-bin/`) |
 | `ROFI_LOCK_SLEEP_CMD` | Locker command run before suspend (must fork/return so the lock is active before sleeping) | `~/.local/bin/prism-lock -f` |
 | `ROFI_LOCK_HIBERNATE_CMD` | Locker command run before hibernate (must fork/return so the lock is active before sleeping) | `~/.local/bin/prism-lock -f` |
 | `ROFI_OCR_LANG` | Tesseract languages passed to OCR (e.g. `fra+eng`, `eng`, `ara+eng`) | `fra+eng+de+it+ara` |
@@ -227,6 +227,7 @@ Edit **`~/.config/rofi/settings.conf`** — the only file you need to change aft
 - `rofi/assets/` — Feather icons, emoji data and generated images (`side.jpg`, `powermenu.jpg` are refreshed by `scripts/side-image.sh` after wallpaper changes).
 - `rofi/colors.rasi`, `rofi/matugen.rasi`, `rofi/settings.conf` and `rofi/locales/` stay at the root of `rofi/`.
 - `faces/` — avatar images installed to `~/.faces` (the control center shows `avatar.jpg`; clicking the avatar opens `ROFI_AVATAR_DIR`).
+- `local-bin/` — helper binaries installed to `~/.local/bin`: `iris` (color picker), `prism-lock` (lock command), `quickpaper` (wallpaper picker called by the control center).
 
 ### Languages
 
@@ -247,7 +248,7 @@ chmod +x install.sh
 ./install.sh
 ```
 
-The installer backs up any existing `$HOME/.config/rofi` directory (to `$HOME/.config/rofi.bak.<timestamp>`), preserves any existing `colors.rasi` and `settings.conf` if present, copies the configuration to `$HOME/.config/rofi`, installs the bundled avatar images (`faces/` → `$HOME/.faces`, backing up any existing `~/.faces`), installs fonts, and marks all scripts executable.
+The installer backs up any existing `$HOME/.config/rofi` directory (to `$HOME/.config/rofi.bak.<timestamp>`), preserves any existing `colors.rasi` and `settings.conf` if present, copies the configuration to `$HOME/.config/rofi`, installs the bundled avatar images (`faces/` → `$HOME/.faces`, backing up any existing `~/.faces`), installs the bundled binaries (`local-bin/` → `$HOME/.local/bin`: `iris`, `prism-lock`, `quickpaper`), installs fonts, and marks all scripts executable.
 
 ### Manual Install
 
@@ -255,6 +256,8 @@ The installer backs up any existing `$HOME/.config/rofi` directory (to `$HOME/.c
 mkdir -p "$HOME/.config" "$HOME/.local/share/fonts/rofiDots"
 cp -a rofi "$HOME/.config/rofi"
 cp -a faces "$HOME/.faces"
+mkdir -p "$HOME/.local/bin"
+cp -a local-bin/. "$HOME/.local/bin/"
 cp -a rofi/fonts/. "$HOME/.local/share/fonts/rofiDots/"
 fc-cache -f "$HOME/.local/share/fonts/rofiDots"
 chmod +x "$HOME/.config/rofi/scripts/"*.sh "$HOME/.config/rofi/scripts/"*.py

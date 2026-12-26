@@ -49,6 +49,14 @@ if [ -d "$here/faces" ]; then
     echo "Installed avatar images to $faces_dest"
 fi
 
+# Install bundled local helpers/binaries (~/.local/bin: iris, prism-lock, quickpaper)
+if [ -d "$here/local-bin" ]; then
+    mkdir -p "$HOME/.local/bin"
+    cp -a "$here/local-bin/." "$HOME/.local/bin/"
+    find "$HOME/.local/bin" -maxdepth 1 -type f -exec chmod +x {} +
+    echo "Installed local helpers (iris, prism-lock, quickpaper) to $HOME/.local/bin"
+fi
+
 if [ -n "$saved_colors" ]; then
     cp "$saved_colors" "$dest/colors.rasi"
     rm -f "$saved_colors"
