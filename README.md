@@ -26,7 +26,7 @@ https://github.com/user-attachments/assets/8e239009-6a27-4671-8f9d-37a09d920325
 
 https://github.com/user-attachments/assets/403bd1ed-58ce-4492-9b39-db3628d3c7f8
 
-### Pomodoro & notification center
+### Clock (alarm, timer, stopwatch) & notification center
 
 https://github.com/user-attachments/assets/4ba12ecd-58ce-433a-837c-779b247eebc1
 
@@ -113,11 +113,11 @@ sudo pacman -S rofi rofi-calc wl-clipboard cliphist pango wtype jq imagemagick c
 | Clipboard history | `cliphist` + `wl-paste --watch` (see below) | `cliphist` | `cliphist` | `cliphist` | `cliphist` |
 | Media | `playerctl` + `mpv` + `mpv-mpris` | `playerctl` `mpv` `mpv-mpris` | `playerctl` `mpv` `mpv-mpris` | `playerctl` `mpv` `mpv-mpris` | `playerctl` `mpv` `mpv-mpris` |
 | Calendar | `khal` + `vdirsyncer` | `khal` `vdirsyncer` | `khal` `vdirsyncer` | `khal` `vdirsyncer` | `khal` `vdirsyncer` |
-| Pomodoro sound | `paplay` (PulseAudio) or `pw-play` (PipeWire) | `pulseaudio` / `pipewire` | `pulseaudio-utils` / `pipewire-bin` | `pulseaudio-utils` / `pipewire-utils` | `pulseaudio` / `pipewire` |
+| Clock / alarm sound (`clock.sh`, `assets/sounds/`) | `paplay` (PulseAudio) or `pw-play` (PipeWire) | `pulseaudio` / `pipewire` | `pulseaudio-utils` / `pipewire-bin` | `pulseaudio-utils` / `pipewire-utils` | `pulseaudio` / `pipewire` |
 | Color picker | `iris` | bundled in `local-bin/` → `~/.local/bin/iris` | same | same | same |
 | QR generation | `qrencode` | `qrencode` | `qrencode` | `qrencode` | `qrencode` |
 | QR scan | `zbarimg` (`zbar`) | `zbar` | `zbar-tools` | `zbar` | `zbar` |
-| Screenshots/OCR/Lens | `grim` + `slurp` + `jq` | `grim` `slurp` | `grim` `slurp` | `grim` `slurp` | `grim` `slurp` |
+| Screenshots/OCR/Lens | `grim` + `slurp` + `jq` + `wayfreeze` (frozen screen while choosing) | `grim` `slurp` `wayfreeze` | `grim` `slurp` `wayfreeze` | `grim` `slurp` `wayfreeze` | `grim` `slurp` `wayfreeze` |
 | Screenshot editor | `satty` (default), `swappy` or `flameshot` (`ROFI_SCREENSHOT_EDITOR`) | `satty` / `swappy` / `flameshot` | `satty` / `swappy` / `flameshot` | `satty` / `swappy` / `flameshot` | `satty` / `swappy` / `flameshot` |
 | Window picker (`screenshot.sh`) | `quickshell` (`qs`) | `quickshell` | upstream/source | upstream/source | `quickshell` |
 | DeepL translate applet | `curl` + `jq` + `wl-copy` + API key at `~/.config/deepl/api_key` | core + key | core + key | core + key | core + key |
@@ -190,6 +190,10 @@ Notes:
   exec_once=wl-paste --type text --watch ~/.config/rofi/scripts/clipboard.sh --store
   exec_once=wl-paste --type image --watch ~/.config/rofi/scripts/clipboard.sh --store
   ```
+- **Clock alarms** need the watcher daemon started at login:
+  ```sh
+  bash ~/.config/rofi/scripts/clock.sh daemon
+  ```
 - **DeepL translation** (`translate.sh`) reads the API key from `~/.config/deepl/api_key`; without a key the applet can still open DeepL in the browser.
 
 ---
@@ -224,7 +228,7 @@ Edit **`~/.config/rofi/settings.conf`** — the only file you need to change aft
 - `rofi/modules/*.rasi` — rofi themes (control center, clipboard, screenshot, translate, applets…). `config.rasi` imports the split launcher sub-themes (`window.rasi`, `mainbox.rasi`, …), while `launcher.rasi` is the standalone theme used by `scripts/launcher.sh`.
 - `rofi/scripts/` — applet scripts (`launcher.sh`, `control-center.sh`, `clipboard.sh`, `screenshot.sh`, `translate.sh`, `rofipaper.sh`, …), helper libraries in `scripts/lib/` and wallpaper backends in `scripts/walls/`.
 - `rofi/scripts/window-picker.qml` and `record-overlay.qml` — Quickshell overlays used by screenshots/recording.
-- `rofi/assets/` — Feather icons, emoji data and generated images (`side.jpg`, `powermenu.jpg` are refreshed by `scripts/side-image.sh` after wallpaper changes).
+- `rofi/assets/` — Feather icons, emoji data, alarm sounds (`assets/sounds/`) and generated images (`side.jpg`, `powermenu.jpg` are refreshed by `scripts/side-image.sh` after wallpaper changes).
 - `rofi/colors.rasi`, `rofi/matugen.rasi`, `rofi/settings.conf` and `rofi/locales/` stay at the root of `rofi/`.
 - `faces/` — avatar images installed to `~/.faces` (the control center shows `avatar.jpg`; clicking the avatar opens `ROFI_AVATAR_DIR`).
 - `local-bin/` — helper binaries installed to `~/.local/bin`: `iris` (color picker), `prism-lock` (lock command), `quickpaper` (wallpaper picker called by the control center).
