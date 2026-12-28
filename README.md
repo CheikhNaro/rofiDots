@@ -219,6 +219,7 @@ Edit **`~/.config/rofi/settings.conf`** — the only file you need to change aft
 | `ROFI_RECORDING_DIR` | Folder where screen recordings are saved | `~/Vidéos/ScreenRecords` |
 | `ROFI_DOWNLOADS_DIR` | Folder opened by the **Downloads** tile of the control center | `~/Téléchargements` |
 | `ROFI_AVATAR_DIR` | Folder holding avatar images (`avatar.jpg` is shown in the control center; clicking the avatar opens this folder) | `~/.faces` |
+| `ROFI_WALLPAPER_CMD` | Wallpaper picker run when clicking the control center banner (inputbar): `quickpaper`, `"$HOME/.config/rofi/scripts/rofipaper.sh"`, or any command line (empty = click disabled) | `quickpaper` |
 | `ROFI_PHONE_CMD` | Command run by the **Phone Connect** tile (e.g. `flatpak run mg.diary.linksy.Linksy`, `kdeconnect-app`) | Linksy Flatpak |
 | `ROFI_SYSMON_CMD` | Command run by the **System Monitor** tile (e.g. `kitty -1 -e btop`, `foot btop`) | `kitty -1 -e btop` |
 | `ROFI_BATTERY_APP_CMD` | Command run by the gear (**Settings**) button of the battery/power-profile menu (e.g. `kitty -- sudo powertop`, `foot -e sudo powertop`, `xfce4-power-manager-settings`) | `flatpak run com.github.d4nj1.tlpui` |
@@ -241,7 +242,7 @@ Edit **`~/.config/rofi/settings.conf`** — the only file you need to change aft
 
 ### Languages
 
-Translations are simple bash catalogues stored in `rofi/locales/<lang>.sh` (`en` is built into the scripts as the fallback). Each file contains a `ROFI_TRANSLATIONS` associative array mapping the English source string to its translation (425 keys covering menus, buttons, placeholders, notifications, DeepL messages and date/uptime labels); the shared `t "<English text>"` and `tvar <var> "<English text>"` helpers fall back to English for any missing key. All 7 bundled locales (`ar`, `de`, `es`, `fr`, `it`, `pt`, `zh`) have the exact same key set. To add or fix a language, copy `locales/fr.sh`, translate the values (keep `%s` placeholders intact) and set `ROFI_LANG` in `settings.conf`.
+Translations are simple bash catalogues stored in `rofi/locales/<lang>.sh` (`en` is built into the scripts as the fallback). Each file contains a `ROFI_TRANSLATIONS` associative array mapping the English source string to its translation (426 keys covering menus, buttons, placeholders, notifications, DeepL messages and date/uptime labels); the shared `t "<English text>"` and `tvar <var> "<English text>"` helpers fall back to English for any missing key. All 7 bundled locales (`ar`, `de`, `es`, `fr`, `it`, `pt`, `zh`) have the exact same key set. To add or fix a language, copy `locales/fr.sh`, translate the values (keep `%s` placeholders intact) and set `ROFI_LANG` in `settings.conf`.
 
 `swayosd-focused.sh` is not strictly required: if its path is missing, applets either fall back to plain `notify-send` or skip OSD feedback.
 
