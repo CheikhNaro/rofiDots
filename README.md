@@ -6,6 +6,12 @@ Modular **Rofi (Wayland)** configuration suite: app launcher, control center wit
 
 ## Showcase
 
+### Control-center 
+
+The control-center now has two styles. You can easily switch between them by editing the config file
+
+https://github.com/user-attachments/assets/427581ac-7c73-4728-8f79-a10dd948c620
+
 ### Avatar
 
 https://github.com/user-attachments/assets/1efcaac2-7ac5-4b4b-9c52-30dd4b6b7d91
