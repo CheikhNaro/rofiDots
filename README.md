@@ -241,7 +241,7 @@ Edit **`~/.config/rofi/settings.conf`** — the only file you need to change aft
 
 ### Languages
 
-Translations are simple bash catalogues stored in `rofi/locales/<lang>.sh` (`en` is built into the scripts as the fallback). Each file contains a `ROFI_TRANSLATIONS` associative array mapping the English source string to its translation; the shared `t "<English text>"` helper falls back to English for any missing key. To add or fix a language, copy `locales/fr.sh`, translate the values (keep `%s` placeholders intact) and set `ROFI_LANG` in `settings.conf`.
+Translations are simple bash catalogues stored in `rofi/locales/<lang>.sh` (`en` is built into the scripts as the fallback). Each file contains a `ROFI_TRANSLATIONS` associative array mapping the English source string to its translation (425 keys covering menus, buttons, placeholders, notifications, DeepL messages and date/uptime labels); the shared `t "<English text>"` and `tvar <var> "<English text>"` helpers fall back to English for any missing key. All 7 bundled locales (`ar`, `de`, `es`, `fr`, `it`, `pt`, `zh`) have the exact same key set. To add or fix a language, copy `locales/fr.sh`, translate the values (keep `%s` placeholders intact) and set `ROFI_LANG` in `settings.conf`.
 
 `swayosd-focused.sh` is not strictly required: if its path is missing, applets either fall back to plain `notify-send` or skip OSD feedback.
 
