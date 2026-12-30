@@ -18,7 +18,7 @@ https://github.com/user-attachments/assets/1efcaac2-7ac5-4b4b-9c52-30dd4b6b7d91
 
 ### Calculator
 
-https://github.com/user-attachments/assets/eafe3b52-b0dd-4c89-b289-8973d612f2bf
+https://github.com/user-attachments/assets/c1dd0648-477b-4c83-a063-b987b917d1e7
 
 ### Calendar — download folder & System Monitor
 
