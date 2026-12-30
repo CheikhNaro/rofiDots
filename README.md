@@ -34,7 +34,7 @@ https://github.com/user-attachments/assets/403bd1ed-58ce-4492-9b39-db3628d3c7f8
 
 ### Clock (alarm, timer, stopwatch) & notification center
 
-https://github.com/user-attachments/assets/4ba12ecd-58ce-433a-837c-779b247eebc1
+https://github.com/user-attachments/assets/e9eb3616-2890-477f-90b8-63ba8ebcec00
 
 ### Volume — DND, brightness & power profiles
 
