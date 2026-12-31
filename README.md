@@ -46,6 +46,33 @@ https://github.com/user-attachments/assets/3d00592a-f00a-4db2-8b1d-83294042a559
 
 ---
 
+## Automated Install
+
+One-liner (downloads the repository to a temporary directory, requires `curl` and `tar`):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/CheikhNaro/rofiDots/main/install.sh | bash
+```
+
+Or from a local clone:
+
+```bash
+git clone https://github.com/CheikhNaro/rofiDots.git
+cd rofiDots
+./install.sh
+```
+
+What `install.sh` does:
+- Detects the distribution (`/etc/os-release`) and package manager (`xbps`, `apt`, `dnf`, `pacman`), updates the package index, and installs the core packages plus optional applet packages that exist in the repositories. Unavailable packages are skipped and listed at the end (install them from upstream if you need the matching feature).
+- Compiles the vendored `rofi-blocks` plugin with Meson/Ninja and installs `blocks.so` into `$(pkg-config --variable=pluginsdir rofi)/blocks.so` (requires sudo; skipped with `SKIP_SYSTEM=1`).
+- Backs up any existing `~/.config/rofi`, `~/.local/share/fonts/rofiDots`, `~/.local/bin` helper files and `~/.faces` (to `<path>.bak.<timestamp>`), preserving any existing `colors.rasi` and `settings.conf` in `~/.config/rofi`.
+- Copies the configuration to `~/.config/rofi`, marks scripts executable, installs fonts to `${XDG_DATA_HOME:-$HOME/.local/share}/fonts/rofiDots`, avatars to `~/.faces` and the bundled binaries (`iris`, `prism-lock`, `quickpaper`) to `~/.local/bin`.
+- Prints the launcher/control-center/other rofi commands and the list of optional external tools at the end.
+
+Environment variables: `SKIP_DEPS=1` skips distribution package installation; `SKIP_SYSTEM=1` skips compiling/installing `rofi-blocks` (and the sudo install step).
+
+---
+
 ## Dependencies
 
 > Priority: Void Linux first, then Debian/Ubuntu, Fedora and Arch.
@@ -274,34 +301,7 @@ Translations are simple bash catalogues stored in `rofi/locales/<lang>.sh` (`en`
 
 ---
 
-## Installation
-
-### Automated Install
-
-One-liner (downloads the repository to a temporary directory, requires `curl` and `tar`):
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/CheikhNaro/rofiDots/main/install.sh | bash
-```
-
-Or from a local clone:
-
-```bash
-git clone https://github.com/CheikhNaro/rofiDots.git
-cd rofiDots
-./install.sh
-```
-
-What `install.sh` does:
-- Detects the distribution (`/etc/os-release`) and package manager (`xbps`, `apt`, `dnf`, `pacman`), updates the package index, and installs the core packages plus optional applet packages that exist in the repositories. Unavailable packages are skipped and listed at the end (install them from upstream if you need the matching feature).
-- Compiles the vendored `rofi-blocks` plugin with Meson/Ninja and installs `blocks.so` into `$(pkg-config --variable=pluginsdir rofi)/blocks.so` (requires sudo; skipped with `SKIP_SYSTEM=1`).
-- Backs up any existing `~/.config/rofi`, `~/.local/share/fonts/rofiDots`, `~/.local/bin` helper files and `~/.faces` (to `<path>.bak.<timestamp>`), preserving any existing `colors.rasi` and `settings.conf` in `~/.config/rofi`.
-- Copies the configuration to `~/.config/rofi`, marks scripts executable, installs fonts to `${XDG_DATA_HOME:-$HOME/.local/share}/fonts/rofiDots`, avatars to `~/.faces` and the bundled binaries (`iris`, `prism-lock`, `quickpaper`) to `~/.local/bin`.
-- Prints the launcher/control-center/other rofi commands and the list of optional external tools at the end.
-
-Environment variables: `SKIP_DEPS=1` skips distribution package installation; `SKIP_SYSTEM=1` skips compiling/installing `rofi-blocks` (and the sudo install step).
-
-### Manual Install
+## Manual Install
 
 ```bash
 mkdir -p "$HOME/.config" "$HOME/.local/share/fonts/rofiDots"
